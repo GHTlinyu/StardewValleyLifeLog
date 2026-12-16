@@ -1,0 +1,9 @@
+﻿{
+  "Name": "My First Mod",
+  "Author": "YourName",
+  "Version": "1.0.0",
+  "Description": "我的第一个星露谷物语 MOD",
+  "UniqueID": "YourName.MyFirstMod",
+  "EntryDll": "StardewValleyLifeLog.dll",
+  "MinimumApiVersion": "4.0.0"
+}
