@@ -44,7 +44,7 @@
 
 ## 数据流
 
-- 事件采集与存储链路已搭建队列层：[`GameEventQueue<T>`](../StardewValleyLifeLog/Events/Services/GameEventQueue.cs) 基于 `System.Threading.Channels` 的无界队列，游戏主线程只调用 `Enqueue` 入队，后台消费者通过 `ReadAllAsync` 异步取出并写入数据库。
+- 事件采集与存储链路已搭建队列层：[`GameEventQueue<T>`](../StardewValleyLifeLog/Events/Services/GameEventQueue.cs) 基于 `System.Threading.Channels` 的有界队列（默认容量 10000），游戏主线程只调用 `Enqueue` 入队；队列写满后新事件直接丢弃，直到队列被取空后才恢复接收；后台消费者通过 `ReadAllAsync` 异步取出并写入数据库。
 - 待接入：事件监听器、事件模型、后台消费者与数据库写入代码尚未实现。
 
 

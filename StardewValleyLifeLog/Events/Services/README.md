@@ -4,4 +4,4 @@
 
 ## 文件
 
-- `GameEventQueue.cs`：基于 `System.Threading.Channels` 的游戏事件异步队列。`GameEventQueue<T>` 使用无界 `Channel<T>`（单消费者），主线程只调用非阻塞的 `Enqueue` 入队，后台消费者通过 `ReadAllAsync` 异步取出并写入数据库，`Complete` 用于关闭队列；用于避免在游戏主线程直接操作数据库造成卡顿。
+- `GameEventQueue.cs`：基于 `System.Threading.Channels` 的游戏事件异步队列。`GameEventQueue<T>` 使用有界 `Channel<T>`（单消费者，默认容量 10000，可在构造函数中指定），主线程只调用非阻塞的 `Enqueue` 入队；队列写满后进入“丢弃”状态，新事件直接丢弃（`Enqueue` 返回 `false`），直到队列被取空后才恢复接收；后台消费者通过 `ReadAllAsync` 异步取出并写入数据库，`Complete` 用于关闭队列；用于避免在游戏主线程直接操作数据库造成卡顿。
