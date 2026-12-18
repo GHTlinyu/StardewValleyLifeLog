@@ -1,7 +1,7 @@
 # Events/Models
 
-事件模型模块：定义需要记录的游戏事件数据结构（待实现）。
+事件模型模块：定义需要记录的游戏事件数据结构。
 
 ## 文件
 
-- 暂无。
+- `GameEvent.cs`：游戏事件模型 `GameEvent`，对应数据库 `game_events` 表（建表定义见 `Data/Tables/GameEventTable.cs`），属性与字段一一对应：`Id`→`id`、`EventType`→`event_type`、`Category`→`category`、`SaveId`→`save_id`、`GameDay`→`game_day`、`GameTime`→`game_time`、`OccurredAt`→`occurred_at`、`WhichFarm`→`which_farm`、`LocationName`→`location_name`、`TileX`→`tile_x`、`TileY`→`tile_y`；其中 `LocationName`、`TileX`、`TileY` 可为 `null`。

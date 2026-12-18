@@ -37,7 +37,7 @@
 | `StardewValleyLifeLog/Events/` | 事件模块，详见 `StardewValleyLifeLog/Events/README.md` |
 | `StardewValleyLifeLog/Data/` | 数据模块，详见 `StardewValleyLifeLog/Data/README.md` |
 | `StardewValleyLifeLog/Logger/` | 数据模块，详见 `StardewValleyLifeLog/Logger/README.md` |
-| `docs/` | 架构与技术决策文档 |
+| `docs/` | 架构文档 |
 
 ## 编码约定
 
@@ -47,6 +47,7 @@
 - 使用 SMAPI（及相关游戏）API 时，严格依据官方 API 文档，不得假定不存在的 API；无法确认的接口应先查官方文档或向用户确认。
 - 不要吞掉异常；必须容错时记录带上下文的日志。
 - 新增第三方依赖或调整包版本前先征得用户同意。
+- NuGet 依赖的运行时 DLL/原生库不会由 ModBuildConfig 自动部署，必须保证它们进入构建输出和 `Mods` 部署目录（当前 csproj 已配置 `<BundleExtraAssemblies>System,ThirdParty</BundleExtraAssemblies>` 用于 SQLite 依赖）。若 SMAPI 日志出现 `Skipped mods`、`DLL couldn't be loaded` 或 `Failed to resolve assembly`，说明 Mod 在加载阶段被跳过，`ModEntry.Entry` 及监听器代码不会执行，应先检查部署目录与依赖部署配置，而不是排查监听器逻辑。详见 `docs/architecture.md` 的“构建、部署与发布”一节。
 - 不要写与实现不符的文档，也不要留下与任务无关的改动。
 
 ## 数据与安全底线
@@ -61,6 +62,5 @@
 - 需求、行为、验收标准变化 → 更新本文件（`AGENTS.md`）。
 - 模块、流程、数据结构、持久化方式或构建方式变化 → 更新 `docs/architecture.md`。
 - 模块目录内新增、修改或删除文件 → 更新该目录下的 `README.md`。
-- 影响后续开发的技术取舍 → 追加到 `docs/decisions.md`，不删除旧记录。
 - 命令、约定、目录结构变化 → 更新本文件。
 - 若发现代码与细则不一致，先指出并向用户确认，不要默默选择一方。
