@@ -22,6 +22,7 @@
 │   │   ├── Repositories/
 │   │   └── Tables/
 │   └── Events/
+│       ├── HarmonyPatches/
 │       ├── Listeners/
 │       ├── Models/
 │       └── Services/
@@ -38,6 +39,7 @@
 | --- | --- | --- |
 | Mod 项目 | `StardewValleyLifeLog/` | SMAPI 入口 `ModEntry`、清单 `manifest.json` 与项目文件，详见 `StardewValleyLifeLog/README.md` |
 | 事件监听器 | `StardewValleyLifeLog/Events/Listeners/` | 监听 SMAPI / 游戏事件，详见 `StardewValleyLifeLog/Events/Listeners/README.md` |
+| Harmony 补丁 | `StardewValleyLifeLog/Events/HarmonyPatches/` | 仅在 SMAPI 未提供所需 API 时通过 Harmony 补充事件，详见 `StardewValleyLifeLog/Events/HarmonyPatches/README.md` |
 | 事件服务 | `StardewValleyLifeLog/Events/Services/` | 事件异步队列等服务，详见 `StardewValleyLifeLog/Events/Services/README.md` |
 | 事件模型 | `StardewValleyLifeLog/Events/Models/` | 事件数据结构（`GameEvent` 映射 `game_events` 表），详见 `StardewValleyLifeLog/Events/Models/README.md` |
 | 数据 | `StardewValleyLifeLog/Data/` | 数据库访问入口，详见 `StardewValleyLifeLog/Data/README.md` |
@@ -47,7 +49,6 @@
 ## 数据流
 
 - 事件采集与存储链路已搭建队列层：[`GameEventQueue<T>`](../StardewValleyLifeLog/Events/Services/GameEventQueue.cs) 基于 `System.Threading.Channels` 的有界队列（默认容量 10000），游戏主线程只调用 `Enqueue` 入队；队列写满后新事件直接丢弃，直到队列被取空后才恢复接收；后台消费者通过 `ReadAllAsync` 异步取出并写入数据库。
-- 待接入：后台消费者与仓储写入尚未实现；`Database.Initialize` 已实现但尚未在 `ModEntry` 的 `GameLaunched` 事件中调用；事件模型 `Events/Models/GameEvent.cs` 已定义，与 `game_events` 表字段对应；`ModEntry.Entry` 会创建 `CropEventListener` 并调用 `Register()`，当前该监听器处于测试阶段，临时订阅 `Helper.Events.Player.InventoryChanged` 并输出日志，正式的播种监听逻辑待补充。
 
 ## 数据库
 
@@ -64,6 +65,7 @@
 - `Pathoschild.Stardew.ModBuildConfig` 4.4.0 负责引用游戏与 SMAPI 程序集；默认构建会部署到游戏 `Mods/StardewValleyLifeLog` 并生成 `bin/Debug/net6.0/StardewValleyLifeLog 1.0.0.zip`。
 - 项目设置了 `<BundleExtraAssemblies>System,ThirdParty</BundleExtraAssemblies>`，用于把 `Microsoft.Data.Sqlite`、`SQLitePCLRaw.*` 及 `runtimes/` 下的 SQLite 原生库一并部署到 Mod 目录并打入发布 zip，否则 SMAPI 加载 Mod 时会因找不到 `Microsoft.Data.Sqlite` 而跳过该 Mod。
 - 设置 `EnableModDeploy=false`、`EnableModZip=false` 可以只编译不部署、不打包。只编译不会更新游戏 `Mods` 目录，游戏内测试必须使用默认构建（会部署）或手动确认部署目录已更新。
+- 项目设置了 `<EnableHarmony>true</EnableHarmony>`，引用 SMAPI 自带的 `0Harmony.dll`，供 `Events/HarmonyPatches/` 中的补丁使用。
 
 ### 依赖部署与故障排查（已踩过的坑）
 

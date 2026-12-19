@@ -41,11 +41,12 @@
 
 - 遵循现有代码风格与 `.editorconfig`：文件作用域命名空间、4 空格缩进、启用了可空引用类型（不要随意用 `!` 压制可空警告）。
 - 代码标识符、类型名、文件名用英文；注释、文档以及面向用户的文案默认用中文，除非细则另有规定。
+- 文件命名约定：`StardewValleyLifeLog/Events/Listeners/` 下的监听器文件通常以 `Listener` 结尾（如 `CropEventListener.cs`）；`StardewValleyLifeLog/Events/HarmonyPatches/` 下的 Harmony 补丁文件以 `Patches` 结尾。
+- `Events/HarmonyPatches/` 模块仅在 SMAPI 没有提供所需 API/事件、无法从 SMAPI 获取数据时，才通过 Harmony 新增补丁获取；能从 SMAPI 获得的事件或数据应优先从 SMAPI 获取。每个 `Patches` 类只对外暴露一个事件方法，该事件方法在 `Events/Listeners/` 模块中的监听器里使用。
 - 运行时日志统一使用 SMAPI 的 `Monitor.Log(..., LogLevel.X)`，不要用 `Console.WriteLine` 作为 Mod 日志。
 - 使用 SMAPI（及相关游戏）API 时，严格依据官方 API 文档，不得假定不存在的 API；无法确认的接口应先查官方文档或向用户确认。
 - 不要吞掉异常；必须容错时记录带上下文的日志。
 - 新增第三方依赖或调整包版本前先征得用户同意。
-- NuGet 依赖的运行时 DLL/原生库不会由 ModBuildConfig 自动部署，必须保证它们进入构建输出和 `Mods` 部署目录（当前 csproj 已配置 `<BundleExtraAssemblies>System,ThirdParty</BundleExtraAssemblies>` 用于 SQLite 依赖）。若 SMAPI 日志出现 `Skipped mods`、`DLL couldn't be loaded` 或 `Failed to resolve assembly`，说明 Mod 在加载阶段被跳过，`ModEntry.Entry` 及监听器代码不会执行，应先检查部署目录与依赖部署配置，而不是排查监听器逻辑。详见 `docs/architecture.md` 的“构建、部署与发布”一节。
 - 不要写与实现不符的文档，也不要留下与任务无关的改动。
 
 ## 数据与安全底线
