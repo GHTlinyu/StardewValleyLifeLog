@@ -2,8 +2,6 @@
 
 本文件是本仓库所有 AI 编码代理的共用开发指南（Codex、Claude Code、GitHub Copilot、Cursor 等均适用）。开始任何任务前，请先读完本文件，再读与任务相关的文档和源码。
 
-> 本文件是开发规则与命令的唯一来源。`CLAUDE.md`、`.github/copilot-instructions.md` 只是指向这里的入口，不要另写一份规则。
-
 ## 项目概览
 
 - **StardewValleyLifeLog**：基于 SMAPI 的《星露谷物语》（Stardew Valley）Mod，用于记录玩家在游戏中的生活日志和事件数据；数据存放进 SQLite；Mod 支持多平台。
