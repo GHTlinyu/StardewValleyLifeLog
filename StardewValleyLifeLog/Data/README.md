@@ -4,7 +4,7 @@
 
 ## 文件
 
-- `Database.cs`：数据库访问入口。`Initialize(dataDirectory, monitor)` 创建并打开固定位置的 `life_log.db`、执行 `Tables/` 中的建表与索引 SQL，初始化一次后全局复用同一个 `SqliteConnection`；`Connection` 返回全局连接，`Execute` 在锁内使用该连接执行数据库操作。重复调用 `Initialize` 不会重复初始化，失败时记录带上下文的错误日志并返回 `false`。
+- `Database.cs`：数据库访问入口。`Initialize(dataDirectory, monitor)` 先为 SQLitePCLRaw 的 `e_sqlite3` 原生库注册当前 Mod 目录 `runtimes/<rid>/native/` 下的加载路径，再创建并打开固定位置的 `life_log.db`、执行 `Tables/` 中的建表与索引 SQL，初始化一次后全局复用同一个 `SqliteConnection`；`Connection` 返回全局连接，`Execute` 在锁内使用该连接执行数据库操作。重复调用 `Initialize` 不会重复初始化，失败时记录带上下文的错误日志并返回 `false`。
 
 ## 数据库文件
 

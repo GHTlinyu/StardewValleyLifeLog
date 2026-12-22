@@ -65,7 +65,4 @@
 - 模块目录内新增、修改或删除文件 → 更新该目录下的 `README.md`。
 - 命令、约定、目录结构变化 → 更新本文件。
 - 若发现代码与细则不一致，先指出并向用户确认，不要默默选择一方。
-
-## 故障排查（已踩过的坑）
-
-见 [docs/troubleshooting.md](docs/troubleshooting.md)。
+- 开发中发生故障异常，记录在[docs/troubleshooting.md](docs/troubleshooting.md)。

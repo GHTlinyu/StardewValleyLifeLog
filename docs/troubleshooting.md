@@ -1,4 +1,8 @@
-# 依赖部署与故障排查（已踩过的坑）
+# 开发异常记录
+
+该文档记录程序开发过程遇到的故障
+
+## 依赖部署的故障排查
 
 - 现象：游戏启动后 Mod 完全没有生效，`Monitor.Log` 等代码日志都不出现；SMAPI 日志（Windows 位于 `%AppData%\StardewValley\ErrorLogs\SMAPI-latest.txt`，其他平台见 SMAPI 日志目录）中出现：
   - `Skipped mods` / `... because its DLL couldn't be loaded.`
@@ -9,3 +13,10 @@
   - 新增或调整 NuGet 依赖后，检查部署目录 `Mods/StardewValleyLifeLog`（及发布 zip）是否包含其运行时 DLL/原生库；如依赖属于其他分类需相应调整 `BundleExtraAssemblies`（可选值见 ModBuildConfig 文档：`System`、`ThirdParty`、`Game`、`All`）。
   - 游戏内测试前先用默认 `dotnet build StardewValleyLifeLog.slnx` 部署，并查看 SMAPI 日志确认本 Mod 加载成功（如 `Loaded N mods` 与本 Mod 的加载日志）且没有 `Skipped mods`。
   - 当前发布 zip 会包含所有平台的 SQLite 原生库（含当前用不到的 `browser-wasm`），体积约 34 MB；如需精简可用 `IgnoreModFilePaths` 排除不需要的平台。
+
+## SQLite 原生库加载失败
+
+- 现象：游戏启动时输出 `数据库初始化失败`，异常为 `System.DllNotFoundException: Unable to load DLL 'e_sqlite3' or one of its dependencies`（调用栈经过 `SQLitePCL.SQLite3Provider_e_sqlite3` / `Microsoft.Data.Sqlite`）。
+- 原因：原生库虽然已被 ModBuildConfig 部署到 Mod 目录的 `runtimes/<rid>/native/` 下，但 SMAPI 加载的 Mod 程序集不会按 `deps.json` 自动探测该目录，`DllImport("e_sqlite3")` 找不到原生库。
+- 解决：`Data/Database.cs` 的 `Initialize` 在创建 `SqliteConnection` 前，根据当前操作系统和 CPU 架构找到 `runtimes/<rid>/native/` 下的 `e_sqlite3`（Windows 为 `e_sqlite3.dll`，macOS 为 `libe_sqlite3.dylib`，Linux 为 `libe_sqlite3.so`，Linux 同时兼容 `linux-musl-*`），并通过 `NativeLibrary.SetDllImportResolver` 为 `SQLitePCLRaw.provider.e_sqlite3` 程序集注册解析器。
+

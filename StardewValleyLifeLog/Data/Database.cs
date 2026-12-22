@@ -1,3 +1,5 @@
+using System.Reflection;
+using System.Runtime.InteropServices;
 using Microsoft.Data.Sqlite;
 using StardewModdingAPI;
 using StardewValleyLifeLog.Data.Tables;
@@ -50,6 +52,7 @@ internal static class Database
             try
             {
                 Directory.CreateDirectory(dataDirectory);
+                RegisterSqliteNativeLibraryResolver(dataDirectory, monitor);
                 connection = new SqliteConnection(
                     new SqliteConnectionStringBuilder { DataSource = dbPath }.ToString()
                 );
@@ -75,6 +78,90 @@ internal static class Database
                 return false;
             }
         }
+    }
+
+    /// <summary>为 SQLitePCLRaw 的 e_sqlite3 原生库注册当前平台的加载路径。</summary>
+    private static void RegisterSqliteNativeLibraryResolver(string modDirectory, IMonitor monitor)
+    {
+        string? nativeLibraryPath = FindSqliteNativeLibraryPath(modDirectory);
+        if (nativeLibraryPath is null)
+        {
+            monitor.Log(
+                $"未找到当前平台的 SQLite 原生库（{RuntimeInformation.OSDescription} / {RuntimeInformation.ProcessArchitecture}），将使用默认方式加载 e_sqlite3。",
+                LogLevel.Warn
+            );
+            return;
+        }
+
+        try
+        {
+            Assembly providerAssembly = typeof(SQLitePCL.SQLite3Provider_e_sqlite3).Assembly;
+            NativeLibrary.SetDllImportResolver(
+                providerAssembly,
+                (libraryName, _, _) =>
+                    string.Equals(libraryName, "e_sqlite3", StringComparison.OrdinalIgnoreCase)
+                        ? NativeLibrary.Load(nativeLibraryPath)
+                        : IntPtr.Zero
+            );
+        }
+        catch (InvalidOperationException ex)
+        {
+            monitor.Log($"注册 SQLite 原生库解析器失败（{nativeLibraryPath}）：{ex}", LogLevel.Warn);
+        }
+    }
+
+    /// <summary>获取 Mod 目录下与当前平台匹配的 e_sqlite3 原生库路径。</summary>
+    private static string? FindSqliteNativeLibraryPath(string modDirectory)
+    {
+        string osDirectory;
+        string nativeFileName;
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+        {
+            osDirectory = "win";
+            nativeFileName = "e_sqlite3.dll";
+        }
+        else if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+        {
+            osDirectory = "osx";
+            nativeFileName = "libe_sqlite3.dylib";
+        }
+        else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+        {
+            osDirectory = "linux";
+            nativeFileName = "libe_sqlite3.so";
+        }
+        else
+        {
+            return null;
+        }
+
+        string? architecture = RuntimeInformation.ProcessArchitecture switch
+        {
+            Architecture.X64 => "x64",
+            Architecture.X86 => "x86",
+            Architecture.Arm64 => "arm64",
+            Architecture.Arm => "arm",
+            _ => null,
+        };
+        if (architecture is null)
+        {
+            return null;
+        }
+
+        string[] runtimeIds =
+            osDirectory == "linux"
+                ? new[] { $"linux-{architecture}", $"linux-musl-{architecture}" }
+                : new[] { $"{osDirectory}-{architecture}" };
+        foreach (string runtimeId in runtimeIds)
+        {
+            string path = Path.Combine(modDirectory, "runtimes", runtimeId, "native", nativeFileName);
+            if (File.Exists(path))
+            {
+                return path;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>在锁内使用全局连接执行数据库操作，避免多线程同时使用同一个 SQLite 连接。</summary>
