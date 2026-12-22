@@ -1,6 +1,9 @@
 
+using HarmonyLib;
 using StardewModdingAPI;
+using StardewValleyLifeLog.Data;
 using StardewValleyLifeLog.Events.Listeners;
+using StardewValleyLifeLog.Events.Services;
 
 namespace StardewValleyLifeLog;
 
@@ -8,8 +11,22 @@ public class ModEntry : Mod
 {
     public override void Entry(IModHelper helper)
     {
+        var harmony = new Harmony(ModManifest.UniqueID);
+        harmony.PatchAll(typeof(ModEntry).Assembly);
+
+        helper.Events.GameLoop.GameLaunched += (_, _) =>
+            Database.Initialize(helper.DirectoryPath, Monitor);
+
         var cropEventListener = new CropEventListener(helper, this.Monitor);
         cropEventListener.Register();
+
+        var gameEventService = new GameEventService(this.Monitor);
+        var npcDialogueEventListener = new NpcDialogueEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        npcDialogueEventListener.Register();
 
         Monitor.Log(
             "我的第一个 SMAPI MOD 加载成功！",

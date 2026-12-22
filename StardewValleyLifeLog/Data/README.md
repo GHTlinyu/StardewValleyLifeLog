@@ -8,5 +8,5 @@
 
 ## 数据库文件
 
-- 位置：`Path.Combine(helper.DataDirectory, "life_log.db")`，即 SMAPI 的 Mod 数据目录下的 `life_log.db`。
+- 位置：`Path.Combine(helper.DirectoryPath, "life_log.db")`，即 SMAPI 的 Mod 目录下的 `life_log.db`。
 - 该文件后续需要能拷贝到其他地方使用；不要更改存放位置。

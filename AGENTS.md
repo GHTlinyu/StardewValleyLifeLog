@@ -34,6 +34,7 @@
 | `StardewValleyLifeLog/` | Mod 源码项目目录，详见 `StardewValleyLifeLog/README.md` |
 | `StardewValleyLifeLog/Events/` | 事件模块，详见 `StardewValleyLifeLog/Events/README.md` |
 | `StardewValleyLifeLog/Data/` | 数据模块，详见 `StardewValleyLifeLog/Data/README.md` |
+| `StardewValleyLifeLog/Data/Entity/` | 数据实体模块，详见 `StardewValleyLifeLog/Data/Entity/README.md` |
 | `StardewValleyLifeLog/Logger/` | 数据模块，详见 `StardewValleyLifeLog/Logger/README.md` |
 | `docs/` | 架构文档 |
 
@@ -41,7 +42,8 @@
 
 - 遵循现有代码风格与 `.editorconfig`：文件作用域命名空间、4 空格缩进、启用了可空引用类型（不要随意用 `!` 压制可空警告）。
 - 代码标识符、类型名、文件名用英文；注释、文档以及面向用户的文案默认用中文，除非细则另有规定。
-- 文件命名约定：`StardewValleyLifeLog/Events/Listeners/` 下的监听器文件通常以 `Listener` 结尾（如 `CropEventListener.cs`）；`StardewValleyLifeLog/Events/HarmonyPatches/` 下的 Harmony 补丁文件以 `Patches` 结尾。
+- 对程序代码添加注释时，只写功能介绍或使用示例含义的文本；不属于这两类的说明不写注释。
+- 文件命名约定：`StardewValleyLifeLog/Events/Listeners/` 下的监听器文件通常以 `Listener` 结尾（如 `CropEventListener.cs`）；`StardewValleyLifeLog/Events/HarmonyPatches/` 下的 Harmony 补丁文件以 `Patches` 结尾；`StardewValleyLifeLog/Data/Tables/` 下的文件以 `Table` 结尾；`StardewValleyLifeLog/Data/Repositories/` 下的文件以 `Repository` 结尾；`StardewValleyLifeLog/Events/Services/` 下的文件以 `Service` 结尾。已存在但命名后缀不符合规则的文件不用修改。
 - `Events/HarmonyPatches/` 模块仅在 SMAPI 没有提供所需 API/事件、无法从 SMAPI 获取数据时，才通过 Harmony 新增补丁获取；能从 SMAPI 获得的事件或数据应优先从 SMAPI 获取。每个 `Patches` 类只对外暴露一个事件方法，该事件方法在 `Events/Listeners/` 模块中的监听器里使用。
 - 运行时日志统一使用 SMAPI 的 `Monitor.Log(..., LogLevel.X)`，不要用 `Console.WriteLine` 作为 Mod 日志。
 - 使用 SMAPI（及相关游戏）API 时，严格依据官方 API 文档，不得假定不存在的 API；无法确认的接口应先查官方文档或向用户确认。
@@ -53,7 +55,7 @@
 
 - 不提交密钥、令牌、`.env`、本机绝对路径、游戏存档、玩家个人数据或运行日志。
 - 未经用户明确要求，不执行可能丢失数据的操作（覆盖游戏存档、清理游戏 `Mods`、删除数据库等）；不使用 `git reset --hard`、`git clean -fd`、强推或改写历史等破坏性命令。
-- SQLite 数据文件位置固定为 `Path.Combine(helper.DataDirectory, "life_log.db")`（SMAPI Mod 数据目录下的 `life_log.db`）不要更改存放位置。
+- SQLite 数据文件位置固定为 `Path.Combine(helper.DirectoryPath, "life_log.db")`（SMAPI Mod 目录下的 `life_log.db`）不要更改存放位置。
 
 
 ## 文档维护
@@ -63,3 +65,7 @@
 - 模块目录内新增、修改或删除文件 → 更新该目录下的 `README.md`。
 - 命令、约定、目录结构变化 → 更新本文件。
 - 若发现代码与细则不一致，先指出并向用户确认，不要默默选择一方。
+
+## 故障排查（已踩过的坑）
+
+见 [docs/troubleshooting.md](docs/troubleshooting.md)。

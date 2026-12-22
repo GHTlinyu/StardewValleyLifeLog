@@ -11,8 +11,13 @@ internal static class Database
 {
     private const string DatabaseFileName = "life_log.db";
 
-    private static readonly string[] InitializeSqlList = new[] { GameEventTable.CreateTableSql }
+    private static readonly string[] InitializeSqlList = new[]
+        {
+            GameEventTable.CreateTableSql,
+            NpcDialogueEventDetailTable.CreateTableSql,
+        }
         .Concat(GameEventTable.CreateIndexSqls)
+        .Concat(NpcDialogueEventDetailTable.CreateIndexSqls)
         .ToArray();
 
     private static readonly object SyncRoot = new();
@@ -28,7 +33,7 @@ internal static class Database
     /// 初始化数据库连接并创建所有数据表。应在游戏加载时（GameLaunched）调用一次；
     /// 重复调用不会重复初始化。
     /// </summary>
-    /// <param name="dataDirectory">SMAPI 的 Mod 数据目录（<see cref="IModHelper.DataDirectory"/>）。</param>
+    /// <param name="dataDirectory">SMAPI 的 Mod 目录（<see cref="IModHelper.DirectoryPath"/>）。</param>
     /// <param name="monitor">用于输出初始化日志。</param>
     /// <returns>初始化成功返回 <c>true</c>；失败返回 <c>false</c>。</returns>
     public static bool Initialize(string dataDirectory, IMonitor monitor)
