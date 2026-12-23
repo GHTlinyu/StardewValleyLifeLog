@@ -6,3 +6,5 @@
 
 - `GameEvent.cs`：游戏事件模型 `GameEvent`，对应数据库 `game_events` 表（建表定义见 `Data/Tables/GameEventTable.cs`），属性与字段一一对应：`Id`→`id`、`EventType`→`event_type`、`Category`→`category`、`SaveId`→`save_id`、`GameDay`→`game_day`、`GameTime`→`game_time`、`OccurredAt`→`occurred_at`、`WhichFarm`→`which_farm`、`LocationName`→`location_name`、`TileX`→`tile_x`、`TileY`→`tile_y`；其中 `LocationName`、`TileX`、`TileY` 可为 `null`。
 - `NpcDialogueEventArgs.cs`：NPC 对话事件数据 `NpcDialogueEventArgs`，保存无法映射到 `GameEvent` 的 `NpcName`（NPC 内部名称）、`NpcDisplayName`（显示名称）与 `DialogueText`（对话内容），由 `NpcDialoguePatches` 创建并传给 `NpcDialogueEventListener`。
+- `HoeDiggingEventArgs.cs`：锄头挖掘事件数据 `HoeDiggingEventArgs`，保存 `Category`（行为分类：`tillage`、`artifact_spot`、`wild_digging`、`empty_dig`）、`HoeLevel`（锄头升级等级 0~4）、`StaminaCost`（本次实际扣除的体力值）、`IsCharged`（是否蓄力）与 `Drops`（挖掘物品掉落列表，元素为 `HoeDiggingDropEventArgs`），由 `HoeDiggingPatches` 创建并传给 `HoeDiggingEventListener`。
+- `HoeDiggingDropEventArgs.cs`：锄头挖掘物品掉落数据 `HoeDiggingDropEventArgs`，保存 `ItemId`（`QualifiedItemId`）、`ItemName`（显示名称）、`Quantity`（数量）与 `Quality`（游戏原始品质整数）。

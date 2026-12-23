@@ -11,7 +11,7 @@ internal sealed class GameEvent
     /// <summary>事件类型，如 item_purchased（对应 <c>event_type</c>）。</summary>
     public string EventType { get; set; } = string.Empty;
 
-    /// <summary>行为大类，如 economy、combat（对应 <c>category</c>）。</summary>
+    /// <summary>行为分类，如 economy、combat 或锄头挖掘的 tillage、artifact_spot、wild_digging、empty_dig（对应 <c>category</c>）。</summary>
     public string Category { get; set; } = string.Empty;
 
     /// <summary>所属存档（对应 <c>save_id</c>）。</summary>

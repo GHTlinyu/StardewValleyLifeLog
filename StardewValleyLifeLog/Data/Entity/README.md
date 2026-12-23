@@ -5,3 +5,5 @@
 ## 文件
 
 - `NpcDialogueEventDetail.cs`：NPC 对话事件详情实体 `NpcDialogueEventDetail`，对应数据库 `npc_dialogue_event_details` 表（建表定义见 `Data/Tables/NpcDialogueEventDetailTable.cs`），属性与字段一一对应：`Id`→`id`、`GameEventId`→`game_event_id`、`NpcName`→`npc_name`、`NpcDisplayName`→`npc_display_name`、`DialogueText`→`dialogue_text`。
+- `HoeDiggingEventDetail.cs`：锄头挖掘事件详情实体 `HoeDiggingEventDetail`，对应数据库 `hoe_digging_event_details` 表（建表定义见 `Data/Tables/HoeDiggingEventDetailTable.cs`），属性与字段一一对应：`Id`→`id`、`GameEventId`→`game_event_id`、`HoeLevel`→`hoe_level`、`StaminaCost`→`stamina_cost`、`IsCharged`→`is_charged`。
+- `HoeDiggingEventDrop.cs`：锄头挖掘物品掉落实体 `HoeDiggingEventDrop`，对应数据库 `hoe_digging_event_drops` 表（建表定义见 `Data/Tables/HoeDiggingEventDropTable.cs`），属性与字段一一对应：`Id`→`id`、`HoeDiggingEventDetailId`→`hoe_digging_event_detail_id`、`ItemId`→`item_id`、`ItemName`→`item_name`、`Quantity`→`quantity`、`Quality`→`quality`。

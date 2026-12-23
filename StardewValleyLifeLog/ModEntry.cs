@@ -25,6 +25,13 @@ public class ModEntry : Mod
         );
         npcDialogueEventListener.Register();
 
+        var hoeDiggingEventListener = new HoeDiggingEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        hoeDiggingEventListener.Register();
+
         Monitor.Log(
             "我的第一个 SMAPI MOD 加载成功！",
             LogLevel.Info
