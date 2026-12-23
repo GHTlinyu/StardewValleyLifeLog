@@ -10,6 +10,7 @@
 - `HoeDiggingEventDropRepository.cs`：锄头挖掘物品掉落表 `hoe_digging_event_drops` 的仓储。`Insert(HoeDiggingEventDrop, IMonitor)` 插入一条掉落记录并返回新生成的 `hoe_digging_event_drops.id`，失败返回 `0`。
 - `ItemPurchasedEventDetailRepository.cs`：物品购买事件详情表 `item_purchased_event_details` 的仓储。`Insert(ItemPurchasedEventDetail, IMonitor)` 插入一条购买详情并返回新生成的 `item_purchased_event_details.id`，失败返回 `0`。
 - `ItemSoldEventDetailRepository.cs`：物品出售事件详情表 `item_sold_event_details` 的仓储。`Insert(ItemSoldEventDetail, IMonitor)` 插入一条出售详情并返回新生成的 `item_sold_event_details.id`，失败返回 `0`；`ShopId` / `ShopName` 为 `null` 时写入 `NULL`。
+- `TrashCanSearchEventDetailRepository.cs`：翻垃圾桶事件详情表 `trash_can_search_event_details` 的仓储。`Insert(TrashCanSearchEventDetail, IMonitor)` 插入一条翻垃圾桶详情并返回新生成的 `trash_can_search_event_details.id`，失败返回 `0`；可空字段为 `null` 时写入 `NULL`。
 
 ## 错误处理
 

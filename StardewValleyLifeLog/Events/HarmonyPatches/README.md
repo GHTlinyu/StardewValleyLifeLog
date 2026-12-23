@@ -84,3 +84,14 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
   - 事件在次日结算时触发，`GameEvent` 的其他字段取事件触发时的当前游戏状态。
   - 按物品 ID、品质、显示名称与实际单价分组并合并数量，每组合并项触发一条事件。
   - `unit_price` 取 `Item.sellToStorePrice(-1L)`，`total_price` 为单价 × 数量，`channel` 为 `shipping_bin`，`shop_id` / `shop_name` 为 `null`。
+
+### `TrashCanSearchPatches.cs`
+
+- **所属事件**：翻垃圾桶事件（`trash_can_search`）
+- **概要**：在 `GameLocation.CheckGarbage(string, Vector2, Farmer, bool, bool, Action<string>)` 执行前后获取垃圾桶 ID、物品结果、超级成功状态、目击 NPC 与好感度变化。
+- **对外暴露的事件方法**：`TrashCanSearched`（`EventHandler<TrashCanSearchEventArgs>`），由 `TrashCanSearchEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅处理本地玩家 `Game1.player` 当天首次成功翻找；空 ID、已翻过的垃圾桶（`CheckedGarbage` 已包含）与 `CheckGarbage` 返回 `false` 时不触发。
+  - Prefix 按游戏规则将旧数字垃圾桶 ID（`0`~`7`）归一化为命名 ID；通过 `TryGetGarbageItem` 获取本次物品结果（`item_id` / `item_name` 在未找到物品时为 `null`，`quantity` / `quality` 为 0），并读取 `IsMegaSuccess` / `IsDoubleMegaSuccess`。
+  - 仅在 `reactNpcs` 为 `true` 时按游戏规则查找垃圾桶 7 格内第一个非马 NPC 作为目击者，并记录其翻找前的好感度点数；Postfix 根据翻找前后的好感度点数计算实际好感度变化值，未发现目击者时目击 NPC 字段与好感度变化值均为 `null`。
+  - 事件数据携带垃圾桶瓦片坐标，供 `GameEvent.TileX` / `TileY` 使用；`LocationName` 与其他时间字段仍取事件触发时的当前游戏状态。

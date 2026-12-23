@@ -46,6 +46,13 @@ public class ModEntry : Mod
         );
         itemSoldEventListener.Register();
 
+        var trashCanSearchEventListener = new TrashCanSearchEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        trashCanSearchEventListener.Register();
+
         Monitor.Log(
             "我的第一个 SMAPI MOD 加载成功！",
             LogLevel.Info

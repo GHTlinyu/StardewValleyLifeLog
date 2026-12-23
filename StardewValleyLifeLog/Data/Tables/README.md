@@ -70,3 +70,18 @@
     - `shop_id`（`TEXT`，可空）：商店 ID；出货箱出售时为 `NULL`
     - `shop_name`（`TEXT`，可空）：商店显示名称；出货箱出售时为 `NULL`
   - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `TrashCanSearchEventDetailTable.cs`：`trash_can_search_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `trash_can_id`（`TEXT NOT NULL`）：垃圾桶 ID（旧数字 ID 0~7 已归一化为命名 ID）
+    - `item_id`（`TEXT`，可空）：找到物品的 `QualifiedItemId`；未找到物品时为 `NULL`
+    - `item_name`（`TEXT`，可空）：物品显示名称；未找到物品时为 `NULL`
+    - `quantity`（`INTEGER NOT NULL`）：物品数量；未找到物品时为 0
+    - `quality`（`INTEGER NOT NULL`）：物品品质；未找到物品时为 0
+    - `is_mega_success`（`INTEGER NOT NULL`）：是否超级成功（0/1）
+    - `is_double_mega_success`（`INTEGER NOT NULL`）：是否双重超级成功（0/1）
+    - `witness_npc_id`（`TEXT`，可空）：目击 NPC 内部名；未发现目击者时为 `NULL`
+    - `witness_npc_name`（`TEXT`，可空）：目击 NPC 显示名称；未发现目击者时为 `NULL`
+    - `friendship_change`（`INTEGER`，可空）：本次实际好感度变化值；未发现目击者时为 `NULL`
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。

@@ -161,4 +161,37 @@ internal sealed class GameEventService
         };
         return ItemSoldEventDetailRepository.Insert(detail, Monitor) != 0;
     }
+
+    /// <summary>保存一条翻垃圾桶事件及其详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">翻垃圾桶事件数据。</param>
+    /// <returns>通用事件与翻垃圾桶详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveTrashCanSearchEvent(GameEvent gameEvent, TrashCanSearchEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 trash_can_search_event_details 写入（EventType={gameEvent.EventType}，TrashCanId={eventArgs.TrashCanId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        TrashCanSearchEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            TrashCanId = eventArgs.TrashCanId,
+            ItemId = eventArgs.ItemId,
+            ItemName = eventArgs.ItemName,
+            Quantity = eventArgs.Quantity,
+            Quality = eventArgs.Quality,
+            IsMegaSuccess = eventArgs.IsMegaSuccess,
+            IsDoubleMegaSuccess = eventArgs.IsDoubleMegaSuccess,
+            WitnessNpcId = eventArgs.WitnessNpcId,
+            WitnessNpcName = eventArgs.WitnessNpcName,
+            FriendshipChange = eventArgs.FriendshipChange,
+        };
+        return TrashCanSearchEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
 }

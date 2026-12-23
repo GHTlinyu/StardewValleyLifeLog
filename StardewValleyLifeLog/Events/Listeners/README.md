@@ -23,3 +23,8 @@
 
 - **监听事件源**：`ShopSellPatches.ItemSold`、`ShippingSellPatches.ItemSold`
 - **概要**：监听物品出售事件（商店出售、出货箱次日结算），记录出售物品、数量、品质、价格与交易渠道信息。
+
+### `TrashCanSearchEventListener.cs`
+
+- **监听事件源**：`TrashCanSearchPatches.TrashCanSearched`
+- **概要**：监听翻垃圾桶事件，记录垃圾桶、找到的物品、超级成功状态、目击 NPC、好感度变化与垃圾桶坐标。

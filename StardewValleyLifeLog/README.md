@@ -6,6 +6,6 @@ Mod 源码项目目录。子模块的文件说明见各自目录下的 `README.m
 
 | 文件 | 说明 |
 | --- | --- |
-| `ModEntry.cs` | SMAPI 入口 `ModEntry : Mod`；在 `Entry` 中创建 `Harmony` 并 `PatchAll` 应用 `Events/HarmonyPatches/` 补丁，订阅 `GameLaunched` 调用 `Database.Initialize`，创建 `GameEventService`，创建注入该服务的 `NpcDialogueEventListener`、`HoeDiggingEventListener`、`ItemPurchasedEventListener` 与 `ItemSoldEventListener` 并分别调用 `Register()`，同时输出加载成功日志 |
+| `ModEntry.cs` | SMAPI 入口 `ModEntry : Mod`；在 `Entry` 中创建 `Harmony` 并 `PatchAll` 应用 `Events/HarmonyPatches/` 补丁，订阅 `GameLaunched` 调用 `Database.Initialize`，创建 `GameEventService`，创建注入该服务的 `NpcDialogueEventListener`、`HoeDiggingEventListener`、`ItemPurchasedEventListener`、`ItemSoldEventListener` 与 `TrashCanSearchEventListener` 并分别调用 `Register()`，同时输出加载成功日志 |
 | `manifest.json` | SMAPI 清单。`Name`、`Author`、`UniqueID`、`Description` 仍是占位值，待用户确认后修改；`EntryDll` 必须与输出程序集 `StardewValleyLifeLog.dll` 保持一致 |
 | `StardewValleyLifeLog.csproj` | 目标框架（`net6.0`）与包依赖 |

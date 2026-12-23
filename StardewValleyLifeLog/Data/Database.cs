@@ -21,6 +21,7 @@ internal static class Database
             HoeDiggingEventDropTable.CreateTableSql,
             ItemPurchasedEventDetailTable.CreateTableSql,
             ItemSoldEventDetailTable.CreateTableSql,
+            TrashCanSearchEventDetailTable.CreateTableSql,
         }
         .Concat(GameEventTable.CreateIndexSqls)
         .Concat(NpcDialogueEventDetailTable.CreateIndexSqls)
@@ -28,6 +29,7 @@ internal static class Database
         .Concat(HoeDiggingEventDropTable.CreateIndexSqls)
         .Concat(ItemPurchasedEventDetailTable.CreateIndexSqls)
         .Concat(ItemSoldEventDetailTable.CreateIndexSqls)
+        .Concat(TrashCanSearchEventDetailTable.CreateIndexSqls)
         .ToArray();
 
     private static readonly object SyncRoot = new();
