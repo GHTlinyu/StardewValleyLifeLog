@@ -106,3 +106,32 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
   - Prefix 优先取玩家当前手持种子物品（`who.ActiveObject`，`Category == -74`）的 `QualifiedItemId` 与 `DisplayName` 作为实际使用的种子，因此混合种子保留原种子 ID；无法取得手持种子时回退为 `plant` 的 `itemId` 参数。
   - 通过目标瓦片是否存在 `IndoorPot` 判断 `is_garden_pot`；普通农田、温室、姜岛农场与花盆种植均会经过 `HoeDirt.plant`。
   - 事件数据携带 `HoeDirt.Tile` 作为种植瓦片坐标，供 `GameEvent.TileX` / `TileY` 使用；`LocationName` 与其他时间字段取事件触发时的当前游戏状态。
+
+### `TreePlantingPatches.cs`
+
+- **所属事件**：树苗种植事件（`tree_planting`，地面种植）
+- **概要**：在 `Object.placementAction(GameLocation, int, int, Farmer)` 执行前后获取树苗种植结果、实际使用的树苗与目标瓦片坐标。
+- **对外暴露的事件方法**：`TreePlanted`（`EventHandler<TreePlantingEventArgs>`），由 `TreePlantingEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅处理本地玩家 `Game1.player` 成功种下 `isSapling()` 树苗的情况，包含果树树苗、野生树种子与茶树苗；失败、取消、非本地玩家与其他放置物不触发。
+  - Prefix 记录物品的 `QualifiedItemId` 与 `DisplayName`（为空时回退为 `QualifiedItemId`），目标瓦片坐标取 `x / 64`、`y / 64`。
+  - 地面树苗种植的 `is_garden_pot` 固定为 `false`；花盆中的茶树苗由 `GardenPotTreePlantingPatches` 处理。
+
+### `GardenPotTreePlantingPatches.cs`
+
+- **所属事件**：树苗种植事件（`tree_planting`，花盆种植）
+- **概要**：在 `IndoorPot.performObjectDropInAction(Item, bool, Farmer, bool)` 执行前后获取花盆中茶树苗的种植结果与花盆瓦片坐标。
+- **对外暴露的事件方法**：`TreePlanted`（`EventHandler<TreePlantingEventArgs>`），由 `TreePlantingEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅处理本地玩家 `Game1.player` 实际放置（`probe` 为 `false`）茶树苗且 `performObjectDropInAction` 返回 `true` 的情况；探测调用、失败、非本地玩家与其他物品不触发。
+  - Prefix 记录茶树苗的 `QualifiedItemId` 与 `DisplayName`（为空时回退为 `QualifiedItemId`），瓦片坐标取 `IndoorPot.TileLocation`。
+  - 花盆种植的 `is_garden_pot` 固定为 `true`；当前游戏仅茶树苗支持种在花盆中。
+
+### `GrassPlantingPatches.cs`
+
+- **所属事件**：草籽种植事件（`grass_planting`）
+- **概要**：在 `Object.placementAction(GameLocation, int, int, Farmer)` 执行前后获取草籽放置结果、实际使用的草籽与目标瓦片坐标。
+- **对外暴露的事件方法**：`GrassPlanted`（`EventHandler<GrassPlantingEventArgs>`），由 `GrassPlantingEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅处理本地玩家 `Game1.player` 成功放置普通草籽（`(O)297`）或蓝草籽（`(O)BlueGrassStarter`）的情况；失败、取消、非本地玩家与其他物品不触发。
+  - Prefix 记录物品的 `QualifiedItemId` 与 `DisplayName`（为空时回退为 `QualifiedItemId`），目标瓦片坐标取 `x / 64`、`y / 64`。

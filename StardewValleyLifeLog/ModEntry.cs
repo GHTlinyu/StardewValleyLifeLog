@@ -60,6 +60,20 @@ public class ModEntry : Mod
         );
         cropPlantingEventListener.Register();
 
+        var treePlantingEventListener = new TreePlantingEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        treePlantingEventListener.Register();
+
+        var grassPlantingEventListener = new GrassPlantingEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        grassPlantingEventListener.Register();
+
         Monitor.Log(
             "我的第一个 SMAPI MOD 加载成功！",
             LogLevel.Info

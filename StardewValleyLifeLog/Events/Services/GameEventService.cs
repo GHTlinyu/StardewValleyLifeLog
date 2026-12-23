@@ -220,4 +220,55 @@ internal sealed class GameEventService
         };
         return CropPlantingEventDetailRepository.Insert(detail, Monitor) != 0;
     }
+
+    /// <summary>保存一条树苗种植事件及其详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">树苗种植事件数据。</param>
+    /// <returns>通用事件与树苗种植详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveTreePlantingEvent(GameEvent gameEvent, TreePlantingEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 tree_planting_event_details 写入（EventType={gameEvent.EventType}，ItemId={eventArgs.ItemId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        TreePlantingEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            ItemId = eventArgs.ItemId,
+            ItemName = eventArgs.ItemName,
+            IsGardenPot = eventArgs.IsGardenPot,
+        };
+        return TreePlantingEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
+
+    /// <summary>保存一条草籽种植事件及其详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">草籽种植事件数据。</param>
+    /// <returns>通用事件与草籽种植详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveGrassPlantingEvent(GameEvent gameEvent, GrassPlantingEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 grass_planting_event_details 写入（EventType={gameEvent.EventType}，ItemId={eventArgs.ItemId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        GrassPlantingEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            ItemId = eventArgs.ItemId,
+            ItemName = eventArgs.ItemName,
+        };
+        return GrassPlantingEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
 }

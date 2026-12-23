@@ -93,3 +93,18 @@
     - `seed_name`（`TEXT NOT NULL`）：种子显示名称
     - `is_garden_pot`（`INTEGER NOT NULL`）：是否种在花盆中（0/1）
   - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `TreePlantingEventDetailTable.cs`：`tree_planting_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `item_id`（`TEXT NOT NULL`）：实际使用的树苗 `QualifiedItemId`
+    - `item_name`（`TEXT NOT NULL`）：树苗显示名称
+    - `is_garden_pot`（`INTEGER NOT NULL`）：是否种在花盆中（0/1）
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `GrassPlantingEventDetailTable.cs`：`grass_planting_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `item_id`（`TEXT NOT NULL`）：实际使用的草籽 `QualifiedItemId`
+    - `item_name`（`TEXT NOT NULL`）：草籽显示名称
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。

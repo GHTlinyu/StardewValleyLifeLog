@@ -33,3 +33,13 @@
 
 - **监听事件源**：`CropPlantingPatches.CropPlanted`
 - **概要**：监听种植事件，记录实际使用的种子、是否种在花盆中与种植瓦片坐标。
+
+### `TreePlantingEventListener.cs`
+
+- **监听事件源**：`TreePlantingPatches.TreePlanted`、`GardenPotTreePlantingPatches.TreePlanted`
+- **概要**：监听树苗种植事件，记录种植的树苗与是否种在花盆中。
+
+### `GrassPlantingEventListener.cs`
+
+- **监听事件源**：`GrassPlantingPatches.GrassPlanted`
+- **概要**：监听草籽种植事件，记录放置的草籽。
