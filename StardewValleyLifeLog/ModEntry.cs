@@ -74,6 +74,13 @@ public class ModEntry : Mod
         );
         grassPlantingEventListener.Register();
 
+        var cropHarvestEventListener = new CropHarvestEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        cropHarvestEventListener.Register();
+
         Monitor.Log(
             "我的第一个 SMAPI MOD 加载成功！",
             LogLevel.Info

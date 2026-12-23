@@ -135,3 +135,66 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
 - **需要注意的事项**：
   - 仅处理本地玩家 `Game1.player` 成功放置普通草籽（`(O)297`）或蓝草籽（`(O)BlueGrassStarter`）的情况；失败、取消、非本地玩家与其他物品不触发。
   - Prefix 记录物品的 `QualifiedItemId` 与 `DisplayName`（为空时回退为 `QualifiedItemId`），目标瓦片坐标取 `x / 64`、`y / 64`。
+
+### `CropHarvestPatches.cs`
+
+- **所属事件**：农作物收获事件（`crop_harvest`，`harvest_type = crop`，农作物）
+- **概要**：在 `Crop.harvest(int, int, HoeDirt, JunimoHarvester, bool)` 执行前后对比掉落物与背包变化，收集本次作物收获实际获得的产物。
+- **对外暴露的事件方法**：`CropHarvested`（`EventHandler<CropHarvestEventArgs>`），由 `CropHarvestEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅处理本地玩家亲手或镰刀收获（`junimoHarvester` 为空）；Junimo 收获不触发。
+  - Prefix 记录当前地图掉落数量与玩家背包物品数量快照；Postfix 收集新增掉落与背包物品增量，按物品 ID 与品质合并数量；同一操作产出不同物品或品质时分别触发多次事件。
+  - 覆盖普通耕地、花盆、再生作物、一次多产作物、野生种子作物等所有经过 `Crop.harvest` 的作物收获；失败或无实际产物时不触发。
+  - `item_id` 取实际物品的 `QualifiedItemId`，`item_name` 取 `DisplayName`（为空时回退 `item_id`），`quality` 取物品实际品质，瓦片坐标取 `xTile`、`yTile`。
+
+### `GiantCropHarvestPatches.cs`
+
+- **所属事件**：农作物收获事件（`crop_harvest`，`harvest_type = crop`，巨型作物）
+- **概要**：在 `GiantCrop.performToolAction(Tool, int, Vector2)` 执行前后收集巨型作物被破坏后掉落的物品。
+- **对外暴露的事件方法**：`CropHarvested`（`EventHandler<CropHarvestEventArgs>`），由 `CropHarvestEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅处理本地玩家用斧头成功破坏巨型作物（`performToolAction` 返回 `true`）的情况；未破坏、非本地玩家不触发。
+  - Prefix 记录地图现有掉落数量与目标瓦片；Postfix 收集新增物品掉落，按物品 ID 与品质合并数量；同一物品多件合并为一条，不同物品或品质分别触发多次事件。
+  - 瓦片坐标取 `performToolAction` 的 `tileLocation`，`harvest_type` 为 `crop`。
+
+### `FruitTreeHarvestPatches.cs`
+
+- **所属事件**：农作物收获事件（`crop_harvest`，`harvest_type = fruit`，果树）
+- **概要**：在 `FruitTree.shake(Vector2, bool)` 执行前后记录树上果实并在摇晃成功后收集实际掉落的果实。
+- **对外暴露的事件方法**：`CropHarvested`（`EventHandler<CropHarvestEventArgs>`），由 `CropHarvestEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅处理本地玩家触发的成熟果树（`growthStage >= 4`、非树桩）果实掉落；未掉落或果实未被清空时不触发。
+  - Prefix 记录 `fruit` 列表中的果实；Postfix 在 `fruit` 已清空时触发，按物品 ID 与品质分组，同一物品多颗合并数量，不同物品或品质分别触发事件。
+  - 被闪电击中的果树按游戏实际掉落的 `(O)382` 记录，品质为 0；其余果实品质取果实物品实际品质。
+  - 瓦片坐标取 `shake` 的 `tileLocation`，`harvest_type` 为 `fruit`。
+
+### `TeaBushHarvestPatches.cs`
+
+- **所属事件**：农作物收获事件（`crop_harvest`，`harvest_type = fruit`，茶树）
+- **概要**：在 `Bush.shake(Vector2, bool)` 执行前后获取茶树茶叶的收获结果。
+- **对外暴露的事件方法**：`CropHarvested`（`EventHandler<CropHarvestEventArgs>`），由 `CropHarvestEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅处理 `Bush.size` 为绿色茶树（`Bush.greenTeaBush`）、非城镇灌木、可收获且处于产叶期的情况；野生浆果丛与其他灌木不触发。
+  - Prefix 记录 `GetShakeOffItem()` 对应物品与瓦片坐标；Postfix 仅在收获后不再可收获时触发，`item_id` 为 `(O)815`，数量为 1，品质为 0，`harvest_type` 为 `fruit`。
+  - 覆盖手动使用与工具摇晃茶树触发 `Bush.shake` 的本地收获路径。
+
+### `GrassHayHarvestPatches.cs`
+
+- **所属事件**：农作物收获事件（`crop_harvest`，`harvest_type = hay`，干草）
+- **概要**：在 `Grass.TryDropItemsOnCut(Tool, bool)` 执行前后对比农场筒仓干草数量，获取实际获得的干草。
+- **对外暴露的事件方法**：`CropHarvested`（`EventHandler<CropHarvestEventArgs>`），由 `CropHarvestEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅处理本地玩家使用镰刀割 `grassType` 为 1（普通草）或 7（蓝草）且草已割完（`numberOfWeeds <= 0`）的情况；其他工具或草类型不触发。
+  - Prefix 记录农场 `piecesOfHay` 数量；Postfix 仅在数值增加时触发，`quantity` 为实际增加数量；无筒仓、筒仓已满或未实际获得干草时不触发。
+  - 固定记录 `item_id = (O)178`、`item_name` 取干草显示名称、`quality = 0`，瓦片坐标取被割草所在瓦片，`harvest_type` 为 `hay`。
+
+### `MushroomHarvestPatches.cs`
+
+- **所属事件**：农作物收获事件（`crop_harvest`，`harvest_type = mushroom`，蘑菇）
+- **概要**：在 `Object.checkForAction(Farmer, bool)` 执行前后获取蘑菇原木、农场洞穴蘑菇箱与蘑菇树 Tapper 等机器的蘑菇收获结果。
+- **对外暴露的事件方法**：`CropHarvested`（`EventHandler<CropHarvestEventArgs>`），由 `CropHarvestEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅处理本地玩家实际收集且 `checkForAction` 返回 `true` 的机器产出；探测调用、失败（如背包已满）与非蘑菇物品不触发。
+  - 蘑菇判断优先使用 `mushroom_item` 上下文标签，并兼容原版蘑菇物品 ID `(O)257`、`(O)281`、`(O)404`、`(O)420`、`(O)422`、`(O)851`。
+  - Prefix 检查 `readyForHarvest` 时的 `heldObject` 是否为蘑菇并记录玩家背包快照与机器瓦片；Postfix 根据实际获得的物品记录数量与品质，`harvest_type` 为 `mushroom`。
+  - 不区分蘑菇具体来源。

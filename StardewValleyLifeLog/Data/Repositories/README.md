@@ -14,6 +14,7 @@
 - `CropPlantingEventDetailRepository.cs`：种植事件详情表 `crop_planting_event_details` 的仓储。`Insert(CropPlantingEventDetail, IMonitor)` 插入一条种植详情并返回新生成的 `crop_planting_event_details.id`，失败返回 `0`。
 - `TreePlantingEventDetailRepository.cs`：树苗种植事件详情表 `tree_planting_event_details` 的仓储。`Insert(TreePlantingEventDetail, IMonitor)` 插入一条树苗种植详情并返回新生成的 `tree_planting_event_details.id`，失败返回 `0`。
 - `GrassPlantingEventDetailRepository.cs`：草籽种植事件详情表 `grass_planting_event_details` 的仓储。`Insert(GrassPlantingEventDetail, IMonitor)` 插入一条草籽种植详情并返回新生成的 `grass_planting_event_details.id`，失败返回 `0`。
+- `CropHarvestEventDetailRepository.cs`：农作物收获事件详情表 `crop_harvest_event_details` 的仓储。`Insert(CropHarvestEventDetail, IMonitor)` 插入一条农作物收获详情并返回新生成的 `crop_harvest_event_details.id`，失败返回 `0`。
 
 ## 错误处理
 

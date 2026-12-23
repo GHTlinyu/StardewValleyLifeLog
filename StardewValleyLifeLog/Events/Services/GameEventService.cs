@@ -271,4 +271,32 @@ internal sealed class GameEventService
         };
         return GrassPlantingEventDetailRepository.Insert(detail, Monitor) != 0;
     }
+
+    /// <summary>保存一条农作物收获事件及其详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">农作物收获事件数据。</param>
+    /// <returns>通用事件与农作物收获详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveCropHarvestEvent(GameEvent gameEvent, CropHarvestEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 crop_harvest_event_details 写入（EventType={gameEvent.EventType}，HarvestType={eventArgs.HarvestType}，ItemId={eventArgs.ItemId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        CropHarvestEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            HarvestType = eventArgs.HarvestType,
+            ItemId = eventArgs.ItemId,
+            ItemName = eventArgs.ItemName,
+            Quantity = eventArgs.Quantity,
+            Quality = eventArgs.Quality,
+        };
+        return CropHarvestEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
 }

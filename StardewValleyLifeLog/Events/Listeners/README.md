@@ -43,3 +43,8 @@
 
 - **监听事件源**：`GrassPlantingPatches.GrassPlanted`
 - **概要**：监听草籽种植事件，记录放置的草籽。
+
+### `CropHarvestEventListener.cs`
+
+- **监听事件源**：`CropHarvestPatches.CropHarvested`、`GiantCropHarvestPatches.CropHarvested`、`FruitTreeHarvestPatches.CropHarvested`、`TeaBushHarvestPatches.CropHarvested`、`GrassHayHarvestPatches.CropHarvested`、`MushroomHarvestPatches.CropHarvested`
+- **概要**：监听农作物收获事件，记录农作物、果树、茶树、蘑菇与干草的收获产物、数量、品质与收获瓦片坐标。

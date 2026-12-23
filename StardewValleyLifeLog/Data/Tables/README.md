@@ -108,3 +108,13 @@
     - `item_id`（`TEXT NOT NULL`）：实际使用的草籽 `QualifiedItemId`
     - `item_name`（`TEXT NOT NULL`）：草籽显示名称
   - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `CropHarvestEventDetailTable.cs`：`crop_harvest_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `harvest_type`（`TEXT NOT NULL`）：收获类型（`crop`、`fruit`、`mushroom`、`hay`）
+    - `item_id`（`TEXT NOT NULL`）：实际获得物品的 `QualifiedItemId`；干草为 `(O)178`
+    - `item_name`（`TEXT NOT NULL`）：物品显示名称
+    - `quantity`（`INTEGER NOT NULL`）：本次成功操作实际获得数量
+    - `quality`（`INTEGER NOT NULL`）：游戏原始品质整数；没有品质时为 0
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
