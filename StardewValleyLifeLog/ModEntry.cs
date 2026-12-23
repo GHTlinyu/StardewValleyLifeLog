@@ -53,6 +53,13 @@ public class ModEntry : Mod
         );
         trashCanSearchEventListener.Register();
 
+        var cropPlantingEventListener = new CropPlantingEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        cropPlantingEventListener.Register();
+
         Monitor.Log(
             "我的第一个 SMAPI MOD 加载成功！",
             LogLevel.Info

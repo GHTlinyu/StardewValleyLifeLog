@@ -2,14 +2,6 @@
 
 > 本文件描述**当前实际实现**和已确定的架构设计，随代码同步更新。
 
-## 当前状态
-
-- 单项目 SMAPI Mod，目标框架 `net6.0`。
-- 启动流程：SMAPI 读取 `manifest.json` → 加载 `StardewValleyLifeLog.dll` → 调用 `ModEntry.Entry(IModHelper helper)` → 创建 `Harmony` 实例并 `PatchAll` 应用 `Events/HarmonyPatches/` 中的补丁 → 订阅 `GameLaunched` 并在触发时调用 `Database.Initialize(helper.DirectoryPath, Monitor)` → 创建 `GameEventService(Monitor)`，创建注入该服务的 `NpcDialogueEventListener(helper, Monitor, gameEventService)`、`HoeDiggingEventListener(helper, Monitor, gameEventService)`、`ItemPurchasedEventListener(helper, Monitor, gameEventService)`、`ItemSoldEventListener(helper, Monitor, gameEventService)` 与 `TrashCanSearchEventListener(helper, Monitor, gameEventService)` 并分别调用 `Register()`，然后 `Monitor.Log(...)` 输出一条加载成功日志。
-- 目前已实现的事件监听：`NpcDialogueEventListener` 监听 NPC 对话事件，将可映射信息写入 `GameEvent`，无法映射的对话对象与对话内容随日志输出，并调用 `GameEventService.SaveNpcDialogueEvent` 直接通过 Repositories 写入 `game_events` 与 `npc_dialogue_event_details` 表；`HoeDiggingEventListener` 监听锄头挖掘事件，`GameEvent.EventType` 为 `hoe_digging`，`GameEvent.Category` 为行为分类（`tillage` 开垦：新增 `HoeDirt` 且地点可播种；`artifact_spot` 远古斑点；`wild_digging` 野外挖掘：地点不可播种且地形发生变化，包括不可种植地点锄出 `HoeDirt`；`empty_dig` 空挖），并调用 `GameEventService.SaveHoeDiggingEvent` 写入 `game_events`、`hoe_digging_event_details`（锄头等级、消耗体力、是否蓄力）与 `hoe_digging_event_drops`（物品掉落，同一物品与品质合并数量）表；`ItemPurchasedEventListener` 监听物品购买事件（普通商店物品、建筑、动物），`GameEvent.EventType` 为 `item_purchased`，`GameEvent.Category` 为 `economy`，调用 `GameEventService.SaveItemPurchasedEvent` 写入 `game_events` 与 `item_purchased_event_details`（商品、数量、品质、实际单价/总价、商店信息）表；`ItemSoldEventListener` 监听物品出售事件（商店出售、出货箱次日结算），`GameEvent.EventType` 为 `item_sold`，`GameEvent.Category` 为 `economy`，调用 `GameEventService.SaveItemSoldEvent` 写入 `game_events` 与 `item_sold_event_details`（商品、数量、品质、实际单价/总价、交易渠道与商店信息）表；`TrashCanSearchEventListener` 监听翻垃圾桶事件，`GameEvent.EventType` 为 `trash_can_search`，`GameEvent.Category` 为 `exploration`，调用 `GameEventService.SaveTrashCanSearchEvent` 写入 `game_events` 与 `trash_can_search_event_details`（垃圾桶 ID、物品结果、超级成功状态、目击 NPC、好感度变化）表；当前暂未使用 `GameEventQueue`。没有控制台命令、配置或 UI；数据库连接在 `GameLaunched` 时由 `Database.Initialize` 初始化并建表。
-- 使用 SQLite（`Microsoft.Data.Sqlite`）：`Data/Tables/GameEventTable.cs` 定义 `game_events` 表的建表与索引 SQL，`Data/Tables/NpcDialogueEventDetailTable.cs` 定义 `npc_dialogue_event_details` 表的建表与索引 SQL，`Data/Tables/HoeDiggingEventDetailTable.cs` 定义 `hoe_digging_event_details` 表的建表与索引 SQL，`Data/Tables/HoeDiggingEventDropTable.cs` 定义 `hoe_digging_event_drops` 表的建表与索引 SQL，`Data/Tables/ItemPurchasedEventDetailTable.cs` 定义 `item_purchased_event_details` 表的建表与索引 SQL，`Data/Tables/ItemSoldEventDetailTable.cs` 定义 `item_sold_event_details` 表的建表与索引 SQL，`Data/Tables/TrashCanSearchEventDetailTable.cs` 定义 `trash_can_search_event_details` 表的建表与索引 SQL，`Data/Database.cs` 的 `Initialize` 会依次执行这些 SQL。
-- 暂无测试项目。
-
 ## 目录结构
 
 结构只列到文件夹，各模块内的具体文件说明见“组件与职责”表中的 `README.md` 路径。

@@ -95,3 +95,14 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
   - Prefix 按游戏规则将旧数字垃圾桶 ID（`0`~`7`）归一化为命名 ID；通过 `TryGetGarbageItem` 获取本次物品结果（`item_id` / `item_name` 在未找到物品时为 `null`，`quantity` / `quality` 为 0），并读取 `IsMegaSuccess` / `IsDoubleMegaSuccess`。
   - 仅在 `reactNpcs` 为 `true` 时按游戏规则查找垃圾桶 7 格内第一个非马 NPC 作为目击者，并记录其翻找前的好感度点数；Postfix 根据翻找前后的好感度点数计算实际好感度变化值，未发现目击者时目击 NPC 字段与好感度变化值均为 `null`。
   - 事件数据携带垃圾桶瓦片坐标，供 `GameEvent.TileX` / `TileY` 使用；`LocationName` 与其他时间字段仍取事件触发时的当前游戏状态。
+
+### `CropPlantingPatches.cs`
+
+- **所属事件**：种植事件（`crop_planting`）
+- **概要**：在 `HoeDirt.plant(string, Farmer, bool)` 执行前后获取种植结果、实际使用的种子、是否种在花盆中与种植瓦片坐标。
+- **对外暴露的事件方法**：`CropPlanted`（`EventHandler<CropPlantingEventArgs>`），由 `CropPlantingEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅处理本地玩家 `Game1.player` 成功种下作物种子且 `isFertilizer` 为 `false` 的情况；施肥、种植失败（`plant` 返回 `false`）、树木种植与其他放置物不触发。
+  - Prefix 优先取玩家当前手持种子物品（`who.ActiveObject`，`Category == -74`）的 `QualifiedItemId` 与 `DisplayName` 作为实际使用的种子，因此混合种子保留原种子 ID；无法取得手持种子时回退为 `plant` 的 `itemId` 参数。
+  - 通过目标瓦片是否存在 `IndoorPot` 判断 `is_garden_pot`；普通农田、温室、姜岛农场与花盆种植均会经过 `HoeDirt.plant`。
+  - 事件数据携带 `HoeDirt.Tile` 作为种植瓦片坐标，供 `GameEvent.TileX` / `TileY` 使用；`LocationName` 与其他时间字段取事件触发时的当前游戏状态。

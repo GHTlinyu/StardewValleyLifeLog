@@ -11,6 +11,7 @@
 - `ItemPurchasedEventDetailRepository.cs`：物品购买事件详情表 `item_purchased_event_details` 的仓储。`Insert(ItemPurchasedEventDetail, IMonitor)` 插入一条购买详情并返回新生成的 `item_purchased_event_details.id`，失败返回 `0`。
 - `ItemSoldEventDetailRepository.cs`：物品出售事件详情表 `item_sold_event_details` 的仓储。`Insert(ItemSoldEventDetail, IMonitor)` 插入一条出售详情并返回新生成的 `item_sold_event_details.id`，失败返回 `0`；`ShopId` / `ShopName` 为 `null` 时写入 `NULL`。
 - `TrashCanSearchEventDetailRepository.cs`：翻垃圾桶事件详情表 `trash_can_search_event_details` 的仓储。`Insert(TrashCanSearchEventDetail, IMonitor)` 插入一条翻垃圾桶详情并返回新生成的 `trash_can_search_event_details.id`，失败返回 `0`；可空字段为 `null` 时写入 `NULL`。
+- `CropPlantingEventDetailRepository.cs`：种植事件详情表 `crop_planting_event_details` 的仓储。`Insert(CropPlantingEventDetail, IMonitor)` 插入一条种植详情并返回新生成的 `crop_planting_event_details.id`，失败返回 `0`。
 
 ## 错误处理
 

@@ -28,3 +28,8 @@
 
 - **监听事件源**：`TrashCanSearchPatches.TrashCanSearched`
 - **概要**：监听翻垃圾桶事件，记录垃圾桶、找到的物品、超级成功状态、目击 NPC、好感度变化与垃圾桶坐标。
+
+### `CropPlantingEventListener.cs`
+
+- **监听事件源**：`CropPlantingPatches.CropPlanted`
+- **概要**：监听种植事件，记录实际使用的种子、是否种在花盆中与种植瓦片坐标。

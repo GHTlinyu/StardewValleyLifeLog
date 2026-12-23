@@ -85,3 +85,11 @@
     - `witness_npc_name`（`TEXT`，可空）：目击 NPC 显示名称；未发现目击者时为 `NULL`
     - `friendship_change`（`INTEGER`，可空）：本次实际好感度变化值；未发现目击者时为 `NULL`
   - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `CropPlantingEventDetailTable.cs`：`crop_planting_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `seed_id`（`TEXT NOT NULL`）：实际使用的种子 `QualifiedItemId`（混合种子保留原种子 ID）
+    - `seed_name`（`TEXT NOT NULL`）：种子显示名称
+    - `is_garden_pot`（`INTEGER NOT NULL`）：是否种在花盆中（0/1）
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
