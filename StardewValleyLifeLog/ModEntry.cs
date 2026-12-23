@@ -32,6 +32,20 @@ public class ModEntry : Mod
         );
         hoeDiggingEventListener.Register();
 
+        var itemPurchasedEventListener = new ItemPurchasedEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        itemPurchasedEventListener.Register();
+
+        var itemSoldEventListener = new ItemSoldEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        itemSoldEventListener.Register();
+
         Monitor.Log(
             "我的第一个 SMAPI MOD 加载成功！",
             LogLevel.Info

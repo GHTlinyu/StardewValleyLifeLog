@@ -11,5 +11,76 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
 
 ## 文件
 
-- `NpcDialoguePatches.cs`：NPC 对话事件补丁。SMAPI 未提供 NPC 对话事件，因此用 Harmony 在 `Game1.drawDialogue(NPC)` 执行后检查当前 `DialogueBox`，把对话对象（NPC 内部名称与显示名称）和对话内容通过唯一对外事件 `NpcDialogueShown`（参数类型 `NpcDialogueEventArgs`）暴露给 `NpcDialogueEventListener`。对话内容取当前正在显示的条目（`Dialogue.getCurrentDialogue()`），多轮对话时每次只输出当前这一条。
-- `HoeDiggingPatches.cs`：锄头挖掘事件补丁。SMAPI 未提供锄头挖掘结果与掉落物品的事件，因此在 `Hoe.DoFunction(GameLocation, int, int, int, Farmer)` 前后通过 Harmony 获取数据，并用唯一对外事件 `HoeDiggingCompleted`（参数类型 `HoeDiggingEventArgs`）暴露给 `HoeDiggingEventListener`。仅处理本地玩家 `Game1.player` 的挖掘：Prefix 记录体力、蓄力状态（`Farmer.toolPower`）、工具位置周围可能受影响地块（±6 格，覆盖蓄力最大范围）的对象与地形特征快照，以及当前地图掉落列表数量；Postfix 对比快照并按优先级判定行为分类：远古斑点（`(O)590` 或 `(O)SeedSpot` 对象被移除）> 开垦（新增 `HoeDirt` 且该地点按游戏规则可播种，即 `Location.GetData()?.CanPlantHere ?? Location.IsFarm` 为 `true`）> 野外挖掘（该地点不可播种且出现新增 `HoeDirt` 或对象/地形特征被移除或变化，如罗宾家后方土地锄出 `HoeDirt` 但不能种植也归为野外挖掘）> 空挖（其他未改变地形的情况）；消耗体力取 Prefix 与 Postfix 的 `Stamina` 实际差值（保留两位小数）；收集本次新增的物品掉落 `Debris`（以 `QualifiedItemId` 转字符串为 `ItemId`，名称取 `DisplayName`，`Debris` 无 `Item` 对象时通过 `ItemRegistry.Create` 获取显示名称），按物品 ID 与品质合并数量。
+### `NpcDialoguePatches.cs`
+
+- **所属事件**：NPC 对话事件（`npc_dialogue`）
+- **概要**：在 `Game1.drawDialogue(NPC)` 执行后检查当前 `DialogueBox`，获取对话对象与当前显示的对话内容。
+- **对外暴露的事件方法**：`NpcDialogueShown`（`EventHandler<NpcDialogueEventArgs>`），由 `NpcDialogueEventListener` 订阅。
+- **需要注意的事项**：
+  - 对话内容取 `Dialogue.getCurrentDialogue()`，多轮对话每次只输出当前这一条。
+  - 仅在 `speaker.CurrentDialogue` 非空、当前菜单为 `DialogueBox`、对话未结束且对话文本非空白时触发。
+  - 对话对象显示名称优先取 `speaker.displayName`，为空时回退为 `speaker.Name`。
+
+### `HoeDiggingPatches.cs`
+
+- **所属事件**：锄头挖掘事件（`hoe_digging`）
+- **概要**：在 `Hoe.DoFunction(GameLocation, int, int, int, Farmer)` 前后对比快照，判定行为分类、计算实际体力消耗并收集物品掉落。
+- **对外暴露的事件方法**：`HoeDiggingCompleted`（`EventHandler<HoeDiggingEventArgs>`），由 `HoeDiggingEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅处理本地玩家 `Game1.player` 的挖掘，非本地玩家跳过。
+  - Prefix 记录体力、蓄力状态（`Farmer.toolPower`）、工具位置周围 ±6 格（覆盖蓄力最大范围）的对象与地形特征快照、当前地图掉落列表数量。
+  - 行为分类优先级：`artifact_spot`（`(O)590` 或 `(O)SeedSpot` 对象被移除）> `tillage`（新增 `HoeDirt` 且地点可播种，即 `Location.GetData()?.CanPlantHere ?? Location.IsFarm` 为 `true`）> `wild_digging`（地点不可播种且出现新增 `HoeDirt` 或对象/地形特征被移除或变化，包含不可种植地点锄出 `HoeDirt`）> `empty_dig`（其他未改变地形的情况）。
+  - 消耗体力取 Prefix 与 Postfix 的 `Stamina` 实际差值（保留两位小数）；`IsCharged` 取 `toolPower > 0`。
+  - 收集本次新增的物品 `Debris`，`ItemId` 取 `QualifiedItemId`，`ItemName` 取 `DisplayName`（`Debris` 无 `Item` 对象时通过 `ItemRegistry.Create` 获取显示名称），按物品 ID 与品质合并数量。
+
+### `ShopPurchasePatches.cs`
+
+- **所属事件**：物品购买事件（`item_purchased`，商店购买）
+- **概要**：在 `ShopMenu.tryToPurchaseItem(ISalable, ISalable, int, int, int)` 前后根据金币差值获取商店购买结果。
+- **对外暴露的事件方法**：`ItemPurchased`（`EventHandler<ItemPurchasedEventArgs>`），由 `ItemPurchasedEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅处理金币交易（`ShopMenu.currency == 0`），且跳过以物易物（`TradeItem` 非空）与免费商品（`Price <= 0`）。
+  - 仅在金币实际减少时触发；数量为购买组数 × `item.Stack`，实际单价为实际总价 ÷ 数量，实际总价取实际金币支出。
+  - 覆盖商店商品项（含回购、配方、工具/背包升级、帽子、武器、书籍等）。
+  - 商店显示名称优先取商店所有者 NPC 的显示名称，找不到时回退为商店 ID。
+
+### `CarpenterPurchasePatches.cs`
+
+- **所属事件**：物品购买事件（`item_purchased`，建筑购买）
+- **概要**：在 `CarpenterMenu.ConsumeResources()` 前后根据金币差值获取建筑建造/升级结果。
+- **对外暴露的事件方法**：`ItemPurchased`（`EventHandler<ItemPurchasedEventArgs>`），由 `ItemPurchasedEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在 `Blueprint.BuildCost > 0` 且金币实际减少时记录，免费建筑不记录。
+  - 同时覆盖建筑建造与建筑升级。
+  - `item_id` 取建筑类型 ID（`Blueprint.Id`，非 `QualifiedItemId`），`item_name` 取 `Blueprint.DisplayName`，`quantity` 为 1，`quality` 为 0。
+  - 单价与总价取实际金币支出；`shop_id` 固定为 `Carpenter`，`shop_name` 取 `Builder` 对应 NPC 的显示名称（找不到时回退为内部名称）。
+
+### `AnimalPurchasePatches.cs`
+
+- **所属事件**：物品购买事件（`item_purchased`，动物购买）
+- **概要**：在 `PurchaseAnimalsMenu.textBoxEnter(TextBox)` 前后根据金币差值获取动物命名确认的购买结果。
+- **对外暴露的事件方法**：`ItemPurchased`（`EventHandler<ItemPurchasedEventArgs>`），由 `ItemPurchasedEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在动物命名确认阶段（`namingAnimal` 为 `true`）、`priceOfAnimal > 0` 且金币实际减少时触发；取消、无效命名不触发。
+  - `item_id` 取动物类型 ID（`FarmAnimal.type.Value`，非 `QualifiedItemId`），`item_name` 取动物类型显示名称（`FarmAnimal.displayType`），`quantity` 为 1，`quality` 为 0。
+  - 单价与总价取实际金币支出；`shop_id` 固定为 `AnimalShop`，`shop_name` 取 Marnie 的显示名称。
+
+### `ShopSellPatches.cs`
+
+- **所属事件**：物品出售事件（`item_sold`，商店出售）
+- **概要**：在 `ShopMenu.AddBuybackItem(ISalable, int, int)` 执行后获取商店出售结果。
+- **对外暴露的事件方法**：`ItemSold`（`EventHandler<ItemSoldEventArgs>`），由 `ItemSoldEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅处理金币交易（`ShopMenu.currency == 0`），且单价与数量大于 0 时触发。
+  - 依赖商店出售时将物品加入回购列表的流程；覆盖左键整组出售与右键单个/半组出售。
+  - `unit_price` 取商店实际出售单价，`total_price` 为单价 × 数量，`channel` 为 `shop`，`shop_id` / `shop_name` 取商店信息（显示名称规则同 `ShopPurchasePatches`）。
+
+### `ShippingSellPatches.cs`
+
+- **所属事件**：物品出售事件（`item_sold`，出货箱次日结算）
+- **概要**：在 `ShippingMenu(IList<Item>)` 构造完成后读取本次实际出货的物品列表并触发出售事件。
+- **对外暴露的事件方法**：`ItemSold`（`EventHandler<ItemSoldEventArgs>`），由 `ItemSoldEventListener` 订阅。
+- **需要注意的事项**：
+  - 事件在次日结算时触发，`GameEvent` 的其他字段取事件触发时的当前游戏状态。
+  - 按物品 ID、品质、显示名称与实际单价分组并合并数量，每组合并项触发一条事件。
+  - `unit_price` 取 `Item.sellToStorePrice(-1L)`，`total_price` 为单价 × 数量，`channel` 为 `shipping_bin`，`shop_id` / `shop_name` 为 `null`。

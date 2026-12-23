@@ -19,11 +19,15 @@ internal static class Database
             NpcDialogueEventDetailTable.CreateTableSql,
             HoeDiggingEventDetailTable.CreateTableSql,
             HoeDiggingEventDropTable.CreateTableSql,
+            ItemPurchasedEventDetailTable.CreateTableSql,
+            ItemSoldEventDetailTable.CreateTableSql,
         }
         .Concat(GameEventTable.CreateIndexSqls)
         .Concat(NpcDialogueEventDetailTable.CreateIndexSqls)
         .Concat(HoeDiggingEventDetailTable.CreateIndexSqls)
         .Concat(HoeDiggingEventDropTable.CreateIndexSqls)
+        .Concat(ItemPurchasedEventDetailTable.CreateIndexSqls)
+        .Concat(ItemSoldEventDetailTable.CreateIndexSqls)
         .ToArray();
 
     private static readonly object SyncRoot = new();

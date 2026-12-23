@@ -98,4 +98,67 @@ internal sealed class GameEventService
 
         return allDropsSaved;
     }
+
+    /// <summary>保存一条物品购买事件及其购买详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">物品购买事件数据。</param>
+    /// <returns>通用事件与购买详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveItemPurchasedEvent(GameEvent gameEvent, ItemPurchasedEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 item_purchased_event_details 写入（EventType={gameEvent.EventType}，ItemId={eventArgs.ItemId}，ShopId={eventArgs.ShopId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        ItemPurchasedEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            ItemId = eventArgs.ItemId,
+            ItemName = eventArgs.ItemName,
+            Quantity = eventArgs.Quantity,
+            Quality = eventArgs.Quality,
+            UnitPrice = eventArgs.UnitPrice,
+            TotalPrice = eventArgs.TotalPrice,
+            ShopId = eventArgs.ShopId,
+            ShopName = eventArgs.ShopName,
+        };
+        return ItemPurchasedEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
+
+    /// <summary>保存一条物品出售事件及其出售详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">物品出售事件数据。</param>
+    /// <returns>通用事件与出售详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveItemSoldEvent(GameEvent gameEvent, ItemSoldEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 item_sold_event_details 写入（EventType={gameEvent.EventType}，ItemId={eventArgs.ItemId}，Channel={eventArgs.Channel}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        ItemSoldEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            ItemId = eventArgs.ItemId,
+            ItemName = eventArgs.ItemName,
+            Quantity = eventArgs.Quantity,
+            Quality = eventArgs.Quality,
+            UnitPrice = eventArgs.UnitPrice,
+            TotalPrice = eventArgs.TotalPrice,
+            Channel = eventArgs.Channel,
+            ShopId = eventArgs.ShopId,
+            ShopName = eventArgs.ShopName,
+        };
+        return ItemSoldEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
 }

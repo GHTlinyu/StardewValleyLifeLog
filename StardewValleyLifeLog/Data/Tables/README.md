@@ -43,3 +43,30 @@
     - `quantity`（`INTEGER NOT NULL`）：物品数量（同一物品与品质合并数量）
     - `quality`（`INTEGER NOT NULL`）：物品品质（游戏原始品质整数，如 0/1/2/4）
   - 索引：`hoe_digging_event_detail_id`（非唯一索引）。
+- `ItemPurchasedEventDetailTable.cs`：`item_purchased_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `item_id`（`TEXT NOT NULL`）：物品 ID（普通物品为 `QualifiedItemId`，建筑为建筑类型 ID，动物为动物类型 ID）
+    - `item_name`（`TEXT NOT NULL`）：物品显示名称
+    - `quantity`（`INTEGER NOT NULL`）：购买数量
+    - `quality`（`INTEGER NOT NULL`）：物品品质（游戏原始品质整数，如 0/1/2/4）
+    - `unit_price`（`INTEGER NOT NULL`）：实际单价
+    - `total_price`（`INTEGER NOT NULL`）：实际总价（实际金币支出）
+    - `shop_id`（`TEXT NOT NULL`）：商店 ID
+    - `shop_name`（`TEXT NOT NULL`）：商店显示名称
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `ItemSoldEventDetailTable.cs`：`item_sold_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `item_id`（`TEXT NOT NULL`）：物品的 `QualifiedItemId`
+    - `item_name`（`TEXT NOT NULL`）：物品显示名称
+    - `quantity`（`INTEGER NOT NULL`）：出售数量
+    - `quality`（`INTEGER NOT NULL`）：物品品质（游戏原始品质整数，如 0/1/2/4）
+    - `unit_price`（`INTEGER NOT NULL`）：实际单价
+    - `total_price`（`INTEGER NOT NULL`）：实际总价（实际金币收入）
+    - `channel`（`TEXT NOT NULL`）：交易渠道（`shop` 或 `shipping_bin`）
+    - `shop_id`（`TEXT`，可空）：商店 ID；出货箱出售时为 `NULL`
+    - `shop_name`（`TEXT`，可空）：商店显示名称；出货箱出售时为 `NULL`
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。

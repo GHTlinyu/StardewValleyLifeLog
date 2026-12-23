@@ -8,3 +8,5 @@
 - `NpcDialogueEventArgs.cs`：NPC 对话事件数据 `NpcDialogueEventArgs`，保存无法映射到 `GameEvent` 的 `NpcName`（NPC 内部名称）、`NpcDisplayName`（显示名称）与 `DialogueText`（对话内容），由 `NpcDialoguePatches` 创建并传给 `NpcDialogueEventListener`。
 - `HoeDiggingEventArgs.cs`：锄头挖掘事件数据 `HoeDiggingEventArgs`，保存 `Category`（行为分类：`tillage`、`artifact_spot`、`wild_digging`、`empty_dig`）、`HoeLevel`（锄头升级等级 0~4）、`StaminaCost`（本次实际扣除的体力值）、`IsCharged`（是否蓄力）与 `Drops`（挖掘物品掉落列表，元素为 `HoeDiggingDropEventArgs`），由 `HoeDiggingPatches` 创建并传给 `HoeDiggingEventListener`。
 - `HoeDiggingDropEventArgs.cs`：锄头挖掘物品掉落数据 `HoeDiggingDropEventArgs`，保存 `ItemId`（`QualifiedItemId`）、`ItemName`（显示名称）、`Quantity`（数量）与 `Quality`（游戏原始品质整数）。
+- `ItemPurchasedEventArgs.cs`：物品购买事件数据 `ItemPurchasedEventArgs`，保存 `ItemId`、`ItemName`、`Quantity`、`Quality`、`UnitPrice`（实际单价）、`TotalPrice`（实际总价）、`ShopId`、`ShopName`，由购买补丁创建并传给 `ItemPurchasedEventListener`；建筑与动物的 `ItemId` 分别使用建筑类型 ID 与动物类型 ID。
+- `ItemSoldEventArgs.cs`：物品出售事件数据 `ItemSoldEventArgs`，保存 `ItemId`、`ItemName`、`Quantity`、`Quality`、`UnitPrice`、`TotalPrice`、`Channel`（`shop` / `shipping_bin`）与 `ShopId` / `ShopName`（出货箱出售时为 `null`），由出售补丁创建并传给 `ItemSoldEventListener`。

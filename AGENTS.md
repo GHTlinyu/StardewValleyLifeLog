@@ -63,6 +63,8 @@
 - 需求、行为、验收标准变化 → 更新本文件（`AGENTS.md`）。
 - 模块、流程、数据结构、持久化方式或构建方式变化 → 更新 `docs/architecture.md`。
 - 模块目录内新增、修改或删除文件 → 更新该目录下的 `README.md`。
+- `StardewValleyLifeLog/Events/HarmonyPatches/README.md` 的“文件”章节：每个补丁文件独立成一个子章节，按“所属事件、概要、对外暴露的事件方法、需要注意的事项”四项编写。
+- `StardewValleyLifeLog/Events/Listeners/README.md` 的“文件”章节：每个监听器文件独立成一个子章节，按“监听事件源、概要”两项编写；“概要”只说明监听器的作用，不写字段映射、表名、写入流程等实现细节。
 - 命令、约定、目录结构变化 → 更新本文件。
 - 若发现代码与细则不一致，先指出并向用户确认，不要默默选择一方。
 - 开发中发生故障异常，记录在[docs/troubleshooting.md](docs/troubleshooting.md)。
