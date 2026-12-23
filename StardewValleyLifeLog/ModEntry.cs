@@ -17,9 +17,6 @@ public class ModEntry : Mod
         helper.Events.GameLoop.GameLaunched += (_, _) =>
             Database.Initialize(helper.DirectoryPath, Monitor);
 
-        var cropEventListener = new CropEventListener(helper, this.Monitor);
-        cropEventListener.Register();
-
         var gameEventService = new GameEventService(this.Monitor);
         var npcDialogueEventListener = new NpcDialogueEventListener(
             helper,

@@ -43,7 +43,7 @@
 - 遵循现有代码风格与 `.editorconfig`：文件作用域命名空间、4 空格缩进、启用了可空引用类型（不要随意用 `!` 压制可空警告）。
 - 代码标识符、类型名、文件名用英文；注释、文档以及面向用户的文案默认用中文，除非细则另有规定。
 - 对程序代码添加注释时，只写功能介绍或使用示例含义的文本；不属于这两类的说明不写注释。
-- 文件命名约定：`StardewValleyLifeLog/Events/Listeners/` 下的监听器文件通常以 `Listener` 结尾（如 `CropEventListener.cs`）；`StardewValleyLifeLog/Events/HarmonyPatches/` 下的 Harmony 补丁文件以 `Patches` 结尾；`StardewValleyLifeLog/Data/Tables/` 下的文件以 `Table` 结尾；`StardewValleyLifeLog/Data/Repositories/` 下的文件以 `Repository` 结尾；`StardewValleyLifeLog/Events/Services/` 下的文件以 `Service` 结尾。已存在但命名后缀不符合规则的文件不用修改。
+- 文件命名约定：`StardewValleyLifeLog/Events/Listeners/` 下的监听器文件通常以 `Listener` 结尾（如 `NpcDialogueEventListener.cs`）；`StardewValleyLifeLog/Events/HarmonyPatches/` 下的 Harmony 补丁文件以 `Patches` 结尾；`StardewValleyLifeLog/Data/Tables/` 下的文件以 `Table` 结尾；`StardewValleyLifeLog/Data/Repositories/` 下的文件以 `Repository` 结尾；`StardewValleyLifeLog/Events/Services/` 下的文件以 `Service` 结尾。已存在但命名后缀不符合规则的文件不用修改。
 - `Events/HarmonyPatches/` 模块仅在 SMAPI 没有提供所需 API/事件、无法从 SMAPI 获取数据时，才通过 Harmony 新增补丁获取；能从 SMAPI 获得的事件或数据应优先从 SMAPI 获取。每个 `Patches` 类只对外暴露一个事件方法，该事件方法在 `Events/Listeners/` 模块中的监听器里使用。
 - 运行时日志统一使用 SMAPI 的 `Monitor.Log(..., LogLevel.X)`，不要用 `Console.WriteLine` 作为 Mod 日志。
 - 使用 SMAPI（及相关游戏）API 时，严格依据官方 API 文档，不得假定不存在的 API；无法确认的接口应先查官方文档或向用户确认。

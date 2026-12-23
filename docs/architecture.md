@@ -5,8 +5,8 @@
 ## 当前状态
 
 - 单项目 SMAPI Mod，目标框架 `net6.0`。
-- 启动流程：SMAPI 读取 `manifest.json` → 加载 `StardewValleyLifeLog.dll` → 调用 `ModEntry.Entry(IModHelper helper)` → 创建 `Harmony` 实例并 `PatchAll` 应用 `Events/HarmonyPatches/` 中的补丁 → 订阅 `GameLaunched` 并在触发时调用 `Database.Initialize(helper.DirectoryPath, Monitor)` → 创建 `CropEventListener(helper, Monitor)`，创建 `GameEventService(Monitor)` 与注入该服务的 `NpcDialogueEventListener(helper, Monitor, gameEventService)`，分别调用 `Register()`，然后 `Monitor.Log(...)` 输出一条加载成功日志。
-- 目前已实现的事件监听：`CropEventListener` 订阅 `IPlayerEvents.InventoryChanged`（仅日志测试）；`NpcDialogueEventListener` 监听 NPC 对话事件，将可映射信息写入 `GameEvent`，无法映射的对话对象与对话内容随日志输出，并调用 `GameEventService.SaveNpcDialogueEvent` 直接通过 Repositories 写入 `game_events` 与 `npc_dialogue_event_details` 表（当前暂未使用 `GameEventQueue`）。没有控制台命令、配置或 UI；数据库连接在 `GameLaunched` 时由 `Database.Initialize` 初始化并建表。
+- 启动流程：SMAPI 读取 `manifest.json` → 加载 `StardewValleyLifeLog.dll` → 调用 `ModEntry.Entry(IModHelper helper)` → 创建 `Harmony` 实例并 `PatchAll` 应用 `Events/HarmonyPatches/` 中的补丁 → 订阅 `GameLaunched` 并在触发时调用 `Database.Initialize(helper.DirectoryPath, Monitor)` → 创建 `GameEventService(Monitor)` 与注入该服务的 `NpcDialogueEventListener(helper, Monitor, gameEventService)` 并调用 `Register()`，然后 `Monitor.Log(...)` 输出一条加载成功日志。
+- 目前已实现的事件监听：`NpcDialogueEventListener` 监听 NPC 对话事件，将可映射信息写入 `GameEvent`，无法映射的对话对象与对话内容随日志输出，并调用 `GameEventService.SaveNpcDialogueEvent` 直接通过 Repositories 写入 `game_events` 与 `npc_dialogue_event_details` 表（当前暂未使用 `GameEventQueue`）。没有控制台命令、配置或 UI；数据库连接在 `GameLaunched` 时由 `Database.Initialize` 初始化并建表。
 - 使用 SQLite（`Microsoft.Data.Sqlite`）：`Data/Tables/GameEventTable.cs` 定义 `game_events` 表的建表与索引 SQL，`Data/Tables/NpcDialogueEventDetailTable.cs` 定义 `npc_dialogue_event_details` 表的建表与索引 SQL，`Data/Database.cs` 的 `Initialize` 会依次执行这些 SQL。
 - 暂无测试项目。
 
@@ -42,11 +42,20 @@
 | 事件监听器 | `StardewValleyLifeLog/Events/Listeners/` | 监听 SMAPI / 游戏事件，详见 `StardewValleyLifeLog/Events/Listeners/README.md` |
 | Harmony 补丁 | `StardewValleyLifeLog/Events/HarmonyPatches/` | 仅在 SMAPI 未提供所需 API 时通过 Harmony 补充事件，详见 `StardewValleyLifeLog/Events/HarmonyPatches/README.md` |
 | 事件服务 | `StardewValleyLifeLog/Events/Services/` | 事件异步队列等服务，详见 `StardewValleyLifeLog/Events/Services/README.md` |
-| 事件模型 | `StardewValleyLifeLog/Events/Models/` | 事件数据结构（`GameEvent` 映射 `game_events` 表），详见 `StardewValleyLifeLog/Events/Models/README.md` |
+| 事件模型 | `StardewValleyLifeLog/Events/Models/` | 事件数据结构：共用事件模型 `GameEvent`（映射 `game_events` 表）与各事件详细数据模型，详见 `StardewValleyLifeLog/Events/Models/README.md` |
 | 数据 | `StardewValleyLifeLog/Data/` | 数据库访问入口，详见 `StardewValleyLifeLog/Data/README.md` |
 | 数据实体 | `StardewValleyLifeLog/Data/Entity/` | 数据库表对应的持久化实体模型，详见 `StardewValleyLifeLog/Data/Entity/README.md` |
 | 数据仓储 | `StardewValleyLifeLog/Data/Repositories/` | 数据读写，详见 `StardewValleyLifeLog/Data/Repositories/README.md` |
 | 数据表定义 | `StardewValleyLifeLog/Data/Tables/` | 数据库表结构 SQL 定义，详见 `StardewValleyLifeLog/Data/Tables/README.md` |
+
+## 事件记录模型
+
+- Mod 程序架构采用事件监听记录模型：监听器捕获游戏事件后，将其记录为结构化事件数据并持久化。
+- 事件数据结构拆分为两部分：
+  - **共用事件模型**：记录事件类型、发生时间、发生地点（位置/坐标）等所有事件共用的数据，已定义为 `Events/Models/GameEvent.cs`（对应 `game_events` 表）。
+  - **事件详细数据模型**：记录具体事件的详细事由，每种事件各自定义详细数据模型（当前 NPC 对话事件对应 `npc_dialogue_event_details` 表）。
+- 共用事件模型与事件详细数据模型是一一对应关系：一条共用事件记录对应一条该事件的详细数据记录；事件详细数据模型通过 `GameEventId` 与共用事件模型的 `Id`（`game_events.id`）关联。
+- 后续新建事件的结构都按上述“共用事件模型 + 事件详细数据模型”的方式开发。
 
 ## 数据流
 
