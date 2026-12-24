@@ -43,6 +43,8 @@ internal static class Database
             MonsterDefeatedEventDropTable.CreateTableSql,
             PlayerFaintedEventDetailTable.CreateTableSql,
             PlayerFaintedEventLostItemTable.CreateTableSql,
+            MilestoneEventDetailTable.CreateTableSql,
+            MilestoneEventRewardTable.CreateTableSql,
         }
         .Concat(GameEventTable.CreateIndexSqls)
         .Concat(NpcDialogueEventDetailTable.CreateIndexSqls)
@@ -72,6 +74,8 @@ internal static class Database
         .Concat(MonsterDefeatedEventDropTable.CreateIndexSqls)
         .Concat(PlayerFaintedEventDetailTable.CreateIndexSqls)
         .Concat(PlayerFaintedEventLostItemTable.CreateIndexSqls)
+        .Concat(MilestoneEventDetailTable.CreateIndexSqls)
+        .Concat(MilestoneEventRewardTable.CreateIndexSqls)
         .ToArray();
 
     private static readonly object SyncRoot = new();

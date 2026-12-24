@@ -273,3 +273,24 @@
     - `quantity`（`INTEGER NOT NULL`）：丢失数量；金币损失为损失金币金额
     - `quality`（`INTEGER NOT NULL`）：游戏原始品质整数；金币损失为 0
   - 索引：`game_event_id`（非唯一索引）。
+- `MilestoneEventDetailTable.cs`：`milestone_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `bundle_id`（`INTEGER`，可空）：贡献包序号（`Bundle.bundleIndex`）；非贡献包完成时为 `NULL`
+    - `bundle_name`（`TEXT`，可空）：贡献包显示名称；非贡献包完成时为 `NULL`
+    - `area_id`（`INTEGER`，可空）：区域编号（社区中心 `0~5`，废弃 Joja 超市为 `6`）；非区域完成或贡献包完成时为 `NULL`
+    - `area_name`（`TEXT`，可空）：区域显示名称；非区域完成或贡献包完成时为 `NULL`
+    - `project_id`（`TEXT`，可空）：Joja 里程碑标识（`jojaMember`、`jojaVault`、`jojaBoilerRoom`、`jojaCraftsRoom`、`jojaPantry`、`jojaFishTank`、`jojaMovieTheater`）；非 Joja 事件时为 `NULL`
+    - `project_name`（`TEXT`，可空）：Joja 里程碑显示名称；非 Joja 事件时为 `NULL`
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。节点区分：贡献包完成时 `bundle_id` / `bundle_name` 有值且同时记录所在区域；区域完成时 `bundle_id` / `bundle_name` 为 `NULL` 且 `area_id` / `area_name` 有值；社区中心整体完成时上述字段全部为 `NULL`；Joja 里程碑时 `project_id` / `project_name` 有值。
+- `MilestoneEventRewardTable.cs`：`milestone_event_rewards` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：奖励记录唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束；一条里程碑事件可对应多条奖励记录
+    - `reward_type`（`TEXT NOT NULL`）：奖励类型（`item` 物品奖励、`unlock` 解锁类奖励）
+    - `reward_id`（`TEXT NOT NULL`）：物品 `QualifiedItemId` 或解锁标识（如 `ccPantry`、`ccMovieTheater`）
+    - `reward_name`（`TEXT NOT NULL`）：物品显示名称或解锁显示名称（如 `温室`、`桥梁`、`电影院`）
+    - `quantity`（`INTEGER NOT NULL`）：物品数量；解锁类固定为 1
+    - `quality`（`INTEGER NOT NULL`）：物品品质；解锁类固定为 0
+  - 索引：`game_event_id`（非唯一索引）。

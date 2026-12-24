@@ -35,3 +35,6 @@
 - `PlayerFaintedTriggerEventArgs.cs`：玩家晕倒/击倒触发快照数据 `PlayerFaintedTriggerEventArgs`，保存触发时的 `Category`、`FloorLevel`、`MonsterId` / `MonsterName`、`Stamina`、`Health` 与 `IsRevived`（是否被复活效果救回），由补丁创建并传给 `PlayerFaintedEventListener`。
 - `PlayerMoneyChangedEventArgs.cs`：玩家金币变化数据 `PlayerMoneyChangedEventArgs`，保存变化前后的 `OldMoney` 与 `NewMoney`，由金币变化补丁创建并传给 `PlayerFaintedEventListener`。
 - `DeathLossSettledEventArgs.cs`：击倒损失结算数据 `DeathLossSettledEventArgs`，保存结算后的 `LostItems`（丢失物品列表）与 `CurrentMoney`（当前金币数量），由击倒损失结算补丁创建并传给 `PlayerFaintedEventListener`。
+- `MilestoneEventArgs.cs`：里程碑事件数据 `MilestoneEventArgs`，保存 `Category`（`community_center`、`joja`）、`BundleId` / `BundleName`（贡献包序号与显示名称；非贡献包完成时为 `null`）、`AreaId` / `AreaName`（区域编号与显示名称；非区域完成或贡献包完成时为 `null`）、`ProjectId` / `ProjectName`（Joja 里程碑标识与显示名称；非 Joja 事件时为 `null`）与 `Rewards`（奖励列表，元素为 `MilestoneRewardEventArgs`），由里程碑补丁创建并传给 `MilestoneEventListener`。
+- `MilestoneRewardEventArgs.cs`：里程碑奖励数据 `MilestoneRewardEventArgs`，保存 `RewardType`（`item`、`unlock`）、`RewardId`（物品 `QualifiedItemId` 或解锁标识）、`RewardName`（物品或解锁显示名称）、`Quantity`（物品数量；解锁类为 1）与 `Quality`（物品品质；解锁类为 0）。
+- `AreaCompletedEventArgs.cs`：社区中心区域完成数据 `AreaCompletedEventArgs`，保存 `AreaId` / `AreaName`（完成区域编号与显示名称）、`IsAllAreasComplete`（是否所有区域均已完成）与 `Rewards`（区域解锁奖励列表），由区域完成补丁创建并传给 `MilestoneEventListener`。

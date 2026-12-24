@@ -151,6 +151,13 @@ public class ModEntry : Mod
         );
         playerFaintedEventListener.Register();
 
+        var milestoneEventListener = new MilestoneEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        milestoneEventListener.Register();
+
         Monitor.Log(
             "我的第一个 SMAPI MOD 加载成功！",
             LogLevel.Info

@@ -766,4 +766,60 @@ internal sealed class GameEventService
 
         return allLostItemsSaved;
     }
+
+    /// <summary>保存一条里程碑事件、详情及奖励记录。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">里程碑事件数据。</param>
+    /// <returns>通用事件、详情与全部奖励均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveMilestoneEvent(GameEvent gameEvent, MilestoneEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 milestone_event_details 与 milestone_event_rewards 写入（EventType={gameEvent.EventType}，Category={gameEvent.Category}，BundleId={eventArgs.BundleId?.ToString() ?? "(null)"}，AreaId={eventArgs.AreaId?.ToString() ?? "(null)"}，ProjectId={eventArgs.ProjectId ?? "(null)"}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        MilestoneEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            BundleId = eventArgs.BundleId,
+            BundleName = eventArgs.BundleName,
+            AreaId = eventArgs.AreaId,
+            AreaName = eventArgs.AreaName,
+            ProjectId = eventArgs.ProjectId,
+            ProjectName = eventArgs.ProjectName,
+        };
+        if (MilestoneEventDetailRepository.Insert(detail, Monitor) == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：milestone_event_details 写入失败，跳过 milestone_event_rewards 写入（GameEventId={gameEventId}，Category={gameEvent.Category}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        bool allRewardsSaved = true;
+        foreach (MilestoneRewardEventArgs rewardArgs in eventArgs.Rewards)
+        {
+            MilestoneEventReward reward = new()
+            {
+                GameEventId = gameEventId,
+                RewardType = rewardArgs.RewardType,
+                RewardId = rewardArgs.RewardId,
+                RewardName = rewardArgs.RewardName,
+                Quantity = rewardArgs.Quantity,
+                Quality = rewardArgs.Quality,
+            };
+            if (MilestoneEventRewardRepository.Insert(reward, Monitor) == 0)
+            {
+                allRewardsSaved = false;
+            }
+        }
+
+        return allRewardsSaved;
+    }
 }

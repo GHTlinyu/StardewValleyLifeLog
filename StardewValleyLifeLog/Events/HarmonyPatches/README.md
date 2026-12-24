@@ -534,3 +534,53 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
   - 仅在单人游戏且本地玩家存在待结算击倒事件时由监听器采用；其他调用忽略。
   - 从 `Game1.player.itemsLostLastDeath` 读取实际丢失物品，按 `item_id + quality` 合并数量，使用真实 `QualifiedItemId`、显示名称、数量与品质。
   - 监听器根据击倒触发前金币与结算后金币差值计算实际金币损失，并以 `(O)GoldCoin` / `金币` / 金额 / 品质 0 追加损失行；若在结算前退出游戏，本次事件不写入。
+
+### `BundleCompletedPatches.cs`
+
+- **所属事件**：里程碑事件（`milestone_event`，`category = community_center`，贡献包完成）
+- **概要**：在 `JunimoNoteMenu.receiveLeftClick(int, int, bool)` 执行前后对比 `CommunityCenter.bundleRewards` 标记，检测本地玩家本次点击完成的贡献包（含材料贡献包、金币贡献包与废弃 Joja 超市的缺失礼包），并解析奖励物品或解锁奖励。
+- **对外暴露的事件方法**：`BundleCompleted`（`EventHandler<MilestoneEventArgs>`），由 `MilestoneEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏且为本地玩家时触发；不逐个记录投入的材料，仅在一次点击使贡献包完成时记录一条里程碑事件。
+  - 贡献包序号取 `bundleRewards` 新增为 `true` 的 `bundleIndex`；贡献包显示名称与奖励描述从 `Data/Bundles` 读取，区域编号由数据键前缀解析，区域名称取 `CommunityCenter.getAreaDisplayNameFromNumber`。
+  - 普通贡献包的奖励描述按 `Data/Bundles` 标准物品描述解析为 `item` 奖励行（含金币贡献包的物品奖励）；缺失礼包（区域 6）额外追加 `unlock` 奖励 `ccMovieTheater` / `电影院`，不产生区域完成事件。
+  - 贡献包完成时同时记录所在区域的 `area_id` / `area_name`；位置、时间取点击完成时玩家当前游戏状态。
+
+### `AreaCompletedPatches.cs`
+
+- **所属事件**：里程碑事件（`milestone_event`，`category = community_center`，区域完成与社区中心整体完成）
+- **概要**：在 `CommunityCenter.markAreaAsComplete(int)` 执行前后检测区域由未完成变为完成，记录区域完成及对应的解锁奖励，并判断是否所有区域均已完成。
+- **对外暴露的事件方法**：`AreaCompleted`（`EventHandler<AreaCompletedEventArgs>`），由 `MilestoneEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏且为本地玩家时触发；仅在 `areasComplete[area]` 由 `false` 变为 `true` 时触发，重复标记不重复记录。
+  - 区域编号 `0~5` 对应社区中心六个区域；区域解锁奖励记录为 `unlock` 奖励行：`ccPantry`/`温室`、`ccCraftsRoom`/`桥梁`、`ccFishTank`/`淘金`、`ccBoilerRoom`/`矿车`、`ccVault`/`巴士`、`ccBulletinThankYou`/`公告栏感谢信`。
+  - 当本次完成后 `areAllAreasComplete()` 为 `true` 时，监听器在同一触发时刻先写入区域完成事件，再写入一条详情字段全部为空、无奖励的社区中心整体完成事件。
+  - 废弃 Joja 超市（区域 6）的缺失礼包不走 `markAreaAsComplete`，不产生区域完成事件；整体完成以最后一个社区中心区域完成、`markAreaAsComplete` 执行时为准。
+
+### `JojaMembershipPatches.cs`
+
+- **所属事件**：里程碑事件（`milestone_event`，`category = joja`，Joja 会员入会）
+- **概要**：在 `JojaMart.answerDialogue(Response)` 执行前后检测本地玩家确认支付 5000 金币成为 Joja 会员并触发事件。
+- **对外暴露的事件方法**：`JojaMembershipPurchased`（`EventHandler<MilestoneEventArgs>`），由 `MilestoneEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏且回答 `JojaSignUp_Yes`、金币充足并实际扣除 `JojaMart.JojaMembershipPrice`（5000）时触发；金币不足或取消不记录。
+  - 事件在点击确认支付成功、金币扣除当下记录，位置取玩家当前所在 JojaMart 地图与瓦片坐标；`project_id = jojaMember`、`project_name = Joja 会员`，不记录花费金额与奖励。
+
+### `JojaProjectPatches.cs`
+
+- **所属事件**：里程碑事件（`milestone_event`，`category = joja`，Joja 社区发展项目完成）
+- **概要**：在 `JojaCDMenu.receiveLeftClick(int, int, bool)` 执行前后对比项目复选框状态，检测本地玩家本次点击成功购买完成的项目。
+- **对外暴露的事件方法**：`JojaProjectPurchased`（`EventHandler<MilestoneEventArgs>`），由 `MilestoneEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏且复选框由未完成变为 `complete`（金币扣除成功）时触发；金币不足或点击已完成项目不记录。
+  - 项目映射：索引 0 为 `jojaVault`/`巴士`、1 为 `jojaBoilerRoom`/`矿车`、2 为 `jojaCraftsRoom`/`桥梁`、3 为 `jojaPantry`/`温室`、4 为 `jojaFishTank`/`淘金`。
+  - 每个项目完成记录一条事件；在点击确认支付成功、金币扣除当下记录，位置取玩家当前所在 JojaMart 地图与瓦片坐标，不记录花费金额与奖励。
+
+### `JojaMovieTheaterPatches.cs`
+
+- **所属事件**：里程碑事件（`milestone_event`，`category = joja`，Joja 路线购买电影院）
+- **概要**：在 `JojaMart.buyMovieTheater(int)` 执行前后检测本地玩家确认支付 500000 金币购买电影院并触发事件。
+- **对外暴露的事件方法**：`JojaMovieTheaterPurchased`（`EventHandler<MilestoneEventArgs>`），由 `MilestoneEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏且回答确认（`response == 0`）、金币充足并实际扣除 500000 金币时触发；金币不足或取消不记录。
+  - 事件在点击确认支付成功、金币扣除当下记录，位置取玩家当前所在 JojaMart 地图与瓦片坐标；`project_id = jojaMovieTheater`、`project_name = 电影院`，不记录花费金额与奖励。

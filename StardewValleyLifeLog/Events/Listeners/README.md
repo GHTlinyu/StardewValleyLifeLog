@@ -98,3 +98,8 @@
 
 - **监听事件源**：`PassOutPatches.PlayerPassedOut`、`KnockedOutPatches.PlayerKnockedOut`、`PlayerMoneyChangedPatches.MoneyChanged`、`DeathLossSettledPatches.DeathLossSettled`、`DayStarted`、`SaveLoaded`
 - **概要**：监听单人游戏中的玩家晕倒与被击倒事件，记录触发时的分类、层数、怪物来源、体力与生命值，并在实际损失结算后记录损失物品与金币。
+
+### `MilestoneEventListener.cs`
+
+- **监听事件源**：`BundleCompletedPatches.BundleCompleted`、`AreaCompletedPatches.AreaCompleted`、`JojaMembershipPatches.JojaMembershipPurchased`、`JojaProjectPatches.JojaProjectPurchased`、`JojaMovieTheaterPatches.JojaMovieTheaterPurchased`
+- **概要**：监听单人游戏中的社区中心贡献与 Joja 会员里程碑事件，记录贡献包完成、区域完成、社区中心完成以及 Joja 会员、社区发展项目和电影院购买。

@@ -32,6 +32,8 @@
 - `MonsterDefeatedEventDropRepository.cs`：怪物击败掉落表 `monster_defeated_event_drops` 的仓储。`Insert(MonsterDefeatedEventDrop, IMonitor)` 插入一条掉落记录并返回新生成的 `monster_defeated_event_drops.id`，失败返回 `0`。
 - `PlayerFaintedEventDetailRepository.cs`：玩家晕倒/击倒事件详情表 `player_fainted_event_details` 的仓储。`Insert(PlayerFaintedEventDetail, IMonitor)` 插入一条玩家晕倒/击倒详情并返回新生成的 `player_fainted_event_details.id`，失败返回 `0`；可空字段为 `null` 时写入 `NULL`。
 - `PlayerFaintedEventLostItemRepository.cs`：玩家晕倒/击倒损失物品表 `player_fainted_event_lost_items` 的仓储。`Insert(PlayerFaintedEventLostItem, IMonitor)` 插入一条损失记录并返回新生成的 `player_fainted_event_lost_items.id`，失败返回 `0`。
+- `MilestoneEventDetailRepository.cs`：里程碑事件详情表 `milestone_event_details` 的仓储。`Insert(MilestoneEventDetail, IMonitor)` 插入一条里程碑详情并返回新生成的 `milestone_event_details.id`，失败返回 `0`；可空字段为 `null` 时写入 `NULL`。
+- `MilestoneEventRewardRepository.cs`：里程碑奖励表 `milestone_event_rewards` 的仓储。`Insert(MilestoneEventReward, IMonitor)` 插入一条里程碑奖励记录并返回新生成的 `milestone_event_rewards.id`，失败返回 `0`。
 
 ## 错误处理
 
