@@ -116,6 +116,13 @@ public class ModEntry : Mod
         );
         museumDonationEventListener.Register();
 
+        var questEventListener = new QuestEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        questEventListener.Register();
+
         Monitor.Log(
             "我的第一个 SMAPI MOD 加载成功！",
             LogLevel.Info

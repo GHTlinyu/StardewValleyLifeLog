@@ -541,4 +541,60 @@ internal sealed class GameEventService
 
         return allRewardsSaved;
     }
+
+    /// <summary>保存一条任务事件、任务详情及任务完成奖励。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">任务事件数据。</param>
+    /// <returns>通用事件、任务详情与全部奖励均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveQuestEvent(GameEvent gameEvent, QuestEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 quest_event_details 与 quest_event_rewards 写入（EventType={gameEvent.EventType}，QuestId={eventArgs.QuestId}，Status={eventArgs.Status}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        QuestEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            QuestId = eventArgs.QuestId,
+            QuestName = eventArgs.QuestName,
+            QuestDescription = eventArgs.QuestDescription,
+            CurrentObjective = eventArgs.CurrentObjective,
+            NpcId = eventArgs.NpcId,
+            NpcName = eventArgs.NpcName,
+            Status = eventArgs.Status,
+        };
+        if (QuestEventDetailRepository.Insert(detail, Monitor) == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：quest_event_details 写入失败，跳过 quest_event_rewards 写入（GameEventId={gameEventId}，QuestId={eventArgs.QuestId}，Status={eventArgs.Status}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        bool allRewardsSaved = true;
+        foreach (QuestRewardEventArgs rewardArgs in eventArgs.Rewards)
+        {
+            QuestEventReward reward = new()
+            {
+                GameEventId = gameEventId,
+                RewardType = rewardArgs.RewardType,
+                RewardId = rewardArgs.RewardId,
+                RewardName = rewardArgs.RewardName,
+                Quantity = rewardArgs.Quantity,
+            };
+            if (QuestEventRewardRepository.Insert(reward, Monitor) == 0)
+            {
+                allRewardsSaved = false;
+            }
+        }
+
+        return allRewardsSaved;
+    }
 }

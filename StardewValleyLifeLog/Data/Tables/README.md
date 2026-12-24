@@ -197,3 +197,24 @@
     - `reward_item_name`（`TEXT`，可空）：奖励物品显示名称；非物品奖励为 `NULL`
     - `quantity`（`INTEGER NOT NULL`）：奖励物品数量；非物品奖励为 0
   - 索引：`game_event_id`（非唯一索引）。
+- `QuestEventDetailTable.cs`：`quest_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `quest_id`（`TEXT NOT NULL`）：任务唯一 ID（普通任务为 `Quest.id`，每日任务为 `daily_<dayQuestAccepted>`，特别订单为 `special_order_<questKey>_<generationSeed>`）
+    - `quest_name`（`TEXT NOT NULL`）：任务名称
+    - `quest_description`（`TEXT NOT NULL`）：任务描述
+    - `current_objective`（`TEXT NOT NULL`）：当前目标文本；多个目标用换行拼接
+    - `npc_id`（`TEXT`，可空）：发布者或目标 NPC 内部名；无关联 NPC 时为 `NULL`
+    - `npc_name`（`TEXT`，可空）：发布者或目标 NPC 显示名称；无关联 NPC 时为 `NULL`
+    - `status`（`TEXT NOT NULL`）：任务状态（`completed`、`failed`）
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）、`quest_id`（非唯一索引，用于按任务唯一 ID 关联查询）。
+- `QuestEventRewardTable.cs`：`quest_event_rewards` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：奖励记录唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束；一条任务完成事件可对应多条奖励记录
+    - `reward_type`（`TEXT NOT NULL`）：奖励类型（`money`、`item`、`friendship`、`gems`、`mail`、`reset_event`）
+    - `reward_id`（`TEXT`，可空）：奖励标识（如物品 `QualifiedItemId`、NPC 内部名、邮件 ID、事件 ID）
+    - `reward_name`（`TEXT`，可空）：奖励显示名称（如物品显示名称、NPC 显示名称）
+    - `quantity`（`INTEGER NOT NULL`）：奖励数量（金币金额、物品数量、好感度点数、宝石数量；邮件与事件为 1）
+  - 索引：`game_event_id`（非唯一索引）。

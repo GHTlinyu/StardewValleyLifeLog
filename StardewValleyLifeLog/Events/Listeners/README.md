@@ -73,3 +73,8 @@
 
 - **监听事件源**：`MuseumDonationPatches.MuseumDonated`
 - **概要**：监听博物馆捐赠事件，记录捐赠物品以及本次捐赠触发/解锁的奖励。
+
+### `QuestEventListener.cs`
+
+- **监听事件源**：`QuestCompletedPatches.QuestCompleted`、`SecretQuestCompletedPatches.QuestCompleted`、`SpecialOrderCompletedPatches.QuestCompleted`、`QuestExpiredPatches.QuestFailed`、`DailyQuestCancelledPatches.QuestFailed`、`SpecialOrderFailedPatches.QuestFailed`
+- **概要**：监听单人游戏中的任务事件，记录任务完成与任务失败状态。

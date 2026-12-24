@@ -373,3 +373,63 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
   - 通过对比捐赠前后的 `Data/MuseumRewards` 奖励条件满足集合判断本次捐赠触发/解锁的奖励；每个新增满足条件的奖励生成一条奖励数据：物品奖励记录奖励 ID、奖励物品 `QualifiedItemId`、显示名称与数量（含配方奖励、特殊物品奖励），非物品奖励记录奖励 ID 并将物品字段置空、数量置 0；一次捐赠触发多个奖励时生成多条奖励数据，共用同一条捐赠事件。
   - 非物品奖励在游戏实际满足条件并触发解锁的同一次捐赠操作中记录；奖励记录不单独产生事件，沿用所属捐赠事件的 `game_events` 时间与位置。
   - 事件不携带瓦片坐标；`GameEvent.TileX` / `TileY` 由监听器取玩家所在瓦片 `Game1.player.TilePoint`，`LocationName` 取当前地图。
+
+### `QuestCompletedPatches.cs`
+
+- **所属事件**：任务事件（`quest_event`，普通任务与每日任务完成）
+- **概要**：在 `Quest.questComplete()` 执行前后检测任务由未完成变为完成，触发完成事件并收集任务奖励。
+- **对外暴露的事件方法**：`QuestCompleted`（`EventHandler<QuestEventArgs>`），由 `QuestEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏且任务由未完成变为完成时触发；已完成任务再次调用不重复记录。
+  - 任务分类按 `dailyQuest` 区分 `daily` 或 `main`；普通任务任务唯一 ID 取 `Quest.id`，每日任务取 `daily_<dayQuestAccepted>`。
+  - 完成时奖励仅记录 `moneyReward` 大于 0 的金币奖励，不记录 `rewardDescription` 文本；`SecretLostItemQuest` 的好感度奖励不记录。
+  - `SecretLostItemQuest` 重写了 `questComplete()`，其完成事件由 `SecretQuestCompletedPatches` 单独处理。
+  - 内部共享任务事件构建、任务唯一 ID、NPC 解析与奖励收集方法供其他任务补丁复用。
+
+### `SecretQuestCompletedPatches.cs`
+
+- **所属事件**：任务事件（`quest_event`，隐藏/秘密任务完成）
+- **概要**：在 `SecretLostItemQuest.questComplete()` 执行前后检测隐藏任务由未完成变为完成并触发完成事件。
+- **对外暴露的事件方法**：`QuestCompleted`（`EventHandler<QuestEventArgs>`），由 `QuestEventListener` 订阅。
+- **需要注意的事项**：
+  - `SecretLostItemQuest.questComplete()` 是重写方法且不调用基类，因此需要单独补丁；仅在单人游戏且状态由未完成变为完成时触发。
+  - 任务唯一 ID、名称、描述、当前目标与关联 NPC 取隐藏任务自身字段；奖励按普通任务规则仅记录 `moneyReward`。
+
+### `SpecialOrderCompletedPatches.cs`
+
+- **所属事件**：任务事件（`quest_event`，`category = special_order`，特别订单完成）
+- **概要**：在 `SpecialOrder.CheckCompletion()` 执行前后检测特别订单由进行中变为完成，触发完成事件并收集订单奖励。
+- **对外暴露的事件方法**：`QuestCompleted`（`EventHandler<QuestEventArgs>`），由 `QuestEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏且订单状态由 `InProgress` 变为 `Complete` 时触发；订单完成后不重复记录。
+  - 完成时从 `order.rewards` 逐项收集奖励：金钱（实际金额）、物品（`QualifiedItemId` / 显示名称 / 数量）、好感度（NPC 内部名 / 显示名称 / 点数）、宝石、邮件（每个邮件 ID 一行）与重置事件（每个事件 ID 一行）。
+  - 特别订单唯一 ID 使用 `special_order_<questKey>_<generationSeed>`；位置、时间沿用完成时当前游戏状态。
+
+### `QuestExpiredPatches.cs`
+
+- **所属事件**：任务事件（`quest_event`，任务到期未完成）
+- **概要**：在 `Farmer.dayupdate(int)` 执行前后对比玩家任务日志，检测因到期被移除的未完成任务并触发失败事件。
+- **对外暴露的事件方法**：`QuestFailed`（`EventHandler<QuestEventArgs>`），由 `QuestEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏且为本地玩家 `Game1.player` 时记录。
+  - Prefix 记录任务日志快照；Postfix 对执行后不在任务日志中、未完成且 `daysLeft <= 0` 的任务触发事件；每日任务到期未完成及沙漠节限时挑战任务到期均记录为 `failed`。
+  - 任务分类按 `dailyQuest` 区分 `daily` 或 `main`；已完成但保留或移除的任务不记录。
+
+### `DailyQuestCancelledPatches.cs`
+
+- **所属事件**：任务事件（`quest_event`，玩家取消任务）
+- **概要**：在 `QuestLog.receiveLeftClick(int, int, bool)` 执行前后对比玩家任务日志，检测玩家在任务日志界面取消并移除的未完成任务。
+- **对外暴露的事件方法**：`QuestFailed`（`EventHandler<QuestEventArgs>`），由 `QuestEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏且本地玩家打开任务日志点击取消按钮时记录；每日任务取消记为 `failed`。
+  - Prefix 记录任务日志快照；Postfix 对执行后不在任务日志中且未完成的任务触发事件；已完成任务因领奖或离开页面被移除时不记录。
+  - 任务分类按 `dailyQuest` 区分 `daily` 或 `main`；取消后的任务标签不改变任务唯一 ID。
+
+### `SpecialOrderFailedPatches.cs`
+
+- **所属事件**：任务事件（`quest_event`，`category = special_order`，特别订单失败）
+- **概要**：在 `SpecialOrder.OnFail()` 执行前后检测特别订单由进行中变为失败并触发失败事件。
+- **对外暴露的事件方法**：`QuestFailed`（`EventHandler<QuestEventArgs>`），由 `QuestEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏且订单状态由 `InProgress` 变为 `Failed` 时触发；覆盖订单到期失败与目标失败条件触发的 `OnFail`。
+  - 仅记录失败事件与任务详情，不记录奖励；特别订单唯一 ID 与其他状态使用同一 `special_order_<questKey>_<generationSeed>`。

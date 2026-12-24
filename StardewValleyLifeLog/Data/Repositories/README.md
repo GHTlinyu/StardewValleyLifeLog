@@ -24,6 +24,8 @@
 - `OreMinedEventDropRepository.cs`：挖矿物品掉落表 `ore_mined_event_drops` 的仓储。`Insert(OreMinedEventDrop, IMonitor)` 插入一条掉落记录并返回新生成的 `ore_mined_event_drops.id`，失败返回 `0`。
 - `MuseumDonationEventDetailRepository.cs`：博物馆捐赠事件详情表 `museum_donation_event_details` 的仓储。`Insert(MuseumDonationEventDetail, IMonitor)` 插入一条捐赠详情并返回新生成的 `museum_donation_event_details.id`，失败返回 `0`。
 - `MuseumDonationEventRewardRepository.cs`：博物馆捐赠奖励表 `museum_donation_event_reward` 的仓储。`Insert(MuseumDonationEventReward, IMonitor)` 插入一条奖励记录并返回新生成的 `museum_donation_event_reward.id`，失败返回 `0`；可空字段为 `null` 时写入 `NULL`。
+- `QuestEventDetailRepository.cs`：任务事件详情表 `quest_event_details` 的仓储。`Insert(QuestEventDetail, IMonitor)` 插入一条任务详情并返回新生成的 `quest_event_details.id`，失败返回 `0`；可空字段为 `null` 时写入 `NULL`。
+- `QuestEventRewardRepository.cs`：任务奖励表 `quest_event_rewards` 的仓储。`Insert(QuestEventReward, IMonitor)` 插入一条任务奖励记录并返回新生成的 `quest_event_rewards.id`，失败返回 `0`；可空字段为 `null` 时写入 `NULL`。
 
 ## 错误处理
 
