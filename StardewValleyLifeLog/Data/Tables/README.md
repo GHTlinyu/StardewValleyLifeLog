@@ -37,12 +37,12 @@
 - `HoeDiggingEventDropTable.cs`：`hoe_digging_event_drops` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
   - 字段：
     - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：掉落记录唯一 ID
-    - `hoe_digging_event_detail_id`（`INTEGER NOT NULL`）：逻辑关联 `hoe_digging_event_details.id`，不建 SQLite `FOREIGN KEY` 约束；一条详情可对应多条掉落记录
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束；一条通用事件可对应多条掉落记录
     - `item_id`（`TEXT NOT NULL`）：物品的 `QualifiedItemId`
     - `item_name`（`TEXT NOT NULL`）：物品显示名称
     - `quantity`（`INTEGER NOT NULL`）：物品数量（同一物品与品质合并数量）
     - `quality`（`INTEGER NOT NULL`）：物品品质（游戏原始品质整数，如 0/1/2/4）
-  - 索引：`hoe_digging_event_detail_id`（非唯一索引）。
+  - 索引：`game_event_id`（非唯一索引）。
 - `ItemPurchasedEventDetailTable.cs`：`item_purchased_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
   - 字段：
     - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID

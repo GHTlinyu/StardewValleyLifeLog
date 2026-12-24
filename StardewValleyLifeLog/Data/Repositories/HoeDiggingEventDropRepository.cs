@@ -21,11 +21,11 @@ internal static class HoeDiggingEventDropRepository
             {
                 using SqliteCommand command = connection.CreateCommand();
                 command.CommandText = @"INSERT INTO hoe_digging_event_drops (
-                    hoe_digging_event_detail_id, item_id, item_name, quantity, quality
+                    game_event_id, item_id, item_name, quantity, quality
                 ) VALUES (
-                    $detailId, $itemId, $itemName, $quantity, $quality
+                    $gameEventId, $itemId, $itemName, $quantity, $quality
                 );";
-                command.Parameters.AddWithValue("$detailId", drop.HoeDiggingEventDetailId);
+                command.Parameters.AddWithValue("$gameEventId", drop.GameEventId);
                 command.Parameters.AddWithValue("$itemId", drop.ItemId);
                 command.Parameters.AddWithValue("$itemName", drop.ItemName);
                 command.Parameters.AddWithValue("$quantity", drop.Quantity);
@@ -43,7 +43,7 @@ internal static class HoeDiggingEventDropRepository
         catch (Exception ex)
         {
             monitor.Log(
-                $"HoeDiggingEventDropRepository：写入 hoe_digging_event_drops 失败（HoeDiggingEventDetailId={drop.HoeDiggingEventDetailId}，ItemId={drop.ItemId}）：{ex}",
+                $"HoeDiggingEventDropRepository：写入 hoe_digging_event_drops 失败（GameEventId={drop.GameEventId}，ItemId={drop.ItemId}）：{ex}",
                 LogLevel.Error
             );
             return 0;

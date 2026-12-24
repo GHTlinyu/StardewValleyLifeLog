@@ -90,6 +90,8 @@ internal static class Database
                 );
                 connection.Open();
 
+                MigrateHoeDiggingEventDrops(connection, monitor);
+
                 using (SqliteCommand command = connection.CreateCommand())
                 {
                     foreach (string sql in InitializeSqlList)
@@ -110,6 +112,119 @@ internal static class Database
                 return false;
             }
         }
+    }
+
+    /// <summary>将旧版 hoe_digging_event_drops 表的 hoe_digging_event_detail_id 关联迁移为 game_event_id，并保留已有掉落记录。</summary>
+    private static void MigrateHoeDiggingEventDrops(
+        SqliteConnection connection,
+        IMonitor monitor
+    )
+    {
+        const string dropTableName = "hoe_digging_event_drops";
+        HashSet<string> columns = GetTableColumns(connection, dropTableName);
+        if (
+            columns.Count == 0
+            || !columns.Contains("hoe_digging_event_detail_id")
+            || columns.Contains("game_event_id")
+        )
+        {
+            return;
+        }
+
+        bool hasDetailTable =
+            GetTableColumns(connection, "hoe_digging_event_details").Count > 0;
+        using SqliteTransaction transaction = connection.BeginTransaction();
+        try
+        {
+            using (SqliteCommand command = connection.CreateCommand())
+            {
+                command.Transaction = transaction;
+                command.CommandText = "DROP TABLE IF EXISTS hoe_digging_event_drops_migrated;";
+                command.ExecuteNonQuery();
+            }
+
+            using (SqliteCommand command = connection.CreateCommand())
+            {
+                command.Transaction = transaction;
+                command.CommandText = @"CREATE TABLE hoe_digging_event_drops_migrated (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    game_event_id INTEGER NOT NULL,
+                    item_id TEXT NOT NULL,
+                    item_name TEXT NOT NULL,
+                    quantity INTEGER NOT NULL,
+                    quality INTEGER NOT NULL
+                );";
+                command.ExecuteNonQuery();
+            }
+
+            using (SqliteCommand command = connection.CreateCommand())
+            {
+                command.Transaction = transaction;
+                command.CommandText = hasDetailTable
+                    ? @"INSERT INTO hoe_digging_event_drops_migrated (
+                        id, game_event_id, item_id, item_name, quantity, quality
+                    )
+                    SELECT
+                        d.id,
+                        COALESCE(detail.game_event_id, 0),
+                        d.item_id,
+                        d.item_name,
+                        d.quantity,
+                        d.quality
+                    FROM hoe_digging_event_drops d
+                    LEFT JOIN hoe_digging_event_details detail
+                        ON detail.id = d.hoe_digging_event_detail_id;"
+                    : @"INSERT INTO hoe_digging_event_drops_migrated (
+                        id, game_event_id, item_id, item_name, quantity, quality
+                    )
+                    SELECT id, 0, item_id, item_name, quantity, quality
+                    FROM hoe_digging_event_drops;";
+                command.ExecuteNonQuery();
+            }
+
+            using (SqliteCommand command = connection.CreateCommand())
+            {
+                command.Transaction = transaction;
+                command.CommandText = "DROP TABLE hoe_digging_event_drops;";
+                command.ExecuteNonQuery();
+            }
+
+            using (SqliteCommand command = connection.CreateCommand())
+            {
+                command.Transaction = transaction;
+                command.CommandText = "ALTER TABLE hoe_digging_event_drops_migrated RENAME TO hoe_digging_event_drops;";
+                command.ExecuteNonQuery();
+            }
+
+            transaction.Commit();
+            monitor.Log(
+                "数据库迁移完成：hoe_digging_event_drops 已从 hoe_digging_event_detail_id 关联迁移为 game_event_id 关联。",
+                LogLevel.Info
+            );
+        }
+        catch
+        {
+            transaction.Rollback();
+            throw;
+        }
+    }
+
+    /// <summary>读取指定表的列名集合；表不存在时返回空集合。</summary>
+    private static HashSet<string> GetTableColumns(
+        SqliteConnection connection,
+        string tableName
+    )
+    {
+        HashSet<string> columns = new(StringComparer.OrdinalIgnoreCase);
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText = $"PRAGMA table_info({tableName});";
+        using SqliteDataReader reader = command.ExecuteReader();
+        while (reader.Read())
+        {
+            columns.Add(reader.GetString(1));
+        }
+
+        return columns;
     }
 
     /// <summary>为 SQLitePCLRaw 的 e_sqlite3 原生库注册当前平台的加载路径。</summary>

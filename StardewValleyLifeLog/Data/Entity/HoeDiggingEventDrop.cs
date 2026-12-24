@@ -8,8 +8,8 @@ internal sealed class HoeDiggingEventDrop
     /// <summary>掉落记录唯一 ID（对应 <c>id</c>）。新建尚未入库的记录为 0。</summary>
     public int Id { get; set; }
 
-    /// <summary>关联的锄头挖掘事件详情 ID（对应 <c>hoe_digging_event_detail_id</c>）。</summary>
-    public int HoeDiggingEventDetailId { get; set; }
+    /// <summary>逻辑关联的通用事件 ID（对应 <c>game_event_id</c>）。</summary>
+    public int GameEventId { get; set; }
 
     /// <summary>物品的 QualifiedItemId（对应 <c>item_id</c>）。</summary>
     public string ItemId { get; set; } = string.Empty;

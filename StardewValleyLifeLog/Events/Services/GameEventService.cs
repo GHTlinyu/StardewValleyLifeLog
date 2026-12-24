@@ -69,8 +69,7 @@ internal sealed class GameEventService
             StaminaCost = eventArgs.StaminaCost,
             IsCharged = eventArgs.IsCharged,
         };
-        int detailId = HoeDiggingEventDetailRepository.Insert(detail, Monitor);
-        if (detailId == 0)
+        if (HoeDiggingEventDetailRepository.Insert(detail, Monitor) == 0)
         {
             Monitor.Log(
                 $"GameEventService：hoe_digging_event_details 写入失败，跳过 hoe_digging_event_drops 写入（GameEventId={gameEventId}）。",
@@ -84,7 +83,7 @@ internal sealed class GameEventService
         {
             HoeDiggingEventDrop drop = new()
             {
-                HoeDiggingEventDetailId = detailId,
+                GameEventId = gameEventId,
                 ItemId = dropArgs.ItemId,
                 ItemName = dropArgs.ItemName,
                 Quantity = dropArgs.Quantity,
