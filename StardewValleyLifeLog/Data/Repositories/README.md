@@ -17,6 +17,7 @@
 - `CropHarvestEventDetailRepository.cs`：农作物收获事件详情表 `crop_harvest_event_details` 的仓储。`Insert(CropHarvestEventDetail, IMonitor)` 插入一条农作物收获详情并返回新生成的 `crop_harvest_event_details.id`，失败返回 `0`。
 - `FishCaughtEventDetailRepository.cs`：钓鱼事件详情表 `fish_caught_event_details` 的仓储。`Insert(FishCaughtEventDetail, IMonitor)` 插入一条钓鱼详情并返回新生成的 `fish_caught_event_details.id`，失败返回 `0`；可空字段为 `null` 时写入 `NULL`。
 - `FishCaughtEventTreasureRepository.cs`：钓鱼宝箱物品表 `fish_caught_event_treasures` 的仓储。`Insert(FishCaughtEventTreasure, IMonitor)` 插入一条宝箱物品并返回新生成的 `fish_caught_event_treasures.id`，失败返回 `0`。
+- `ForageCollectedEventDetailRepository.cs`：采集事件详情表 `forage_collected_event_details` 的仓储。`Insert(ForageCollectedEventDetail, IMonitor)` 插入一条采集详情并返回新生成的 `forage_collected_event_details.id`，失败返回 `0`。
 
 ## 错误处理
 

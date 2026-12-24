@@ -140,3 +140,12 @@
     - `quantity`（`INTEGER NOT NULL`）：物品数量（同物品同品质合并数量）
     - `quality`（`INTEGER NOT NULL`）：物品品质（游戏实际品质，没有品质时为 0）
   - 索引：`game_event_id`（非唯一索引）。
+- `ForageCollectedEventDetailTable.cs`：`forage_collected_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `item_id`（`TEXT NOT NULL`）：实际获得物品的 `QualifiedItemId`
+    - `item_name`（`TEXT NOT NULL`）：物品显示名称
+    - `quantity`（`INTEGER NOT NULL`）：本次实际获得数量
+    - `quality`（`INTEGER NOT NULL`）：游戏原始品质整数；没有品质时为 0
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。

@@ -356,4 +356,34 @@ internal sealed class GameEventService
 
         return allTreasuresSaved;
     }
+
+    /// <summary>保存一条采集事件及其详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">采集事件数据。</param>
+    /// <returns>通用事件与采集详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveForageCollectedEvent(
+        GameEvent gameEvent,
+        ForageCollectedEventArgs eventArgs
+    )
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 forage_collected_event_details 写入（EventType={gameEvent.EventType}，ItemId={eventArgs.ItemId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        ForageCollectedEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            ItemId = eventArgs.ItemId,
+            ItemName = eventArgs.ItemName,
+            Quantity = eventArgs.Quantity,
+            Quality = eventArgs.Quality,
+        };
+        return ForageCollectedEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
 }

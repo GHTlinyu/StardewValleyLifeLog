@@ -53,3 +53,8 @@
 
 - **监听事件源**：`FishingRodTickPatches.FishCaught`、`FishingRodDonePatches.FishCaught`、`FishingRodPullPatches.FishCaught`、`FishingRodTreasurePatches.FishCaught`
 - **概要**：监听钓鱼事件，记录钓鱼成功、失败、鱼逃脱以及宝箱物品信息。
+
+### `ForageCollectedEventListener.cs`
+
+- **监听事件源**：`ForagePickupPatches.ForageCollected`、`WildBushForagePatches.ForageCollected`
+- **概要**：监听采集事件，记录采集获得的物品、数量与品质。

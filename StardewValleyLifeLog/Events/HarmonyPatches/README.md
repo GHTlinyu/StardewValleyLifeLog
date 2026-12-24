@@ -244,3 +244,26 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
   - 从 `ItemGrabMenu.ItemsToGrabMenu.actualInventory` 读取宝箱菜单物品；当 `remainingFish == 1` 时跳过第一个非空物品（背包已满放入菜单的鱼，不属于宝箱物品）。
   - 宝箱物品按物品 ID 与品质合并数量，每个分组对应 `fish_caught_event_treasures` 一条记录；多个分组写入多行，并与该次成功钓鱼共享 `game_event_id`。
   - 触发的事件固定 `has_treasure = true`；仅钓鱼过程中出现宝箱但未获得时 `has_treasure = false` 且不写入宝箱物品表。
+
+### `ForagePickupPatches.cs`
+
+- **所属事件**：采集事件（`forage_collected`，地面生成采集物）
+- **概要**：在 `GameLocation.checkAction(xTile.Dimensions.Location, xTile.Dimensions.Rectangle, Farmer)` 执行前后对比目标瓦片生成物与玩家背包变化，获取实际拾取的地面生成采集物。
+- **对外暴露的事件方法**：`ForageCollected`（`EventHandler<ForageCollectedEventArgs>`），由 `ForageCollectedEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅处理本地玩家 `Game1.player` 成功拾取的情况；背包已满、无法拾取、交互失败（`checkAction` 返回 `false` 或目标物体未被移除）不触发。
+  - 目标必须为 `IsSpawnedObject` 的物体，不按 `isForage()` 过滤，覆盖普通野外采集物、海滩珊瑚/海草/贝壳、农场洞穴地面生成物与猪拱松露 `(O)430` 等；排除任务物品（`questItem` 或带 `questId`）、已进入过背包的物品（`HasBeenInInventory`，用于排除玩家丢出/放置的物品）与无效物品。
+  - 不处理机器产出、蟹笼、鱼塘等直接通过其他交互路径获得的物品。
+  - Prefix 记录目标瓦片、目标物体引用与玩家背包快照；Postfix 在目标物体已从 `objects` 移除后，按背包物品实际增量收集目标物品的产物（按物品 ID 与品质分组），包含采集职业额外获得的物品。
+  - 事件不携带瓦片坐标；`GameEvent.TileX` / `TileY` 由监听器取玩家所在瓦片 `Game1.player.TilePoint`，`LocationName` 取当前地图。
+
+### `WildBushForagePatches.cs`
+
+- **所属事件**：采集事件（`forage_collected`，灌木野果）
+- **概要**：在 `Bush.shake(Vector2, bool)` 执行前后收集野生灌木摇晃实际掉落的野果或金核桃。
+- **对外暴露的事件方法**：`ForageCollected`（`EventHandler<ForageCollectedEventArgs>`），由 `ForageCollectedEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅处理非城镇灌木（`townBush` 为 `false`）、可收获且处于产果期的灌木；排除绿色茶树（`Bush.greenTeaBush`，size=3，由 `TeaBushHarvestPatches` 记录为 `crop_harvest` 的 `fruit`）。
+  - 覆盖春季树莓 `(O)296`、秋季黑莓 `(O)410` 与金核桃灌木（size=4，`GetShakeOffItem()` 返回 `(O)73`）；普通野树摇晃掉落的种子与其他物品、树上苔藓不触发。
+  - Postfix 仅在 `readyForHarvest()` 由 `true` 变为 `false`（摇晃实际执行）时触发；普通野生灌木按本次新增 `Debris` 收集并按物品 ID 与品质合并数量（`quantity` 为实际掉落总数），金核桃灌木无同步掉落且互斥锁未被其他玩家占用时回退记录 1 个、品质 0。
+  - 事件不携带瓦片坐标；`GameEvent.TileX` / `TileY` 由监听器取玩家所在瓦片 `Game1.player.TilePoint`，`LocationName` 取当前地图。

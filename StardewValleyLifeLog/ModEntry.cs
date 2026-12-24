@@ -88,6 +88,13 @@ public class ModEntry : Mod
         );
         fishCaughtEventListener.Register();
 
+        var forageCollectedEventListener = new ForageCollectedEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        forageCollectedEventListener.Register();
+
         Monitor.Log(
             "我的第一个 SMAPI MOD 加载成功！",
             LogLevel.Info
