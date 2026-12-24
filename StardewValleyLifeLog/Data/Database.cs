@@ -49,6 +49,9 @@ internal static class Database
             AnimalPettedEventDetailTable.CreateTableSql,
             AnimalProduceCollectedEventDetailTable.CreateTableSql,
             SkillLevelUpEventDetailTable.CreateTableSql,
+            BombExplosionEventDetailTable.CreateTableSql,
+            BombExplosionEventDestroyedObjectTable.CreateTableSql,
+            BombExplosionEventDropTable.CreateTableSql,
         }
         .Concat(GameEventTable.CreateIndexSqls)
         .Concat(NpcDialogueEventDetailTable.CreateIndexSqls)
@@ -84,6 +87,9 @@ internal static class Database
         .Concat(AnimalPettedEventDetailTable.CreateIndexSqls)
         .Concat(AnimalProduceCollectedEventDetailTable.CreateIndexSqls)
         .Concat(SkillLevelUpEventDetailTable.CreateIndexSqls)
+        .Concat(BombExplosionEventDetailTable.CreateIndexSqls)
+        .Concat(BombExplosionEventDestroyedObjectTable.CreateIndexSqls)
+        .Concat(BombExplosionEventDropTable.CreateIndexSqls)
         .ToArray();
 
     private static readonly object SyncRoot = new();

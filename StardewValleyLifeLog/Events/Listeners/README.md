@@ -123,3 +123,8 @@
 
 - **监听事件源**：`SkillLevelUpPatches.SkillLevelUp`
 - **概要**：监听单人游戏中的玩家技能升级事件，记录本地玩家确认升级或选择职业后的技能等级变化与职业信息。
+
+### `BombExplodedEventListener.cs`
+
+- **监听事件源**：`BombExplosionPatches.BombExploded`
+- **概要**：监听单人游戏中本地玩家放置的炸弹爆炸事件，记录炸弹类型、被摧毁物与实际掉落物品。

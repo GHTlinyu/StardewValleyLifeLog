@@ -952,4 +952,72 @@ internal sealed class GameEventService
         };
         return SkillLevelUpEventDetailRepository.Insert(detail, Monitor) != 0;
     }
+
+    /// <summary>保存一条炸弹爆炸事件、详情、被摧毁物与掉落物。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">炸弹爆炸事件数据。</param>
+    /// <returns>通用事件、详情、全部被摧毁物与掉落均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveBombExplodedEvent(GameEvent gameEvent, BombExplodedEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 bomb_explosion_event_details、bomb_explosion_event_destroyed_objects 与 bomb_explosion_event_drops 写入（EventType={gameEvent.EventType}，BombId={eventArgs.BombId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        BombExplosionEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            BombId = eventArgs.BombId,
+            BombName = eventArgs.BombName,
+            Radius = eventArgs.Radius,
+        };
+        if (BombExplosionEventDetailRepository.Insert(detail, Monitor) == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：bomb_explosion_event_details 写入失败，跳过被摧毁物与掉落写入（GameEventId={gameEventId}，BombId={eventArgs.BombId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        bool allDestroyedSaved = true;
+        foreach (BombDestroyedObjectEventArgs destroyedArgs in eventArgs.DestroyedObjects)
+        {
+            BombExplosionEventDestroyedObject destroyedObject = new()
+            {
+                GameEventId = gameEventId,
+                TargetType = destroyedArgs.TargetType,
+                TargetId = destroyedArgs.TargetId,
+                TargetName = destroyedArgs.TargetName,
+                Quantity = destroyedArgs.Quantity,
+            };
+            if (BombExplosionEventDestroyedObjectRepository.Insert(destroyedObject, Monitor) == 0)
+            {
+                allDestroyedSaved = false;
+            }
+        }
+
+        bool allDropsSaved = true;
+        foreach (BombDropEventArgs dropArgs in eventArgs.Drops)
+        {
+            BombExplosionEventDrop drop = new()
+            {
+                GameEventId = gameEventId,
+                ItemId = dropArgs.ItemId,
+                ItemName = dropArgs.ItemName,
+                Quantity = dropArgs.Quantity,
+            };
+            if (BombExplosionEventDropRepository.Insert(drop, Monitor) == 0)
+            {
+                allDropsSaved = false;
+            }
+        }
+
+        return allDestroyedSaved && allDropsSaved;
+    }
 }

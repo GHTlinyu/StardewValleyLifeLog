@@ -700,3 +700,15 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
   - 一次经验增加跨越多级时，游戏会为每个新等级生成独立升级菜单，确认时每个等级各记录一条事件；`level_before` 取 `max(0, currentLevel - 1)`，`level_after` 取 `currentLevel`。
   - 5 级与 10 级选择职业后通过 `Farmer.getProfessionForSkill(skill, level)` 获取职业 ID，`profession_name` 取 `LevelUpMenu.getProfessionTitleFromNumber` 的本地化名称；非职业等级时职业字段为 `null`。
   - 时间与位置沿用确认时的当前游戏状态与玩家瓦片坐标。
+
+### `BombExplosionPatches.cs`
+
+- **所属事件**：炸弹爆炸事件（`bomb_exploded`，`category = cherry_bomb / bomb / mega_bomb`）
+- **概要**：在 `GameLocation.explode(Vector2, int, Farmer, bool, int, bool)` 执行前后对比地点物体、地形、怪物与掉落快照，记录本地玩家放置的炸弹实际爆炸造成的被摧毁物与实际掉落。
+- **对外暴露的事件方法**：`BombExploded`（`EventHandler<BombExplodedEventArgs>`），由 `BombExplodedEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏、本地玩家 `Game1.player` 放置的炸弹实际爆炸时触发；按爆炸半径识别炸弹：`3` → `(O)286` 樱桃炸弹（`cherry_bomb`）、`5` → `(O)287` 炸弹（`bomb`）、`7` → `(O)288` 大炸弹（`mega_bomb`）。排除半径为 `2` 的爆炸弹丸 `(O)441` 与 Napalm 戒指效果，以及怪物、环境等其他爆炸来源。
+  - Prefix 记录爆炸前 `location.objects`、`terrainFeatures`（作物、树、果树、草）、怪物、相关地点 `debris` 快照；Postfix 只记录实际被移除的放置物、作物、树、果树、草和被炸死的怪物，未被移除或仅受损的不记录；其他 terrainFeatures 类型不记录。
+  - 被摧毁物按 `target_type + target_id` 合并数量：放置物用 `QualifiedItemId` / 显示名称；作物用收获物 ID / 名称；树和果树用树木类型名称作为 `target_id` / `target_name`；草固定 `Grass` / `草`；怪物用 `Monster.Name` / 显示名称，`target_type` 分别为 `object`、`crop`、`tree`、`fruit_tree`、`grass`、`monster`。
+  - 掉落物从相关地点新增 `debris` 中收集实际物品掉落（包括被摧毁石头/树木/草等的掉落以及被炸死怪物掉落），不记录纯视觉碎屑；按 `item_id` 合并数量，不记录品质。
+  - 时间与位置沿用爆炸时的当前游戏状态与玩家瓦片坐标；不记录爆炸中心瓦片坐标。

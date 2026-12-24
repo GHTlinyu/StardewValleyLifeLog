@@ -340,3 +340,28 @@
     - `profession_id`（`INTEGER`，可空）：选择的职业 ID；非职业等级或未选择职业时为 `NULL`
     - `profession_name`（`TEXT`，可空）：选择的职业名称；非职业等级或未选择职业时为 `NULL`
   - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `BombExplosionEventDetailTable.cs`：`bomb_explosion_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `bomb_id`（`TEXT NOT NULL`）：炸弹物品 `QualifiedItemId`（如 `(O)287`）
+    - `bomb_name`（`TEXT NOT NULL`）：炸弹显示名称
+    - `radius`（`INTEGER NOT NULL`）：爆炸半径（3 / 5 / 7）
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `BombExplosionEventDestroyedObjectTable.cs`：`bomb_explosion_event_destroyed_objects` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：记录唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束；一条爆炸事件可对应多条被摧毁物记录
+    - `target_type`（`TEXT NOT NULL`）：被摧毁物类型（`object`、`crop`、`tree`、`fruit_tree`、`grass`、`monster`）
+    - `target_id`（`TEXT NOT NULL`）：物品 `QualifiedItemId` 或地形/怪物标识
+    - `target_name`（`TEXT NOT NULL`）：物品、地形或怪物显示名称
+    - `quantity`（`INTEGER NOT NULL`）：同类型同标识合并数量
+  - 索引：`game_event_id`（非唯一索引）。
+- `BombExplosionEventDropTable.cs`：`bomb_explosion_event_drops` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：掉落记录唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束；一条爆炸事件可对应多条掉落记录
+    - `item_id`（`TEXT NOT NULL`）：实际掉落物品 `QualifiedItemId`
+    - `item_name`（`TEXT NOT NULL`）：物品显示名称
+    - `quantity`（`INTEGER NOT NULL`）：同物品合并后的掉落数量
+  - 索引：`game_event_id`（非唯一索引）。
