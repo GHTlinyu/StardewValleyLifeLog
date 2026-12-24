@@ -267,3 +267,65 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
   - 覆盖春季树莓 `(O)296`、秋季黑莓 `(O)410` 与金核桃灌木（size=4，`GetShakeOffItem()` 返回 `(O)73`）；普通野树摇晃掉落的种子与其他物品、树上苔藓不触发。
   - Postfix 仅在 `readyForHarvest()` 由 `true` 变为 `false`（摇晃实际执行）时触发；普通野生灌木按本次新增 `Debris` 收集并按物品 ID 与品质合并数量（`quantity` 为实际掉落总数），金核桃灌木无同步掉落且互斥锁未被其他玩家占用时回退记录 1 个、品质 0。
   - 事件不携带瓦片坐标；`GameEvent.TileX` / `TileY` 由监听器取玩家所在瓦片 `Game1.player.TilePoint`，`LocationName` 取当前地图。
+
+### `TreeChopPatches.cs`
+
+- **所属事件**：伐木事件（`tree_chopped`，`category = tree` / `stump` / `sapling` / `moss`，野生树）
+- **概要**：在 `Tree.performToolAction(Tool, int, Vector2)` 执行前后收集本地玩家用斧头砍伐野生树产生的实际掉落，处理苔藓削除、未成熟树清除与树桩清除事件，并累计成熟树砍倒会话。
+- **对外暴露的事件方法**：`TreeChopped`（`EventHandler<TreeChoppedEventArgs>`），由 `TreeChoppedEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅处理本地玩家 `Game1.player` 的斧头砍伐（`t is Axe`、`explosion <= 0`）；非本地玩家、爆炸、带树液采集器（`tapped` 为 `true`）的树、正在倒下或已清除的树不处理。
+  - 使用 `DebrisSnapshot` 对比调用前后掉落，收集所有实际新增掉落（木头、树液、种子、硬木、蘑菇、神秘盒、秘密纸条、伐木指南、齐豆、稀有物品等），按物品 ID 与品质合并数量；木头资源掉落按 `Debris.Chunks.Count` 累加实际数量，忽略无物品 ID 的装饰木屑；斧头附魔等额外掉落同样计入。
+  - 第一斧削掉苔藓时单独触发 `category = moss` 事件，仅记录苔藓掉落；同次斧击的其他掉落与后续斧击掉落继续累计到该树砍倒/清除事件。
+  - 未成熟野生树（`growthStage < 5`）被斧头清除时触发 `category = sapling`；树桩清除（`stump` 为 `true` 且被清除）触发 `category = stump`；成熟树砍倒事件由 `TreeFallPatches` 在倒下结束时触发。
+  - `tree_type` 按野生树 `treeType` 映射为中文名称（橡树、枫树、松树、棕榈树、蘑菇树、桃花心木树、神秘树、绿雨橡树、绿雨枫树），未知类型回退为原始 ID。
+
+### `TreeFallPatches.cs`
+
+- **所属事件**：伐木事件（`tree_chopped`，`category = tree`，成熟野生树）
+- **概要**：在 `Tree.tickUpdate(GameTime)` 执行前后检测野生树倒下结束，合并本次砍伐累计掉落与倒下最终掉落并触发成熟树事件。
+- **对外暴露的事件方法**：`TreeChopped`（`EventHandler<TreeChoppedEventArgs>`），由 `TreeChoppedEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在 `falling` 由 `true` 变为 `false` 且存在由本地玩家斧头发起的砍伐会话时触发；爆炸等非玩家斧头造成的倒下不触发。
+  - 收集倒下结束时新增的全部掉落（木头、树液、硬木、种子、蘑菇、齐豆等）并与此前各次斧击累计掉落合并，按物品 ID 与品质合并数量。
+  - 触发后清除本次会话；倒下后留下的树桩后续由 `TreeChopPatches` 记录为 `category = stump` 事件。
+
+### `FruitTreeChopPatches.cs`
+
+- **所属事件**：伐木事件（`tree_chopped`，`category = sapling` / `stump`，果树）
+- **概要**：在 `FruitTree.performToolAction(Tool, int, Vector2)` 执行前后累计本地玩家斧头砍伐果树的掉落，处理未成熟果树清除与果树树桩清除事件，并维护成熟果树砍倒会话。
+- **对外暴露的事件方法**：`TreeChopped`（`EventHandler<TreeChoppedEventArgs>`），由 `TreeChoppedEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅处理本地玩家 `Game1.player` 的斧头砍伐（`t is Axe`、`explosion <= 0`）；正在倒下或已清除的果树不处理。
+  - 未成熟果树（`growthStage < 4`）被斧头清除时触发 `category = sapling`；成熟果树（`growthStage >= 4`）树桩清除（`health <= -99`）时触发 `category = stump`。
+  - 成熟果树每次斧击掉落的果实、斧头附魔额外木头等均累计到会话；树桩清除时的木头、树液、果树苗也计入 `stump` 事件掉落。
+  - 成熟果树砍倒事件由 `FruitTreeFallPatches` 在倒下结束时触发；`tree_type` 取 `FruitTree.GetDisplayName()` 的中文显示名称。
+
+### `FruitTreeFallPatches.cs`
+
+- **所属事件**：伐木事件（`tree_chopped`，`category = fruit_tree`，成熟果树）
+- **概要**：在 `FruitTree.tickUpdate(GameTime)` 执行前后检测果树倒下结束，合并砍伐累计掉落与倒下最终掉落并触发成熟果树事件。
+- **对外暴露的事件方法**：`TreeChopped`（`EventHandler<TreeChoppedEventArgs>`），由 `TreeChoppedEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在 `falling` 由 `true` 变为 `false` 且存在由本地玩家斧头发起的砍伐会话时触发；爆炸等非玩家斧头造成的倒下不触发。
+  - 收集倒下结束时新增的木头、树液等全部掉落并与砍伐过程中累计的果实、附魔额外掉落等合并，按物品 ID 与品质合并数量。
+  - 触发后清除本次会话；之后清除果树树桩获得的木头、树液与果树苗由 `FruitTreeChopPatches` 记录为 `category = stump` 事件。
+
+### `ResourceClumpChopPatches.cs`
+
+- **所属事件**：伐木事件（`tree_chopped`，`category = stump`（600 大树桩）/ `log`（602 大型原木））
+- **概要**：在 `ResourceClump.performToolAction(Tool, int, Vector2)` 执行前后收集本地玩家用斧头清除大树桩或大型原木的掉落，并在资源块被清除时触发事件。
+- **对外暴露的事件方法**：`TreeChopped`（`EventHandler<TreeChoppedEventArgs>`），由 `TreeChoppedEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅处理 `parentSheetIndex` 为 `600` 或 `602` 的资源块与本地玩家斧头；大石头、陨石及其他资源块不处理。
+  - 仅在 `performToolAction` 返回 `true`（资源块被清除）时触发；未清除的命中仅累计附魔额外掉落等实际新增物品。
+  - 收集清除时掉落的硬木、种子、秘密纸条、齐豆等全部实际掉落，按物品 ID 与品质合并数量；`tree_type` 分别固定为 `大树桩`、`大型原木`。
+
+### `TwigChopPatches.cs`
+
+- **所属事件**：伐木事件（`tree_chopped`，`category = twig`，地上的树枝）
+- **概要**：在 `Object.performToolAction(Tool)` 执行前后收集本地玩家用斧头清除地上树枝时实际产生的掉落。
+- **对外暴露的事件方法**：`TreeChopped`（`EventHandler<TreeChoppedEventArgs>`），由 `TreeChoppedEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅处理 `IsTwig()` 为 `true` 的地面对象、本地玩家斧头且 `performToolAction` 返回 `true`；爆炸等非斧头路径不处理。
+  - 仅记录清除时实际新增的掉落（木头 `(O)388`），按物品 ID 与品质合并数量；`tree_type` 固定为 `树枝`。

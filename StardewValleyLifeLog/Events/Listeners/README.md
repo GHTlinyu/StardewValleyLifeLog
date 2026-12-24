@@ -58,3 +58,8 @@
 
 - **监听事件源**：`ForagePickupPatches.ForageCollected`、`WildBushForagePatches.ForageCollected`
 - **概要**：监听采集事件，记录采集获得的物品、数量与品质。
+
+### `TreeChoppedEventListener.cs`
+
+- **监听事件源**：`TreeChopPatches.TreeChopped`、`TreeFallPatches.TreeChopped`、`FruitTreeChopPatches.TreeChopped`、`FruitTreeFallPatches.TreeChopped`、`ResourceClumpChopPatches.TreeChopped`、`TwigChopPatches.TreeChopped`
+- **概要**：监听伐木事件，记录树木砍倒、树桩清除、树苗清除、果树砍伐、原木清除、苔藓削除与地面树枝清除及其实际掉落。

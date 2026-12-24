@@ -386,4 +386,54 @@ internal sealed class GameEventService
         };
         return ForageCollectedEventDetailRepository.Insert(detail, Monitor) != 0;
     }
+
+    /// <summary>保存一条伐木事件、伐木详情及伐木物品掉落。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">伐木事件数据。</param>
+    /// <returns>通用事件、伐木详情与全部掉落均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveTreeChoppedEvent(GameEvent gameEvent, TreeChoppedEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 tree_chopped_event_details 与 tree_chopped_event_drops 写入（EventType={gameEvent.EventType}，Category={gameEvent.Category}，TreeType={eventArgs.TreeType}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        TreeChoppedEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            TreeType = eventArgs.TreeType,
+        };
+        if (TreeChoppedEventDetailRepository.Insert(detail, Monitor) == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：tree_chopped_event_details 写入失败，跳过 tree_chopped_event_drops 写入（GameEventId={gameEventId}，TreeType={eventArgs.TreeType}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        bool allDropsSaved = true;
+        foreach (TreeChoppedDropEventArgs dropArgs in eventArgs.Drops)
+        {
+            TreeChoppedEventDrop drop = new()
+            {
+                GameEventId = gameEventId,
+                ItemId = dropArgs.ItemId,
+                ItemName = dropArgs.ItemName,
+                Quantity = dropArgs.Quantity,
+                Quality = dropArgs.Quality,
+            };
+            if (TreeChoppedEventDropRepository.Insert(drop, Monitor) == 0)
+            {
+                allDropsSaved = false;
+            }
+        }
+
+        return allDropsSaved;
+    }
 }

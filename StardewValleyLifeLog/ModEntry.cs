@@ -95,6 +95,13 @@ public class ModEntry : Mod
         );
         forageCollectedEventListener.Register();
 
+        var treeChoppedEventListener = new TreeChoppedEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        treeChoppedEventListener.Register();
+
         Monitor.Log(
             "我的第一个 SMAPI MOD 加载成功！",
             LogLevel.Info
