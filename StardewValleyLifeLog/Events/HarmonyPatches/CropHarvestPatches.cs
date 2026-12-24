@@ -15,6 +15,7 @@ internal static class CropHarvestPatches
     internal const string HarvestTypeFruit = "fruit";
     internal const string HarvestTypeMushroom = "mushroom";
     internal const string HarvestTypeHay = "hay";
+    internal const string HarvestTypeFiber = "fiber";
 
     /// <summary>本地玩家收获农作物后触发。</summary>
     public static event EventHandler<CropHarvestEventArgs>? CropHarvested;

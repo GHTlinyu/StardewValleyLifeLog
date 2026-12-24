@@ -11,7 +11,7 @@ internal sealed class CropHarvestEventDetail
     /// <summary>逻辑关联的通用事件 ID（对应 <c>game_event_id</c>）。</summary>
     public int GameEventId { get; set; }
 
-    /// <summary>收获类型：crop、fruit、mushroom、hay（对应 <c>harvest_type</c>）。</summary>
+    /// <summary>收获类型：crop、fruit、mushroom、hay、fiber（对应 <c>harvest_type</c>）。</summary>
     public string HarvestType { get; set; } = string.Empty;
 
     /// <summary>实际获得物品的 QualifiedItemId（对应 <c>item_id</c>）。</summary>

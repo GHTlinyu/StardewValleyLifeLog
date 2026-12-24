@@ -112,8 +112,8 @@
   - 字段：
     - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
     - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
-    - `harvest_type`（`TEXT NOT NULL`）：收获类型（`crop`、`fruit`、`mushroom`、`hay`）
-    - `item_id`（`TEXT NOT NULL`）：实际获得物品的 `QualifiedItemId`；干草为 `(O)178`
+    - `harvest_type`（`TEXT NOT NULL`）：收获类型（`crop`、`fruit`、`mushroom`、`hay`、`fiber`）
+    - `item_id`（`TEXT NOT NULL`）：实际获得物品的 `QualifiedItemId`；干草为 `(O)178`，纤维为 `(O)771`
     - `item_name`（`TEXT NOT NULL`）：物品显示名称
     - `quantity`（`INTEGER NOT NULL`）：本次成功操作实际获得数量
     - `quality`（`INTEGER NOT NULL`）：游戏原始品质整数；没有品质时为 0

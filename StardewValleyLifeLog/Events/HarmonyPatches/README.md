@@ -188,6 +188,16 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
   - Prefix 记录农场 `piecesOfHay` 数量；Postfix 仅在数值增加时触发，`quantity` 为实际增加数量；无筒仓、筒仓已满或未实际获得干草时不触发。
   - 固定记录 `item_id = (O)178`、`item_name` 取干草显示名称、`quality = 0`，瓦片坐标取被割草所在瓦片，`harvest_type` 为 `hay`。
 
+### `WeedFiberHarvestPatches.cs`
+
+- **所属事件**：农作物收获事件（`crop_harvest`，`harvest_type = fiber`，纤维）
+- **概要**：在 `Object.performToolAction(Tool)` 执行前后收集本地玩家用镰刀割杂草时实际掉落的纤维。
+- **对外暴露的事件方法**：`CropHarvested`（`EventHandler<CropHarvestEventArgs>`），由 `CropHarvestEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅处理本地玩家 `Game1.player` 用镰刀（`t.isScythe()`）割除杂草（`IsWeeds()`）且 `performToolAction` 返回 `true` 的情况；非本地玩家、其他工具（包括除草以外的攻击方式）与未割除成功时不触发。
+  - Prefix 记录杂草瓦片坐标与割草前掉落数量；Postfix 收集新增掉落并仅筛选实际的纤维 `(O)771`，按实际数量与品质记录；未掉落纤维时不触发。
+  - 固定 `item_id = (O)771`、`item_name` 取纤维显示名称、`quality = 0`，瓦片坐标取杂草所在瓦片，`harvest_type` 为 `fiber`。
+
 ### `MushroomHarvestPatches.cs`
 
 - **所属事件**：农作物收获事件（`crop_harvest`，`harvest_type = mushroom`，蘑菇）

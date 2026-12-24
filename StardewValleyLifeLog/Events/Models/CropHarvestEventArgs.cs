@@ -6,7 +6,7 @@ namespace StardewValleyLifeLog.Events.Models;
 internal sealed class CropHarvestEventArgs : EventArgs
 {
     /// <summary>创建农作物收获事件数据。</summary>
-    /// <param name="harvestType">收获类型：crop、fruit、mushroom、hay。</param>
+    /// <param name="harvestType">收获类型：crop、fruit、mushroom、hay、fiber。</param>
     /// <param name="itemId">实际获得物品的 QualifiedItemId。</param>
     /// <param name="itemName">物品显示名称。</param>
     /// <param name="quantity">本次操作实际获得数量。</param>
@@ -32,7 +32,7 @@ internal sealed class CropHarvestEventArgs : EventArgs
         TileY = tileY;
     }
 
-    /// <summary>收获类型：crop、fruit、mushroom、hay。</summary>
+    /// <summary>收获类型：crop、fruit、mushroom、hay、fiber。</summary>
     public string HarvestType { get; }
 
     /// <summary>实际获得物品的 QualifiedItemId。</summary>

@@ -52,6 +52,7 @@ internal sealed class CropHarvestEventListener
         FruitTreeHarvestPatches.CropHarvested += OnCropHarvested;
         TeaBushHarvestPatches.CropHarvested += OnCropHarvested;
         GrassHayHarvestPatches.CropHarvested += OnCropHarvested;
+        WeedFiberHarvestPatches.CropHarvested += OnCropHarvested;
         MushroomHarvestPatches.CropHarvested += OnCropHarvested;
         _isRegistered = true;
     }
@@ -69,6 +70,7 @@ internal sealed class CropHarvestEventListener
         FruitTreeHarvestPatches.CropHarvested -= OnCropHarvested;
         TeaBushHarvestPatches.CropHarvested -= OnCropHarvested;
         GrassHayHarvestPatches.CropHarvested -= OnCropHarvested;
+        WeedFiberHarvestPatches.CropHarvested -= OnCropHarvested;
         MushroomHarvestPatches.CropHarvested -= OnCropHarvested;
         _isRegistered = false;
     }
