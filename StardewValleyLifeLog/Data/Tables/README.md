@@ -226,3 +226,11 @@
     - `item_name`（`TEXT NOT NULL`）：实际产出物品显示名称
     - `quantity`（`INTEGER NOT NULL`）：一次点击中本次实际产出数量（相同物品累加数量，不同物品拆分事件）
   - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `ItemCookedEventDetailTable.cs`：`item_cooked_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `item_id`（`TEXT NOT NULL`）：实际产出物品的 `QualifiedItemId`
+    - `item_name`（`TEXT NOT NULL`）：实际产出物品显示名称
+    - `quantity`（`INTEGER NOT NULL`）：一次点击中本次实际产出数量（相同物品累加数量，不同物品拆分事件）
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。

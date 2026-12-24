@@ -623,4 +623,30 @@ internal sealed class GameEventService
         };
         return ItemCraftedEventDetailRepository.Insert(detail, Monitor) != 0;
     }
+
+    /// <summary>保存一条烹饪事件及其烹饪详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">烹饪事件数据。</param>
+    /// <returns>通用事件与烹饪详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveItemCookedEvent(GameEvent gameEvent, ItemCookedEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 item_cooked_event_details 写入（EventType={gameEvent.EventType}，ItemId={eventArgs.ItemId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        ItemCookedEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            ItemId = eventArgs.ItemId,
+            ItemName = eventArgs.ItemName,
+            Quantity = eventArgs.Quantity,
+        };
+        return ItemCookedEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
 }

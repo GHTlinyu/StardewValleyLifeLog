@@ -83,3 +83,8 @@
 
 - **监听事件源**：`CraftingPageLeftClickPatches.ItemCrafted`、`CraftingPageRightClickPatches.ItemCrafted`
 - **概要**：监听单人游戏中的手工制作事件，记录本地玩家通过背包或工作台实际制作的物品与数量。
+
+### `ItemCookedEventListener.cs`
+
+- **监听事件源**：`CookingPageLeftClickPatches.ItemCooked`、`CookingPageRightClickPatches.ItemCooked`
+- **概要**：监听单人游戏中的烹饪事件，记录本地玩家通过厨房或便携炊具实际烹饪的物品与数量。

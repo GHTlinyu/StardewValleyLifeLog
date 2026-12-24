@@ -130,6 +130,13 @@ public class ModEntry : Mod
         );
         itemCraftedEventListener.Register();
 
+        var itemCookedEventListener = new ItemCookedEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        itemCookedEventListener.Register();
+
         Monitor.Log(
             "我的第一个 SMAPI MOD 加载成功！",
             LogLevel.Info
