@@ -20,6 +20,8 @@
 - `ForageCollectedEventDetailRepository.cs`：采集事件详情表 `forage_collected_event_details` 的仓储。`Insert(ForageCollectedEventDetail, IMonitor)` 插入一条采集详情并返回新生成的 `forage_collected_event_details.id`，失败返回 `0`。
 - `TreeChoppedEventDetailRepository.cs`：伐木事件详情表 `tree_chopped_event_details` 的仓储。`Insert(TreeChoppedEventDetail, IMonitor)` 插入一条伐木详情并返回新生成的 `tree_chopped_event_details.id`，失败返回 `0`。
 - `TreeChoppedEventDropRepository.cs`：伐木物品掉落表 `tree_chopped_event_drops` 的仓储。`Insert(TreeChoppedEventDrop, IMonitor)` 插入一条掉落记录并返回新生成的 `tree_chopped_event_drops.id`，失败返回 `0`。
+- `OreMinedEventDetailRepository.cs`：挖矿事件详情表 `ore_mined_event_details` 的仓储。`Insert(OreMinedEventDetail, IMonitor)` 插入一条挖矿详情并返回新生成的 `ore_mined_event_details.id`，失败返回 `0`。
+- `OreMinedEventDropRepository.cs`：挖矿物品掉落表 `ore_mined_event_drops` 的仓储。`Insert(OreMinedEventDrop, IMonitor)` 插入一条掉落记录并返回新生成的 `ore_mined_event_drops.id`，失败返回 `0`。
 
 ## 错误处理
 

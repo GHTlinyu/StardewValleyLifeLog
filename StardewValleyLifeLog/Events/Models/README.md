@@ -20,3 +20,5 @@
 - `ForageCollectedEventArgs.cs`：采集事件数据 `ForageCollectedEventArgs`，保存 `ItemId`（实际获得物品 `QualifiedItemId`）、`ItemName`（显示名称）、`Quantity`（本次实际获得数量）与 `Quality`（游戏原始品质整数），由采集补丁创建并传给 `ForageCollectedEventListener`。
 - `TreeChoppedEventArgs.cs`：伐木事件数据 `TreeChoppedEventArgs`，保存 `Category`（行为分类：`tree`、`stump`、`sapling`、`fruit_tree`、`log`、`moss`、`twig`）、`TreeType`（树木类型中文名称）与 `Drops`（本次砍伐实际获得的掉落列表，元素为 `TreeChoppedDropEventArgs`），由伐木补丁创建并传给 `TreeChoppedEventListener`。
 - `TreeChoppedDropEventArgs.cs`：伐木物品掉落数据 `TreeChoppedDropEventArgs`，保存 `ItemId`（实际获得物品 `QualifiedItemId`）、`ItemName`（显示名称）、`Quantity`（同物品同品质合并数量）与 `Quality`（游戏原始品质整数；没有品质时为 0）。
+- `OreMinedEventArgs.cs`：挖矿事件数据 `OreMinedEventArgs`，保存 `Category`（节点分类：`stone`、`ore`、`coal`、`gem`、`geode`、`mystic`、`boulder`）、`StoneId`（矿石节点游戏原始 ID）、`StoneType`（节点中文名称）、`PickaxeLevel`（镐子升级等级 0~4）与 `Drops`（本次击碎实际获得的掉落列表，元素为 `OreMinedDropEventArgs`），由挖矿补丁创建并传给 `OreMinedEventListener`。
+- `OreMinedDropEventArgs.cs`：挖矿物品掉落数据 `OreMinedDropEventArgs`，保存 `ItemId`（实际获得物品 `QualifiedItemId`）、`ItemName`（显示名称）、`Quantity`（同物品同品质合并数量）与 `Quality`（游戏原始品质整数；没有品质时为 0）。

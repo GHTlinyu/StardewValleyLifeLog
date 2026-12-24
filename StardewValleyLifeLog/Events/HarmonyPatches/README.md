@@ -339,3 +339,25 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
 - **需要注意的事项**：
   - 仅处理 `IsTwig()` 为 `true` 的地面对象、本地玩家斧头且 `performToolAction` 返回 `true`；爆炸等非斧头路径不处理。
   - 仅记录清除时实际新增的掉落（木头 `(O)388`），按物品 ID 与品质合并数量；`tree_type` 固定为 `树枝`。
+
+### `MiningPickaxePatches.cs`
+
+- **所属事件**：挖矿事件（`ore_mined`，矿石节点与 Object 巨石）
+- **概要**：在 `Pickaxe.DoFunction(GameLocation, int, int, int, Farmer)` 执行前后对比目标矿石节点与掉落变化，收集本地玩家用镐子实际击碎矿石节点或清除巨石时的全部掉落。
+- **对外暴露的事件方法**：`OreMined`（`EventHandler<OreMinedEventArgs>`），由 `OreMinedEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅处理本地玩家 `Game1.player` 的镐子动作；目标必须为 `IsBreakableStone()` 的矿石节点或名称包含 `Boulder` 的巨石对象；未击碎、空挥、非矿石对象（木箱、木桶、杂草、树枝、补给箱等）、爆炸与非本地玩家不触发。
+  - Prefix 按游戏同样规则查找目标瓦片与目标对象，并记录掉落快照；Postfix 仅在目标对象从地图移除（真正被击碎）后触发；没有掉落的 Object 巨石同样触发事件并写入空掉落。
+  - 一次矿石节点动作可能产生多种物品，收集动作前后全部新增掉落（石头、各类矿石、煤、宝石、晶洞、黏土、火山碎片、卡利科蛋、种子、秘密纸条、齐豆、钻石之书额外钻石、职业/精通/雕像加成等），按物品 ID 与品质合并数量。
+  - `category` 按节点 ID 分类为 `stone`、`ore`、`coal`、`gem`、`geode`、`mystic`、`boulder`；`stone_id` 取节点对象 `ItemId`，`stone_type` 为中文节点名称（铜矿、铁矿、金矿、铱矿、煤矿、钻石矿、紫水晶矿、各类晶洞矿、神秘石、巨石等），未知石头回退为 `石头`；`pickaxe_level` 取镐子 `UpgradeLevel`（0~4）。
+  - 事件不携带瓦片坐标；`GameEvent.TileX` / `TileY` 由监听器取玩家所在瓦片 `Game1.player.TilePoint`，`LocationName` 取当前地图。
+
+### `MiningClumpPatches.cs`
+
+- **所属事件**：挖矿事件（`ore_mined`，`category = boulder`，大岩石/资源块）
+- **概要**：在 `ResourceClump.performToolAction(Tool, int, Vector2)` 执行前后收集本地玩家用镐子清除大岩石、陨石等资源块时的全部实际掉落。
+- **对外暴露的事件方法**：`OreMined`（`EventHandler<OreMinedEventArgs>`），由 `OreMinedEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅处理 `parentSheetIndex` 为 `148`、`622`、`672`、`752`、`754`、`756`、`758` 的资源块与本地玩家镐子；大树桩 `600`、大原木 `602`（归伐木）、绿雨灌木 `44/46` 与其他资源块不处理。
+  - 仅在 `performToolAction` 返回 `true`（资源块被清除）时触发；未清除的部分敲击不触发；爆炸不触发。
+  - 收集清除时实际生成的全部掉落（石头、硬木、矿石、种子、秘密纸条、齐豆等），按物品 ID 与品质合并数量；`category` 固定为 `boulder`，`stone_id` 取 `parentSheetIndex`，`stone_type` 按资源块类型映射为采石场巨石、陨石、巨石或矿井岩石；`pickaxe_level` 取镐子升级等级。

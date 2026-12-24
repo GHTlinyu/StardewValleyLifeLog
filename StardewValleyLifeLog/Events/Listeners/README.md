@@ -63,3 +63,8 @@
 
 - **监听事件源**：`TreeChopPatches.TreeChopped`、`TreeFallPatches.TreeChopped`、`FruitTreeChopPatches.TreeChopped`、`FruitTreeFallPatches.TreeChopped`、`ResourceClumpChopPatches.TreeChopped`、`TwigChopPatches.TreeChopped`
 - **概要**：监听伐木事件，记录树木砍倒、树桩清除、树苗清除、果树砍伐、原木清除、苔藓削除与地面树枝清除及其实际掉落。
+
+### `OreMinedEventListener.cs`
+
+- **监听事件源**：`MiningPickaxePatches.OreMined`、`MiningClumpPatches.OreMined`
+- **概要**：监听挖矿事件，记录矿石节点与资源块被镐子击碎时的节点信息、镐子等级及实际掉落。

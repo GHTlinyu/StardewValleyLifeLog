@@ -102,6 +102,13 @@ public class ModEntry : Mod
         );
         treeChoppedEventListener.Register();
 
+        var oreMinedEventListener = new OreMinedEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        oreMinedEventListener.Register();
+
         Monitor.Log(
             "我的第一个 SMAPI MOD 加载成功！",
             LogLevel.Info

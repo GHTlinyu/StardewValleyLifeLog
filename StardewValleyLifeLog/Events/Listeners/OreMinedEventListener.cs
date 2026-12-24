@@ -1,0 +1,105 @@
+using StardewModdingAPI;
+using StardewValley;
+using StardewValleyLifeLog.Events.HarmonyPatches;
+using StardewValleyLifeLog.Events.Models;
+using StardewValleyLifeLog.Events.Services;
+
+namespace StardewValleyLifeLog.Events.Listeners;
+
+/// <summary>
+/// 挖矿事件监听器。
+/// </summary>
+internal sealed class OreMinedEventListener
+{
+    private const string OreMinedEventType = "ore_mined";
+
+    private readonly GameEventService _gameEventService;
+
+    private bool _isRegistered;
+
+    /// <summary>SMAPI 的 Mod 辅助接口。</summary>
+    public IModHelper Helper { get; }
+
+    /// <summary>日志输出接口。</summary>
+    public IMonitor Monitor { get; }
+
+    /// <summary>创建挖矿事件监听器。</summary>
+    /// <param name="helper">SMAPI 的 Mod 辅助接口。</param>
+    /// <param name="monitor">日志输出接口。</param>
+    /// <param name="gameEventService">游戏事件入库服务。</param>
+    public OreMinedEventListener(
+        IModHelper helper,
+        IMonitor monitor,
+        GameEventService gameEventService
+    )
+    {
+        Helper = helper;
+        Monitor = monitor;
+        _gameEventService = gameEventService;
+    }
+
+    /// <summary>注册挖矿事件的监听。</summary>
+    public void Register()
+    {
+        if (_isRegistered)
+        {
+            return;
+        }
+
+        MiningPickaxePatches.OreMined += OnOreMined;
+        MiningClumpPatches.OreMined += OnOreMined;
+        _isRegistered = true;
+    }
+
+    /// <summary>取消已注册的挖矿事件监听。</summary>
+    public void Unregister()
+    {
+        if (!_isRegistered)
+        {
+            return;
+        }
+
+        MiningPickaxePatches.OreMined -= OnOreMined;
+        MiningClumpPatches.OreMined -= OnOreMined;
+        _isRegistered = false;
+    }
+
+    /// <summary>矿石节点击碎时映射为 <see cref="GameEvent"/>、输出日志并写入数据库。</summary>
+    private void OnOreMined(object? sender, OreMinedEventArgs e)
+    {
+        GameEvent gameEvent = CreateGameEvent(e);
+
+        Monitor.Log(
+            "OreMinedEventListener：挖矿事件触发。"
+                + $"EventType={gameEvent.EventType}，Category={gameEvent.Category}，SaveId={gameEvent.SaveId}，"
+                + $"GameDay={gameEvent.GameDay}，GameTime={gameEvent.GameTime}，OccurredAt={gameEvent.OccurredAt:O}，"
+                + $"WhichFarm={gameEvent.WhichFarm}，LocationName={gameEvent.LocationName ?? "(null)"}，"
+                + $"TileX={gameEvent.TileX?.ToString() ?? "(null)"}，TileY={gameEvent.TileY?.ToString() ?? "(null)"}；"
+                + $"StoneId={e.StoneId}，StoneType={e.StoneType}，PickaxeLevel={e.PickaxeLevel}，DropCount={e.Drops.Count}",
+            LogLevel.Info
+        );
+
+        _gameEventService.SaveOreMinedEvent(gameEvent, e);
+    }
+
+    /// <summary>把当前游戏状态与玩家所在瓦片坐标映射为 <see cref="GameEvent"/>。</summary>
+    private static GameEvent CreateGameEvent(OreMinedEventArgs eventArgs)
+    {
+        GameLocation? location = Game1.currentLocation;
+        Farmer? player = Game1.player;
+
+        return new GameEvent
+        {
+            EventType = OreMinedEventType,
+            Category = eventArgs.Category,
+            SaveId = Constants.SaveFolderName ?? string.Empty,
+            GameDay = Game1.Date.ToString(),
+            GameTime = Game1.getTimeOfDayString(Game1.timeOfDay),
+            OccurredAt = DateTime.Now,
+            WhichFarm = Game1.GetFarmTypeKey(),
+            LocationName = location?.Name,
+            TileX = player?.TilePoint.X,
+            TileY = player?.TilePoint.Y,
+        };
+    }
+}
