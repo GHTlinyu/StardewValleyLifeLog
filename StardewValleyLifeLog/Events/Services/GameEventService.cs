@@ -299,4 +299,61 @@ internal sealed class GameEventService
         };
         return CropHarvestEventDetailRepository.Insert(detail, Monitor) != 0;
     }
+
+    /// <summary>保存一条钓鱼事件、钓鱼详情及宝箱内物品。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">钓鱼事件数据。</param>
+    /// <returns>通用事件、钓鱼详情与全部宝箱物品均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveFishCaughtEvent(GameEvent gameEvent, FishCaughtEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 fish_caught_event_details 与 fish_caught_event_treasures 写入（EventType={gameEvent.EventType}，Category={gameEvent.Category}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        FishCaughtEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            ItemId = eventArgs.ItemId,
+            ItemName = eventArgs.ItemName,
+            Quantity = eventArgs.Quantity,
+            Quality = eventArgs.Quality,
+            FishSize = eventArgs.FishSize,
+            IsPerfect = eventArgs.IsPerfect,
+            HasTreasure = eventArgs.HasTreasure,
+            DurationSeconds = eventArgs.DurationSeconds,
+        };
+        if (FishCaughtEventDetailRepository.Insert(detail, Monitor) == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：fish_caught_event_details 写入失败，跳过 fish_caught_event_treasures 写入（GameEventId={gameEventId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        bool allTreasuresSaved = true;
+        foreach (FishCaughtTreasureEventArgs treasureArgs in eventArgs.Treasures)
+        {
+            FishCaughtEventTreasure treasure = new()
+            {
+                GameEventId = gameEventId,
+                ItemId = treasureArgs.ItemId,
+                ItemName = treasureArgs.ItemName,
+                Quantity = treasureArgs.Quantity,
+                Quality = treasureArgs.Quality,
+            };
+            if (FishCaughtEventTreasureRepository.Insert(treasure, Monitor) == 0)
+            {
+                allTreasuresSaved = false;
+            }
+        }
+
+        return allTreasuresSaved;
+    }
 }

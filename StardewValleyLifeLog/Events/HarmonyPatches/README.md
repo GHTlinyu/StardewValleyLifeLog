@@ -198,3 +198,49 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
   - 蘑菇判断优先使用 `mushroom_item` 上下文标签，并兼容原版蘑菇物品 ID `(O)257`、`(O)281`、`(O)404`、`(O)420`、`(O)422`、`(O)851`。
   - Prefix 检查 `readyForHarvest` 时的 `heldObject` 是否为蘑菇并记录玩家背包快照与机器瓦片；Postfix 根据实际获得的物品记录数量与品质，`harvest_type` 为 `mushroom`。
   - 不区分蘑菇具体来源。
+
+### `FishingRodTickPatches.cs`
+
+- **所属事件**：钓鱼事件（`fish_caught`，`category = failed`）
+- **概要**：在 `FishingRod.tickUpdate(GameTime, Farmer)` 执行前后跟踪本地玩家本次钓鱼会话、小游戏开始，并检测错过咬钩与空竿失败。
+- **对外暴露的事件方法**：`FishCaught`（`EventHandler<FishCaughtEventArgs>`），由 `FishCaughtEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在本地玩家 `Game1.player` 开始蓄力抛竿（`isTimingCast` 为 `true`）时创建会话并记录耗时起点；会话状态供其他钓鱼补丁共用。
+  - 检测到当前菜单为 `BobberBar` 时标记本次会话已进入钓鱼小游戏。
+  - 咬钩等待超时（`isNibbling` 由 `true` 变为 `false` 且未命中、未收线、仍在钓鱼）时触发 `failed`；同一抛竿可记录多次错过咬钩失败。
+  - 鱼漂落水后未进入 `isFishing`（如抛到不可钓区域）时触发 `failed` 并结束本次会话。
+  - 事件数据的物品、数量、品质、尺寸、完美、宝箱与耗时字段均为空值/0，只记录结果、时间与位置。
+
+### `FishingRodDonePatches.cs`
+
+- **所属事件**：钓鱼事件（`fish_caught`，`category = failed` 或 `escaped`）
+- **概要**：在 `FishingRod.doneFishing(Farmer, bool)` 执行前根据钓鱼会话判断提前收杆失败或钓鱼小游戏鱼逃脱。
+- **对外暴露的事件方法**：`FishCaught`（`EventHandler<FishCaughtEventArgs>`），由 `FishCaughtEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅处理本地玩家 `Game1.player` 的会话；会话已完成或已捕获成功结果时不触发。
+  - 已进入钓鱼小游戏（`MinigameStarted`）时记为 `escaped`，否则记为 `failed`（如提前收杆）。
+  - 成功钓起及宝箱路径已在会话中标记成功，不会重复触发失败或逃脱。
+  - 事件数据的物品、数量、品质、尺寸、完美、宝箱与耗时字段均为空值/0。
+
+### `FishingRodPullPatches.cs`
+
+- **所属事件**：钓鱼事件（`fish_caught`，`category = success`）
+- **概要**：在 `FishingRod.pullFishFromWater(...)` 执行前获取成功钓鱼的物品、数量、品质、尺寸、完美状态、宝箱标记与耗时，并触发成功事件或保存宝箱待处理数据。
+- **对外暴露的事件方法**：`FishCaught`（`EventHandler<FishCaughtEventArgs>`），由 `FishCaughtEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅处理本地玩家鱼竿（`lastUser` 为 `Game1.player`）；`fromFishPond` 为 `true` 的鱼塘来源跳过并结束会话，不记录事件。
+  - 成功物品 ID 取 `QualifiedItemId`，名称取 `DisplayName`；完美钓鱼时按游戏规则提升品质，`fish_size` 按游戏内公制显示换算为厘米（原始值 × 2.54 四舍五入），游戏值为负数时记为 `null`。
+  - `quantity` 按游戏实际 `numCaught` 记录（`ChallengeBait`、野生鱼饵等一次钓起多条鱼时为实际条数），`(O)79`、`(O)842` 等特殊物品固定为 1。
+  - `duration_seconds` 取从开始抛竿（蓄力）到 `pullFishFromWater` 调用的实际秒数并保留两位小数；`has_treasure` 取 `treasureCaught`（仅实际获得宝箱为 `true`，仅出现未获得为 `false`）。
+  - `treasureCaught` 为 `false` 时立即触发 `success` 事件并结束会话；为 `true` 时保存待处理成功数据，由 `FishingRodTreasurePatches` 在宝箱菜单打开后触发。
+
+### `FishingRodTreasurePatches.cs`
+
+- **所属事件**：钓鱼事件（`fish_caught`，`category = success`，宝箱）
+- **概要**：在 `FishingRod.openTreasureMenuEndFunction(int)` 执行前后读取钓鱼宝箱菜单中的物品并触发带宝箱物品的成功钓鱼事件。
+- **对外暴露的事件方法**：`FishCaught`（`EventHandler<FishCaughtEventArgs>`），由 `FishCaughtEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅处理本地玩家鱼竿且存在待处理宝箱成功数据的会话；无待处理数据时不触发。
+  - 从 `ItemGrabMenu.ItemsToGrabMenu.actualInventory` 读取宝箱菜单物品；当 `remainingFish == 1` 时跳过第一个非空物品（背包已满放入菜单的鱼，不属于宝箱物品）。
+  - 宝箱物品按物品 ID 与品质合并数量，每个分组对应 `fish_caught_event_treasures` 一条记录；多个分组写入多行，并与该次成功钓鱼共享 `game_event_id`。
+  - 触发的事件固定 `has_treasure = true`；仅钓鱼过程中出现宝箱但未获得时 `has_treasure = false` 且不写入宝箱物品表。

@@ -26,6 +26,8 @@ internal static class Database
             TreePlantingEventDetailTable.CreateTableSql,
             GrassPlantingEventDetailTable.CreateTableSql,
             CropHarvestEventDetailTable.CreateTableSql,
+            FishCaughtEventDetailTable.CreateTableSql,
+            FishCaughtEventTreasureTable.CreateTableSql,
         }
         .Concat(GameEventTable.CreateIndexSqls)
         .Concat(NpcDialogueEventDetailTable.CreateIndexSqls)
@@ -38,6 +40,8 @@ internal static class Database
         .Concat(TreePlantingEventDetailTable.CreateIndexSqls)
         .Concat(GrassPlantingEventDetailTable.CreateIndexSqls)
         .Concat(CropHarvestEventDetailTable.CreateIndexSqls)
+        .Concat(FishCaughtEventDetailTable.CreateIndexSqls)
+        .Concat(FishCaughtEventTreasureTable.CreateIndexSqls)
         .ToArray();
 
     private static readonly object SyncRoot = new();

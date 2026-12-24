@@ -48,3 +48,8 @@
 
 - **监听事件源**：`CropHarvestPatches.CropHarvested`、`GiantCropHarvestPatches.CropHarvested`、`FruitTreeHarvestPatches.CropHarvested`、`TeaBushHarvestPatches.CropHarvested`、`GrassHayHarvestPatches.CropHarvested`、`MushroomHarvestPatches.CropHarvested`
 - **概要**：监听农作物收获事件，记录农作物、果树、茶树、蘑菇与干草的收获产物、数量、品质与收获瓦片坐标。
+
+### `FishCaughtEventListener.cs`
+
+- **监听事件源**：`FishingRodTickPatches.FishCaught`、`FishingRodDonePatches.FishCaught`、`FishingRodPullPatches.FishCaught`、`FishingRodTreasurePatches.FishCaught`
+- **概要**：监听钓鱼事件，记录钓鱼成功、失败、鱼逃脱以及宝箱物品信息。

@@ -81,6 +81,13 @@ public class ModEntry : Mod
         );
         cropHarvestEventListener.Register();
 
+        var fishCaughtEventListener = new FishCaughtEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        fishCaughtEventListener.Register();
+
         Monitor.Log(
             "我的第一个 SMAPI MOD 加载成功！",
             LogLevel.Info

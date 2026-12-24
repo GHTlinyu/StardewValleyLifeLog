@@ -118,3 +118,25 @@
     - `quantity`（`INTEGER NOT NULL`）：本次成功操作实际获得数量
     - `quality`（`INTEGER NOT NULL`）：游戏原始品质整数；没有品质时为 0
   - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `FishCaughtEventDetailTable.cs`：`fish_caught_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `item_id`（`TEXT`，可空）：钓起物品的 `QualifiedItemId`；失败或逃脱时为 `NULL`
+    - `item_name`（`TEXT`，可空）：物品显示名称；失败或逃脱时为 `NULL`
+    - `quantity`（`INTEGER NOT NULL`）：实际获得数量（一次可钓起多条鱼）；失败或逃脱时为 0
+    - `quality`（`INTEGER NOT NULL`）：实际品质；失败或逃脱时为 0
+    - `fish_size`（`INTEGER`，可空）：鱼的尺寸，单位为厘米（按游戏内公制显示换算并四舍五入）；非鱼类、失败或逃脱时为 `NULL`
+    - `is_perfect`（`INTEGER NOT NULL`）：是否完美钓鱼（0/1）
+    - `has_treasure`（`INTEGER NOT NULL`）：是否获得宝箱（0/1）；仅出现未获得时为 0
+    - `duration_seconds`（`REAL`，可空）：从抛竿到成功钓起的耗时（秒）；失败或逃脱时为 `NULL`
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `FishCaughtEventTreasureTable.cs`：`fish_caught_event_treasures` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：宝箱物品记录唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束；一条钓鱼事件可对应多条宝箱物品记录
+    - `item_id`（`TEXT NOT NULL`）：物品的 `QualifiedItemId`
+    - `item_name`（`TEXT NOT NULL`）：物品显示名称
+    - `quantity`（`INTEGER NOT NULL`）：物品数量（同物品同品质合并数量）
+    - `quality`（`INTEGER NOT NULL`）：物品品质（游戏实际品质，没有品质时为 0）
+  - 索引：`game_event_id`（非唯一索引）。
