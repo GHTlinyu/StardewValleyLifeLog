@@ -22,3 +22,5 @@
 - `TreeChoppedDropEventArgs.cs`：伐木物品掉落数据 `TreeChoppedDropEventArgs`，保存 `ItemId`（实际获得物品 `QualifiedItemId`）、`ItemName`（显示名称）、`Quantity`（同物品同品质合并数量）与 `Quality`（游戏原始品质整数；没有品质时为 0）。
 - `OreMinedEventArgs.cs`：挖矿事件数据 `OreMinedEventArgs`，保存 `Category`（节点分类：`stone`、`ore`、`coal`、`gem`、`geode`、`mystic`、`boulder`）、`StoneId`（矿石节点游戏原始 ID）、`StoneType`（节点中文名称）、`PickaxeLevel`（镐子升级等级 0~4）与 `Drops`（本次击碎实际获得的掉落列表，元素为 `OreMinedDropEventArgs`），由挖矿补丁创建并传给 `OreMinedEventListener`。
 - `OreMinedDropEventArgs.cs`：挖矿物品掉落数据 `OreMinedDropEventArgs`，保存 `ItemId`（实际获得物品 `QualifiedItemId`）、`ItemName`（显示名称）、`Quantity`（同物品同品质合并数量）与 `Quality`（游戏原始品质整数；没有品质时为 0）。
+- `MuseumDonationEventArgs.cs`：博物馆捐赠事件数据 `MuseumDonationEventArgs`，保存捐赠物品的 `ItemId`（`QualifiedItemId`）、`ItemName`（显示名称）与本次捐赠触发/解锁的 `Rewards`（奖励列表，元素为 `MuseumDonationRewardEventArgs`），由 `MuseumDonationPatches` 创建并传给 `MuseumDonationEventListener`。
+- `MuseumDonationRewardEventArgs.cs`：博物馆捐赠奖励数据 `MuseumDonationRewardEventArgs`，保存 `RewardId`（`Data/MuseumRewards` 奖励 ID）、`RewardItemId` / `RewardItemName`（奖励物品 `QualifiedItemId` 与显示名称；非物品奖励为 `null`）与 `Quantity`（奖励物品数量；非物品奖励为 0）。

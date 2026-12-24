@@ -361,3 +361,15 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
   - 仅处理 `parentSheetIndex` 为 `148`、`622`、`672`、`752`、`754`、`756`、`758` 的资源块与本地玩家镐子；大树桩 `600`、大原木 `602`（归伐木）、绿雨灌木 `44/46` 与其他资源块不处理。
   - 仅在 `performToolAction` 返回 `true`（资源块被清除）时触发；未清除的部分敲击不触发；爆炸不触发。
   - 收集清除时实际生成的全部掉落（石头、硬木、矿石、种子、秘密纸条、齐豆等），按物品 ID 与品质合并数量；`category` 固定为 `boulder`，`stone_id` 取 `parentSheetIndex`，`stone_type` 按资源块类型映射为采石场巨石、陨石、巨石或矿井岩石；`pickaxe_level` 取镐子升级等级。
+
+### `MuseumDonationPatches.cs`
+
+- **所属事件**：博物馆捐赠事件（`museum_donation_event`，`category = donation`）
+- **概要**：在 `MuseumMenu.receiveLeftClick(int, int, bool)` 执行前后对比博物馆展品数量与奖励条件满足情况，获取本地玩家成功新增的捐赠物以及本次捐赠触发/解锁的奖励。
+- **对外暴露的事件方法**：`MuseumDonated`（`EventHandler<MuseumDonationEventArgs>`），由 `MuseumDonationEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅处理成功新增捐赠：展品数量增加且新增展品位于空闲展台；通过 `holdingMuseumPiece` 排除重新摆放已捐赠藏品；取出展品、取消、未成功捐赠不触发。
+  - Prefix 记录当前展品、展品瓦片集合、奖励条件满足集合以及是否正在重新摆放藏品；Postfix 对比新增展品得到捐赠物 `ItemId` / `ItemName`。
+  - 通过对比捐赠前后的 `Data/MuseumRewards` 奖励条件满足集合判断本次捐赠触发/解锁的奖励；每个新增满足条件的奖励生成一条奖励数据：物品奖励记录奖励 ID、奖励物品 `QualifiedItemId`、显示名称与数量（含配方奖励、特殊物品奖励），非物品奖励记录奖励 ID 并将物品字段置空、数量置 0；一次捐赠触发多个奖励时生成多条奖励数据，共用同一条捐赠事件。
+  - 非物品奖励在游戏实际满足条件并触发解锁的同一次捐赠操作中记录；奖励记录不单独产生事件，沿用所属捐赠事件的 `game_events` 时间与位置。
+  - 事件不携带瓦片坐标；`GameEvent.TileX` / `TileY` 由监听器取玩家所在瓦片 `Game1.player.TilePoint`，`LocationName` 取当前地图。

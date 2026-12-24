@@ -181,3 +181,19 @@
     - `quantity`（`INTEGER NOT NULL`）：本次实际获得数量（同物品同品质合并数量）
     - `quality`（`INTEGER NOT NULL`）：游戏原始品质整数；没有品质时为 0
   - 索引：`game_event_id`（非唯一索引）。
+- `MuseumDonationEventDetailTable.cs`：`museum_donation_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `item_id`（`TEXT NOT NULL`）：捐赠物品的 `QualifiedItemId`
+    - `item_name`（`TEXT NOT NULL`）：捐赠物品显示名称
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `MuseumDonationEventRewardTable.cs`：`museum_donation_event_reward` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：奖励记录唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束；一条捐赠事件可对应多条奖励记录
+    - `reward_id`（`TEXT NOT NULL`）：游戏 `Data/MuseumRewards` 奖励 ID
+    - `reward_item_id`（`TEXT`，可空）：奖励物品的 `QualifiedItemId`；非物品奖励为 `NULL`
+    - `reward_item_name`（`TEXT`，可空）：奖励物品显示名称；非物品奖励为 `NULL`
+    - `quantity`（`INTEGER NOT NULL`）：奖励物品数量；非物品奖励为 0
+  - 索引：`game_event_id`（非唯一索引）。

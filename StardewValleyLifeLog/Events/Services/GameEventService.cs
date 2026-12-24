@@ -487,4 +487,58 @@ internal sealed class GameEventService
 
         return allDropsSaved;
     }
+
+    /// <summary>保存一条博物馆捐赠事件、捐赠详情及捐赠触发的奖励。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">博物馆捐赠事件数据。</param>
+    /// <returns>通用事件、捐赠详情与全部奖励均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveMuseumDonationEvent(
+        GameEvent gameEvent,
+        MuseumDonationEventArgs eventArgs
+    )
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 museum_donation_event_details 与 museum_donation_event_reward 写入（EventType={gameEvent.EventType}，ItemId={eventArgs.ItemId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        MuseumDonationEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            ItemId = eventArgs.ItemId,
+            ItemName = eventArgs.ItemName,
+        };
+        if (MuseumDonationEventDetailRepository.Insert(detail, Monitor) == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：museum_donation_event_details 写入失败，跳过 museum_donation_event_reward 写入（GameEventId={gameEventId}，ItemId={eventArgs.ItemId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        bool allRewardsSaved = true;
+        foreach (MuseumDonationRewardEventArgs rewardArgs in eventArgs.Rewards)
+        {
+            MuseumDonationEventReward reward = new()
+            {
+                GameEventId = gameEventId,
+                RewardId = rewardArgs.RewardId,
+                RewardItemId = rewardArgs.RewardItemId,
+                RewardItemName = rewardArgs.RewardItemName,
+                Quantity = rewardArgs.Quantity,
+            };
+            if (MuseumDonationEventRewardRepository.Insert(reward, Monitor) == 0)
+            {
+                allRewardsSaved = false;
+            }
+        }
+
+        return allRewardsSaved;
+    }
 }

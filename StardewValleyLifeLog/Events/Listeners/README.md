@@ -68,3 +68,8 @@
 
 - **监听事件源**：`MiningPickaxePatches.OreMined`、`MiningClumpPatches.OreMined`
 - **概要**：监听挖矿事件，记录矿石节点与资源块被镐子击碎时的节点信息、镐子等级及实际掉落。
+
+### `MuseumDonationEventListener.cs`
+
+- **监听事件源**：`MuseumDonationPatches.MuseumDonated`
+- **概要**：监听博物馆捐赠事件，记录捐赠物品以及本次捐赠触发/解锁的奖励。

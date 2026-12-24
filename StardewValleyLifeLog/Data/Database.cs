@@ -33,6 +33,8 @@ internal static class Database
             TreeChoppedEventDropTable.CreateTableSql,
             OreMinedEventDetailTable.CreateTableSql,
             OreMinedEventDropTable.CreateTableSql,
+            MuseumDonationEventDetailTable.CreateTableSql,
+            MuseumDonationEventRewardTable.CreateTableSql,
         }
         .Concat(GameEventTable.CreateIndexSqls)
         .Concat(NpcDialogueEventDetailTable.CreateIndexSqls)
@@ -52,6 +54,8 @@ internal static class Database
         .Concat(TreeChoppedEventDropTable.CreateIndexSqls)
         .Concat(OreMinedEventDetailTable.CreateIndexSqls)
         .Concat(OreMinedEventDropTable.CreateIndexSqls)
+        .Concat(MuseumDonationEventDetailTable.CreateIndexSqls)
+        .Concat(MuseumDonationEventRewardTable.CreateIndexSqls)
         .ToArray();
 
     private static readonly object SyncRoot = new();
