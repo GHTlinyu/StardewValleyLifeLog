@@ -165,6 +165,13 @@ public class ModEntry : Mod
         );
         artisanGoodsHarvestEventListener.Register();
 
+        var animalPettedEventListener = new AnimalPettedEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        animalPettedEventListener.Register();
+
         Monitor.Log(
             "我的第一个 SMAPI MOD 加载成功！",
             LogLevel.Info

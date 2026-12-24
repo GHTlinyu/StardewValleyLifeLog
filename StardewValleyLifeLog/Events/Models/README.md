@@ -39,3 +39,4 @@
 - `MilestoneRewardEventArgs.cs`：里程碑奖励数据 `MilestoneRewardEventArgs`，保存 `RewardType`（`item`、`unlock`）、`RewardId`（物品 `QualifiedItemId` 或解锁标识）、`RewardName`（物品或解锁显示名称）、`Quantity`（物品数量；解锁类为 1）与 `Quality`（物品品质；解锁类为 0）。
 - `AreaCompletedEventArgs.cs`：社区中心区域完成数据 `AreaCompletedEventArgs`，保存 `AreaId` / `AreaName`（完成区域编号与显示名称）、`IsAllAreasComplete`（是否所有区域均已完成）与 `Rewards`（区域解锁奖励列表），由区域完成补丁创建并传给 `MilestoneEventListener`。
 - `ArtisanGoodsHarvestEventArgs.cs`：手工制品收获事件数据 `ArtisanGoodsHarvestEventArgs`，保存实际获得物品的 `ItemId`（`QualifiedItemId`）、`ItemName`（显示名称）、`Quantity`（实际获得数量）、`Quality`（实际获得品质）与来源机器的 `MachineId`（机器 `QualifiedItemId` 或建筑类型标识）、`MachineName`（显示名称），由手工制品收获补丁创建并传给 `ArtisanGoodsHarvestEventListener`。
+- `AnimalPettedEventArgs.cs`：家畜摸摸事件数据 `AnimalPettedEventArgs`，保存动物类型内部名 `AnimalTypeId`、类型显示名称 `AnimalTypeName`、个体名字 `AnimalName`、个体唯一 ID `AnimalUniqueId` 与摸摸前后的好感度 `FriendshipBefore` / `FriendshipAfter`，由家畜摸摸补丁创建并传给 `AnimalPettedEventListener`。

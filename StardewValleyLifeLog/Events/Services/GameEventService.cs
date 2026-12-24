@@ -854,4 +854,36 @@ internal sealed class GameEventService
         };
         return ArtisanGoodsHarvestEventDetailRepository.Insert(detail, Monitor) != 0;
     }
+
+    /// <summary>保存一条家畜摸摸事件及其详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">家畜摸摸事件数据。</param>
+    /// <returns>通用事件与摸摸详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveAnimalPettedEvent(
+        GameEvent gameEvent,
+        AnimalPettedEventArgs eventArgs
+    )
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 animal_petted_event_details 写入（EventType={gameEvent.EventType}，AnimalTypeId={eventArgs.AnimalTypeId}，AnimalUniqueId={eventArgs.AnimalUniqueId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        AnimalPettedEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            AnimalTypeId = eventArgs.AnimalTypeId,
+            AnimalTypeName = eventArgs.AnimalTypeName,
+            AnimalName = eventArgs.AnimalName,
+            AnimalUniqueId = eventArgs.AnimalUniqueId,
+            FriendshipBefore = eventArgs.FriendshipBefore,
+            FriendshipAfter = eventArgs.FriendshipAfter,
+        };
+        return AnimalPettedEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
 }

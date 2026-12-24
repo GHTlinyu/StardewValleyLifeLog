@@ -625,3 +625,25 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
   - 鱼塘为建筑且通过 `doAction` 收取 `output` 产物，不走机器 `CheckForActionOnMachine`，因此单独补丁；仅在单人游戏、本地玩家且交互前 `output` 非空时记录。
   - 只在产物成功收入背包时记录；背包已满收取失败不记录；向鱼塘投入需求物品导致背包减少时不记录。
   - 来源机器 `machine_id` 使用建筑类型标识 `Fish Pond`，`machine_name` 取建筑数据显示名称（如 `鱼塘`）。
+
+### `FarmAnimalPettedPatches.cs`
+
+- **所属事件**：家畜摸摸事件（`animal_petted`，`category = farm_animal`，FarmAnimal 摸摸）
+- **概要**：在 `FarmAnimal.pet(Farmer, bool)` 执行前后检测本地玩家手动首次摸摸成功，记录动物类型、个体信息与好感度前后值。
+- **对外暴露的事件方法**：`AnimalPetted`（`EventHandler<AnimalPettedEventArgs>`），由 `AnimalPettedEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏、本地玩家 `Game1.player` 手动摸摸（`is_auto_pet` 为 `false`）且摸摸前 `wasPet` 为 `false` 时记录；摸摸后 `wasPet` 变为 `true` 才触发事件。
+  - 自动抚摸机 `(BC)272` 的 `is_auto_pet = true` 摸摸、黄金动物饼干喂食、点击已摸摸家畜打开信息界面、19:00 后动物睡觉无法摸摸、背包/条件不满足等未产生摸摸效果的情况均不记录。
+  - `animal_type_id` 取 `FarmAnimal.type.Value`，`animal_type_name` 取 `displayType`，`animal_name` 取 `FarmAnimal.Name`，`animal_unique_id` 取 `myID.Value` 文本；`friendship_before` / `friendship_after` 取摸摸前后 `friendshipTowardFarmer` 实际值。
+  - 每只家畜每天首次手动摸摸记录一条事件；猫、狗等宠物由 `PetPettedPatches` 处理，马没有摸摸机制与好感度字段，不记录。
+
+### `PetPettedPatches.cs`
+
+- **所属事件**：家畜摸摸事件（`animal_petted`，`category = farm_animal`，猫、狗等 Pet 摸摸）
+- **概要**：在 `Pet.checkAction(Farmer, GameLocation)` 执行前后检测本地玩家每日首次摸摸宠物成功，记录宠物类型、个体信息与好感度前后值。
+- **对外暴露的事件方法**：`AnimalPetted`（`EventHandler<AnimalPettedEventArgs>`），由 `AnimalPettedEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏、本地玩家 `Game1.player` 交互、当日尚未摸摸过（`lastPetDay` 不等于当天）且 `checkAction` 返回 `true` 时记录；重复点击宠物不记录。
+  - `animal_type_id` 取 `petType.Value`（如 `Cat`、`Dog`），`animal_type_name` 取宠物数据显示名称（本地化），`animal_name` 取宠物名字，`animal_unique_id` 取 `petId` GUID 文本。
+  - `friendship_before` / `friendship_after` 记录 `friendshipTowardFarmer` 前后值；游戏首次摸摸通过互斥锁回调加 12 点好感，若回调尚未执行则按游戏规则 `min(1000, 前值 + 12)` 计算后值，当日已授予过好感时后值等于前值。
+  - 宠物换帽子、使用蝴蝶粉等交互仍可能触发正常摸摸；马没有摸摸机制与好感度字段，不记录。

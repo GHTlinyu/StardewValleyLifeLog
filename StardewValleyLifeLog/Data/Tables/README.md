@@ -305,3 +305,14 @@
     - `machine_id`（`TEXT NOT NULL`）：来源机器 `QualifiedItemId` 或建筑类型标识（鱼塘为 `Fish Pond`）
     - `machine_name`（`TEXT NOT NULL`）：来源机器显示名称
   - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `AnimalPettedEventDetailTable.cs`：`animal_petted_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `animal_type_id`（`TEXT NOT NULL`）：动物类型内部名（FarmAnimal 为 `type.Value`，宠物为 `petType.Value`）
+    - `animal_type_name`（`TEXT NOT NULL`）：动物类型显示名称
+    - `animal_name`（`TEXT NOT NULL`）：动物个体名字
+    - `animal_unique_id`（`TEXT NOT NULL`）：动物个体唯一 ID（FarmAnimal 为 `myID` 文本，宠物为 `petId` GUID 文本）
+    - `friendship_before`（`INTEGER NOT NULL`）：摸摸前的好感度
+    - `friendship_after`（`INTEGER NOT NULL`）：摸摸后的好感度
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。

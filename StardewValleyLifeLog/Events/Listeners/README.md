@@ -108,3 +108,8 @@
 
 - **监听事件源**：`MachineHarvestPatches.ArtisanGoodsHarvested`、`CrabPotHarvestPatches.ArtisanGoodsHarvested`、`WoodChipperHarvestPatches.ArtisanGoodsHarvested`、`FishPondHarvestPatches.ArtisanGoodsHarvested`
 - **概要**：监听单人游戏中的手工制品收获事件，记录本地玩家从机器、蟹笼、碎木机与鱼塘中实际收取的加工物品及来源机器。
+
+### `AnimalPettedEventListener.cs`
+
+- **监听事件源**：`FarmAnimalPettedPatches.AnimalPetted`、`PetPettedPatches.AnimalPetted`
+- **概要**：监听单人游戏中的家畜摸摸事件，记录本地玩家每日首次成功摸摸的家畜与宠物及其好感度变化。
