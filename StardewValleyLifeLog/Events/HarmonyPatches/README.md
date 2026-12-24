@@ -433,3 +433,26 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
 - **需要注意的事项**：
   - 仅在单人游戏且订单状态由 `InProgress` 变为 `Failed` 时触发；覆盖订单到期失败与目标失败条件触发的 `OnFail`。
   - 仅记录失败事件与任务详情，不记录奖励；特别订单唯一 ID 与其他状态使用同一 `special_order_<questKey>_<generationSeed>`。
+
+### `CraftingPageLeftClickPatches.cs`
+
+- **所属事件**：手工制作事件（`item_crafted`，左键点击制作）
+- **概要**：在 `CraftingPage.receiveLeftClick(int, int, bool)` 执行前后对比制作次数、手持物品与背包变化，检测本地玩家一次左键点击中实际制作成功的物品。
+- **对外暴露的事件方法**：`ItemCrafted`（`EventHandler<ItemCraftedEventArgs>`），由 `ItemCraftedEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏（`Context.IsMultiplayer` 为 `false`）且非烹饪制作页（`cooking` 为 `false`）时记录；烹饪、厨房、炊具、缝纫机/裁缝与多人联机不记录。
+  - 通过 `_standaloneMenu` 区分制作分类：`false` 为背包制作（`backpack`），`true` 为工作台制作（`workbench`）。
+  - Prefix 记录点击前玩家各制作配方累计制作次数、手持物品与背包快照；Postfix 根据 `Game1.player.craftingRecipes` 中制作次数的实际增量确认成功制作，并据此计算实际产出总数。
+  - 一次点击（含按住 Shift / Ctrl 连续制作多次）只输出合并后的事件：按实际产出物品的 `QualifiedItemId` 合并数量，相同物品累加，不同物品（如随机多产物）拆分多条事件。
+  - 实际产物优先取点击后的手持物品；若游戏自动将产物收入背包（如手柄模式或最大堆叠为 1 的连续制作），则通过背包前后增量并结合点击前手持物品扣除旧数量获取实际产物。
+  - 不记录配方 ID/名称、品质与消耗原料；仅记录实际产出物品的 `QualifiedItemId`、显示名称与数量。
+
+### `CraftingPageRightClickPatches.cs`
+
+- **所属事件**：手工制作事件（`item_crafted`，右键点击制作）
+- **概要**：在 `CraftingPage.receiveRightClick(int, int, bool)` 执行前后对比制作次数、手持物品与背包变化，检测本地玩家一次右键点击中实际制作成功的物品。
+- **对外暴露的事件方法**：`ItemCrafted`（`EventHandler<ItemCraftedEventArgs>`），由 `ItemCraftedEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏且非烹饪制作页时记录；通过 `_standaloneMenu` 区分 `backpack` 与 `workbench`。
+  - 复用 `CraftingPageLeftClickPatches` 的快照与产物收集逻辑，按右键点击后的实际制作次数增量确认成功制作。
+  - 一次右键点击只输出合并后的事件：按实际产出物品 `QualifiedItemId` 合并数量，不同物品拆分多条事件；不记录配方、品质与消耗原料。

@@ -37,6 +37,7 @@ internal static class Database
             MuseumDonationEventRewardTable.CreateTableSql,
             QuestEventDetailTable.CreateTableSql,
             QuestEventRewardTable.CreateTableSql,
+            ItemCraftedEventDetailTable.CreateTableSql,
         }
         .Concat(GameEventTable.CreateIndexSqls)
         .Concat(NpcDialogueEventDetailTable.CreateIndexSqls)
@@ -60,6 +61,7 @@ internal static class Database
         .Concat(MuseumDonationEventRewardTable.CreateIndexSqls)
         .Concat(QuestEventDetailTable.CreateIndexSqls)
         .Concat(QuestEventRewardTable.CreateIndexSqls)
+        .Concat(ItemCraftedEventDetailTable.CreateIndexSqls)
         .ToArray();
 
     private static readonly object SyncRoot = new();

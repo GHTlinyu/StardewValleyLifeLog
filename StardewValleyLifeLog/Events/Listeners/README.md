@@ -78,3 +78,8 @@
 
 - **监听事件源**：`QuestCompletedPatches.QuestCompleted`、`SecretQuestCompletedPatches.QuestCompleted`、`SpecialOrderCompletedPatches.QuestCompleted`、`QuestExpiredPatches.QuestFailed`、`DailyQuestCancelledPatches.QuestFailed`、`SpecialOrderFailedPatches.QuestFailed`
 - **概要**：监听单人游戏中的任务事件，记录任务完成与任务失败状态。
+
+### `ItemCraftedEventListener.cs`
+
+- **监听事件源**：`CraftingPageLeftClickPatches.ItemCrafted`、`CraftingPageRightClickPatches.ItemCrafted`
+- **概要**：监听单人游戏中的手工制作事件，记录本地玩家通过背包或工作台实际制作的物品与数量。
