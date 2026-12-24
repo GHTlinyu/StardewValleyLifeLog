@@ -1,0 +1,130 @@
+using HarmonyLib;
+using StardewModdingAPI;
+using StardewValley;
+using StardewValley.Tools;
+using StardewValleyLifeLog.Events.Models;
+
+namespace StardewValleyLifeLog.Events.HarmonyPatches;
+
+/// <summary>
+/// 家畜产物收集事件补丁（挤奶桶）。SMAPI 未提供使用工具收取家畜产物事件，因此通过 Harmony 在 <see cref="MilkPail.DoFunction"/> 执行前后对比本地玩家背包变化，记录实际收取的产物与来源动物。
+/// </summary>
+[HarmonyPatch(typeof(MilkPail), nameof(MilkPail.DoFunction))]
+internal static class MilkPailHarvestPatches
+{
+    /// <summary>单人游戏中本地玩家使用挤奶桶成功收取产物后触发。</summary>
+    public static event EventHandler<AnimalProduceCollectedEventArgs>? AnimalProduceCollected;
+
+    /// <summary>在挤奶桶处理前记录可收取的动物与背包快照。</summary>
+    [HarmonyPrefix]
+    private static void Prefix(
+        MilkPail __instance,
+        Farmer? who,
+        out ToolHarvestState? __state
+    )
+    {
+        __state = null;
+        if (
+            Context.IsMultiplayer
+            || Game1.player is null
+            || who is null
+            || !ReferenceEquals(who, Game1.player)
+        )
+        {
+            return;
+        }
+
+        FarmAnimal? animal = __instance.animal;
+        if (animal is null || animal.currentProduce.Value is null)
+        {
+            return;
+        }
+
+        __state = new ToolHarvestState(animal, CropHarvestPatches.SnapshotInventory());
+    }
+
+    /// <summary>在挤奶桶处理后收集实际收入背包的产物并触发事件。</summary>
+    [HarmonyPostfix]
+    private static void Postfix(ToolHarvestState? __state)
+    {
+        if (__state is null || Context.IsMultiplayer)
+        {
+            return;
+        }
+
+        foreach (
+            AnimalProduceCollectedEventArgs eventArgs in CreateInventoryGainEvents(
+                __state.Animal,
+                __state.InventoryBefore
+            )
+        )
+        {
+            AnimalProduceCollected?.Invoke(null, eventArgs);
+        }
+    }
+
+    /// <summary>根据动物信息与交互前后的背包快照创建实际获得产物的事件数据。</summary>
+    internal static List<AnimalProduceCollectedEventArgs> CreateInventoryGainEvents(
+        FarmAnimal animal,
+        Dictionary<(string ItemId, int Quality), CropHarvestPatches.InventoryEntry> inventoryBefore
+    )
+    {
+        List<AnimalProduceCollectedEventArgs> results = new();
+        Dictionary<(string ItemId, int Quality), CropHarvestPatches.HarvestProduct> products =
+            new();
+        CropHarvestPatches.AddInventoryGains(inventoryBefore, products);
+        if (products.Count == 0)
+        {
+            return results;
+        }
+
+        string animalTypeId = animal.type.Value;
+        string animalTypeName = animal.displayType;
+        if (string.IsNullOrWhiteSpace(animalTypeName))
+        {
+            animalTypeName = animalTypeId;
+        }
+
+        string animalName = animal.Name ?? string.Empty;
+        string animalUniqueId = animal.myID.Value.ToString();
+        foreach (CropHarvestPatches.HarvestProduct product in products.Values)
+        {
+            if (product.Quantity <= 0)
+            {
+                continue;
+            }
+
+            results.Add(
+                new AnimalProduceCollectedEventArgs(
+                    product.ItemId,
+                    product.ItemName,
+                    product.Quantity,
+                    product.Quality,
+                    animalTypeId,
+                    animalTypeName,
+                    animalName,
+                    animalUniqueId
+                )
+            );
+        }
+
+        return results;
+    }
+
+    /// <summary>一次工具收取处理前的动物与背包快照。</summary>
+    internal sealed class ToolHarvestState
+    {
+        public ToolHarvestState(
+            FarmAnimal animal,
+            Dictionary<(string ItemId, int Quality), CropHarvestPatches.InventoryEntry> inventoryBefore
+        )
+        {
+            Animal = animal;
+            InventoryBefore = inventoryBefore;
+        }
+
+        public FarmAnimal Animal { get; }
+
+        public Dictionary<(string ItemId, int Quality), CropHarvestPatches.InventoryEntry> InventoryBefore { get; }
+    }
+}

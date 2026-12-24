@@ -886,4 +886,38 @@ internal sealed class GameEventService
         };
         return AnimalPettedEventDetailRepository.Insert(detail, Monitor) != 0;
     }
+
+    /// <summary>保存一条家畜产物收集事件及其详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">家畜产物收集事件数据。</param>
+    /// <returns>通用事件与产物详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveAnimalProduceCollectedEvent(
+        GameEvent gameEvent,
+        AnimalProduceCollectedEventArgs eventArgs
+    )
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 animal_produce_collected_event_details 写入（EventType={gameEvent.EventType}，ItemId={eventArgs.ItemId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        AnimalProduceCollectedEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            ItemId = eventArgs.ItemId,
+            ItemName = eventArgs.ItemName,
+            Quantity = eventArgs.Quantity,
+            Quality = eventArgs.Quality,
+            AnimalTypeId = eventArgs.AnimalTypeId,
+            AnimalTypeName = eventArgs.AnimalTypeName,
+            AnimalName = eventArgs.AnimalName,
+            AnimalUniqueId = eventArgs.AnimalUniqueId,
+        };
+        return AnimalProduceCollectedEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
 }

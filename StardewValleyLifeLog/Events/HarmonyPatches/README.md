@@ -263,6 +263,7 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
 - **需要注意的事项**：
   - 仅处理本地玩家 `Game1.player` 成功拾取的情况；背包已满、无法拾取、交互失败（`checkAction` 返回 `false` 或目标物体未被移除）不触发。
   - 目标必须为 `IsSpawnedObject` 的物体，不按 `isForage()` 过滤，覆盖普通野外采集物、海滩珊瑚/海草/贝壳、农场洞穴地面生成物与猪拱松露 `(O)430` 等；排除任务物品（`questItem` 或带 `questId`）、已进入过背包的物品（`HasBeenInInventory`，用于排除玩家丢出/放置的物品）与无效物品。
+  - 单人游戏中会排除家畜过夜产出（`FarmAnimalHarvestType.DropOvernight` 的产物，如鸡蛋、鸭蛋、兔毛等），这些物品改由 `AnimalProduceGroundPatches` 记录到 `animal_produce_collected`；猪的松露属于 `DigUp` 不排除，仍记录在 `forage_collected`；多人联机保持原有记录行为。
   - 不处理机器产出、蟹笼、鱼塘等直接通过其他交互路径获得的物品。
   - Prefix 记录目标瓦片、目标物体引用与玩家背包快照；Postfix 在目标物体已从 `objects` 移除后，按背包物品实际增量收集目标物品的产物（按物品 ID 与品质分组），包含采集职业额外获得的物品。
   - 事件不携带瓦片坐标；`GameEvent.TileX` / `TileY` 由监听器取玩家所在瓦片 `Game1.player.TilePoint`，`LocationName` 取当前地图。
@@ -647,3 +648,43 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
   - `animal_type_id` 取 `petType.Value`（如 `Cat`、`Dog`），`animal_type_name` 取宠物数据显示名称（本地化），`animal_name` 取宠物名字，`animal_unique_id` 取 `petId` GUID 文本。
   - `friendship_before` / `friendship_after` 记录 `friendshipTowardFarmer` 前后值；游戏首次摸摸通过互斥锁回调加 12 点好感，若回调尚未执行则按游戏规则 `min(1000, 前值 + 12)` 计算后值，当日已授予过好感时后值等于前值。
   - 宠物换帽子、使用蝴蝶粉等交互仍可能触发正常摸摸；马没有摸摸机制与好感度字段，不记录。
+
+### `MilkPailHarvestPatches.cs`
+
+- **所属事件**：家畜产物收集事件（`animal_produce_collected`，`category = farm_animal`，挤奶桶收取）
+- **概要**：在 `MilkPail.DoFunction(...)` 执行前后对比本地玩家背包变化，记录实际收取的产物与来源动物。
+- **对外暴露的事件方法**：`AnimalProduceCollected`（`EventHandler<AnimalProduceCollectedEventArgs>`），由 `AnimalProduceCollectedEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏、本地玩家 `Game1.player` 使用挤奶桶且存在可收取产物`currentProduce` 时记录；背包已满导致 `addItemToInventoryBool` 失败时不记录。
+  - Prefix 记录 `MilkPail.animal` 与交互前背包快照；Postfix 按背包实际增量取产物的 `QualifiedItemId`、显示名称、数量与品质（黄金动物饼干双倍数量按实际获得记录）。
+  - 来源动物信息取 `type.Value`、`displayType`、`Name` 与 `myID.Value` 文本；不记录工具、来源方式与好感度变化。
+  - 内部共享动物信息与背包增量事件构建方法供 `ShearsHarvestPatches` 复用。
+
+### `ShearsHarvestPatches.cs`
+
+- **所属事件**：家畜产物收集事件（`animal_produce_collected`，`category = farm_animal`，剪刀收取）
+- **概要**：在 `Shears.DoFunction(...)` 执行前后对比本地玩家背包变化，记录实际收取的产物与来源动物。
+- **对外暴露的事件方法**：`AnimalProduceCollected`（`EventHandler<AnimalProduceCollectedEventArgs>`），由 `AnimalProduceCollectedEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏、本地玩家使用剪刀且存在可收取产物时记录；背包已满等收取失败不记录。
+  - 复用 `MilkPailHarvestPatches` 的 `ToolHarvestState` 与 `CreateInventoryGainEvents`，按交互前后背包实际增量与来源动物信息创建事件数据。
+
+### `AnimalProduceGroundPatches.cs`
+
+- **所属事件**：家畜产物收集事件（`animal_produce_collected`，`category = farm_animal`，地面过夜产物）
+- **概要**：在 `GameLocation.checkAction(...)` 执行前后对比目标瓦片物体与玩家背包变化，获取本地玩家实际拾取的地面过夜家畜产物。
+- **对外暴露的事件方法**：`AnimalProduceCollected`（`EventHandler<AnimalProduceCollectedEventArgs>`），由 `AnimalProduceCollectedEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏、本地玩家成功拾取 `IsSpawnedObject` 且属于 `FarmAnimalHarvestType.DropOvernight` 产物列表（`ProduceItemIds` / `DeluxeProduceItemIds`）的物品时记录；排除任务物品、`HasBeenInInventory` 物品与无效物品。
+  - 猪的松露属于 `DigUp`，不在此事件列表中；地面/自动采集器无法关联具体动物，`animal_type_id`、`animal_type_name`、`animal_name`、`animal_unique_id` 均写入 `NULL`。
+  - 与 `ForagePickupPatches` 配合：单人游戏中过夜产物不再写入 `forage_collected`，由本补丁记录到 `animal_produce_collected`；内部共享 `IsDropOvernightProduct(string)` 供采集补丁使用。
+
+### `AutoGrabberHarvestPatches.cs`
+
+- **所属事件**：家畜产物收集事件（`animal_produce_collected`，`category = farm_animal`，自动采集器箱子取物）
+- **概要**：在 `Object` 的自动采集器取物回调 `grabItemFromAutoGrabber(Item, Farmer)` 执行前后检测本地玩家成功从自动采集器箱子取出物品并触发事件。
+- **对外暴露的事件方法**：`AnimalProduceCollected`（`EventHandler<AnimalProduceCollectedEventArgs>`），由 `AnimalProduceCollectedEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏、本地玩家 `Game1.player` 从自动采集器 `(BC)165` 的箱子取物、且 `couldInventoryAcceptThisItem` 为 `true`（背包可接受该物品）时记录；背包已满导致无法取出不记录。
+  - 从自动采集器箱子取出的所有物品均记录，不限于动物产物；左键整组、右键单个/半组均按实际取出物品的 `QualifiedItemId`、显示名称、数量与品质记录。
+  - 自动采集器在动物每日更新时自动放入箱子的过程不经过该回调，不记录；来源动物信息字段全部写入 `NULL`。

@@ -113,3 +113,8 @@
 
 - **监听事件源**：`FarmAnimalPettedPatches.AnimalPetted`、`PetPettedPatches.AnimalPetted`
 - **概要**：监听单人游戏中的家畜摸摸事件，记录本地玩家每日首次成功摸摸的家畜与宠物及其好感度变化。
+
+### `AnimalProduceCollectedEventListener.cs`
+
+- **监听事件源**：`MilkPailHarvestPatches.AnimalProduceCollected`、`ShearsHarvestPatches.AnimalProduceCollected`、`AnimalProduceGroundPatches.AnimalProduceCollected`、`AutoGrabberHarvestPatches.AnimalProduceCollected`
+- **概要**：监听单人游戏中的家畜产物收集事件，记录本地玩家通过工具收取、拾取地面过夜产物或从自动采集器箱子取出物品所获得的产物。

@@ -316,3 +316,16 @@
     - `friendship_before`（`INTEGER NOT NULL`）：摸摸前的好感度
     - `friendship_after`（`INTEGER NOT NULL`）：摸摸后的好感度
   - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `AnimalProduceCollectedEventDetailTable.cs`：`animal_produce_collected_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `item_id`（`TEXT NOT NULL`）：实际获得物品的 `QualifiedItemId`
+    - `item_name`（`TEXT NOT NULL`）：物品显示名称
+    - `quantity`（`INTEGER NOT NULL`）：实际获得数量（含黄金动物饼干双倍）
+    - `quality`（`INTEGER NOT NULL`）：实际品质（游戏原始品质整数）
+    - `animal_type_id`（`TEXT`，可空）：来源动物类型内部名；地面/自动采集器无法获取时为 `NULL`
+    - `animal_type_name`（`TEXT`，可空）：来源动物类型显示名称；无法获取时为 `NULL`
+    - `animal_name`（`TEXT`，可空）：来源动物个体名字；无法获取时为 `NULL`
+    - `animal_unique_id`（`TEXT`，可空）：来源动物个体唯一 ID；无法获取时为 `NULL`
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。

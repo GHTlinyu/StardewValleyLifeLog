@@ -36,6 +36,7 @@
 - `MilestoneEventRewardRepository.cs`：里程碑奖励表 `milestone_event_rewards` 的仓储。`Insert(MilestoneEventReward, IMonitor)` 插入一条里程碑奖励记录并返回新生成的 `milestone_event_rewards.id`，失败返回 `0`。
 - `ArtisanGoodsHarvestEventDetailRepository.cs`：手工制品收获事件详情表 `artisan_goods_harvest_event_details` 的仓储。`Insert(ArtisanGoodsHarvestEventDetail, IMonitor)` 插入一条手工制品收获详情并返回新生成的 `artisan_goods_harvest_event_details.id`，失败返回 `0`。
 - `AnimalPettedEventDetailRepository.cs`：家畜摸摸事件详情表 `animal_petted_event_details` 的仓储。`Insert(AnimalPettedEventDetail, IMonitor)` 插入一条家畜摸摸详情并返回新生成的 `animal_petted_event_details.id`，失败返回 `0`。
+- `AnimalProduceCollectedEventDetailRepository.cs`：家畜产物收集事件详情表 `animal_produce_collected_event_details` 的仓储。`Insert(AnimalProduceCollectedEventDetail, IMonitor)` 插入一条家畜产物收集详情并返回新生成的 `animal_produce_collected_event_details.id`，失败返回 `0`；可空字段为 `null` 时写入 `NULL`。
 
 ## 错误处理
 

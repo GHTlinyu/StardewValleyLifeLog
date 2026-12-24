@@ -172,6 +172,13 @@ public class ModEntry : Mod
         );
         animalPettedEventListener.Register();
 
+        var animalProduceCollectedEventListener = new AnimalProduceCollectedEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        animalProduceCollectedEventListener.Register();
+
         Monitor.Log(
             "我的第一个 SMAPI MOD 加载成功！",
             LogLevel.Info

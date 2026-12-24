@@ -1,5 +1,6 @@
 using HarmonyLib;
 using Microsoft.Xna.Framework;
+using StardewModdingAPI;
 using StardewValley;
 using StardewValleyLifeLog.Events.Models;
 using SObject = StardewValley.Object;
@@ -45,6 +46,14 @@ internal static class ForagePickupPatches
         if (
             string.IsNullOrEmpty(itemId)
             || ItemRegistry.GetDataOrErrorItem(itemId).IsErrorItem
+        )
+        {
+            return;
+        }
+
+        if (
+            !Context.IsMultiplayer
+            && AnimalProduceGroundPatches.IsDropOvernightProduct(itemId)
         )
         {
             return;
