@@ -688,3 +688,15 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
   - 仅在单人游戏、本地玩家 `Game1.player` 从自动采集器 `(BC)165` 的箱子取物、且 `couldInventoryAcceptThisItem` 为 `true`（背包可接受该物品）时记录；背包已满导致无法取出不记录。
   - 从自动采集器箱子取出的所有物品均记录，不限于动物产物；左键整组、右键单个/半组均按实际取出物品的 `QualifiedItemId`、显示名称、数量与品质记录。
   - 自动采集器在动物每日更新时自动放入箱子的过程不经过该回调，不记录；来源动物信息字段全部写入 `NULL`。
+
+### `SkillLevelUpPatches.cs`
+
+- **所属事件**：玩家技能升级事件（`skill_level_up`，`category = farming / fishing / foraging / mining / combat`）
+- **概要**：在 `LevelUpMenu.RemoveLevelFromLevelList()` 执行后读取当前升级菜单的技能、等级与职业信息，记录玩家已确认的技能升级。
+- **对外暴露的事件方法**：`SkillLevelUp`（`EventHandler<SkillLevelUpEventArgs>`），由 `SkillLevelUpEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏且 `Game1.player` 本地玩家确认升级时触发；普通等级通过点击升级菜单确认按钮（`okButtonClicked`）触发，5 级与 10 级在玩家点击选择职业后触发；玩家未打开或未确认升级菜单、直接退出游戏时不记录。
+  - 仅记录技能索引 `0~4`：`0` farming、`1` fishing、`2` foraging、`3` mining、`4` combat；排除 `5` Luck 与 Mastery。`skill_id` 为技能索引字符串，`skill_name` 取 `Farmer.getSkillDisplayNameFromIndex`。
+  - 一次经验增加跨越多级时，游戏会为每个新等级生成独立升级菜单，确认时每个等级各记录一条事件；`level_before` 取 `max(0, currentLevel - 1)`，`level_after` 取 `currentLevel`。
+  - 5 级与 10 级选择职业后通过 `Farmer.getProfessionForSkill(skill, level)` 获取职业 ID，`profession_name` 取 `LevelUpMenu.getProfessionTitleFromNumber` 的本地化名称；非职业等级时职业字段为 `null`。
+  - 时间与位置沿用确认时的当前游戏状态与玩家瓦片坐标。

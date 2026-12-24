@@ -48,6 +48,7 @@ internal static class Database
             ArtisanGoodsHarvestEventDetailTable.CreateTableSql,
             AnimalPettedEventDetailTable.CreateTableSql,
             AnimalProduceCollectedEventDetailTable.CreateTableSql,
+            SkillLevelUpEventDetailTable.CreateTableSql,
         }
         .Concat(GameEventTable.CreateIndexSqls)
         .Concat(NpcDialogueEventDetailTable.CreateIndexSqls)
@@ -82,6 +83,7 @@ internal static class Database
         .Concat(ArtisanGoodsHarvestEventDetailTable.CreateIndexSqls)
         .Concat(AnimalPettedEventDetailTable.CreateIndexSqls)
         .Concat(AnimalProduceCollectedEventDetailTable.CreateIndexSqls)
+        .Concat(SkillLevelUpEventDetailTable.CreateIndexSqls)
         .ToArray();
 
     private static readonly object SyncRoot = new();

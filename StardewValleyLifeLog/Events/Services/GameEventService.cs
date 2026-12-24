@@ -920,4 +920,36 @@ internal sealed class GameEventService
         };
         return AnimalProduceCollectedEventDetailRepository.Insert(detail, Monitor) != 0;
     }
+
+    /// <summary>保存一条玩家技能升级事件及其详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">玩家技能升级事件数据。</param>
+    /// <returns>通用事件与升级详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveSkillLevelUpEvent(
+        GameEvent gameEvent,
+        SkillLevelUpEventArgs eventArgs
+    )
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 skill_level_up_event_details 写入（EventType={gameEvent.EventType}，SkillId={eventArgs.SkillId}，LevelAfter={eventArgs.LevelAfter}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        SkillLevelUpEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            SkillId = eventArgs.SkillId,
+            SkillName = eventArgs.SkillName,
+            LevelBefore = eventArgs.LevelBefore,
+            LevelAfter = eventArgs.LevelAfter,
+            ProfessionId = eventArgs.ProfessionId,
+            ProfessionName = eventArgs.ProfessionName,
+        };
+        return SkillLevelUpEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
 }

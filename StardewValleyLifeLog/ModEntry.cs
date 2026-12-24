@@ -179,6 +179,13 @@ public class ModEntry : Mod
         );
         animalProduceCollectedEventListener.Register();
 
+        var skillLevelUpEventListener = new SkillLevelUpEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        skillLevelUpEventListener.Register();
+
         Monitor.Log(
             "我的第一个 SMAPI MOD 加载成功！",
             LogLevel.Info

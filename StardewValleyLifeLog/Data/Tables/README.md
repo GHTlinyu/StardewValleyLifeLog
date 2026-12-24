@@ -329,3 +329,14 @@
     - `animal_name`（`TEXT`，可空）：来源动物个体名字；无法获取时为 `NULL`
     - `animal_unique_id`（`TEXT`，可空）：来源动物个体唯一 ID；无法获取时为 `NULL`
   - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `SkillLevelUpEventDetailTable.cs`：`skill_level_up_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `skill_id`（`TEXT NOT NULL`）：技能内部标识（`0~4` 字符串）
+    - `skill_name`（`TEXT NOT NULL`）：技能显示名称（如 `耕种`）
+    - `level_before`（`INTEGER NOT NULL`）：升级前等级
+    - `level_after`（`INTEGER NOT NULL`）：升级后等级
+    - `profession_id`（`INTEGER`，可空）：选择的职业 ID；非职业等级或未选择职业时为 `NULL`
+    - `profession_name`（`TEXT`，可空）：选择的职业名称；非职业等级或未选择职业时为 `NULL`
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。

@@ -118,3 +118,8 @@
 
 - **监听事件源**：`MilkPailHarvestPatches.AnimalProduceCollected`、`ShearsHarvestPatches.AnimalProduceCollected`、`AnimalProduceGroundPatches.AnimalProduceCollected`、`AutoGrabberHarvestPatches.AnimalProduceCollected`
 - **概要**：监听单人游戏中的家畜产物收集事件，记录本地玩家通过工具收取、拾取地面过夜产物或从自动采集器箱子取出物品所获得的产物。
+
+### `SkillLevelUpEventListener.cs`
+
+- **监听事件源**：`SkillLevelUpPatches.SkillLevelUp`
+- **概要**：监听单人游戏中的玩家技能升级事件，记录本地玩家确认升级或选择职业后的技能等级变化与职业信息。
