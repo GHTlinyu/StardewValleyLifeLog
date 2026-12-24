@@ -88,3 +88,8 @@
 
 - **监听事件源**：`CookingPageLeftClickPatches.ItemCooked`、`CookingPageRightClickPatches.ItemCooked`
 - **概要**：监听单人游戏中的烹饪事件，记录本地玩家通过厨房或便携炊具实际烹饪的物品与数量。
+
+### `MonsterDefeatedEventListener.cs`
+
+- **监听事件源**：`MonsterDefeatedPatches.MonsterDefeated`
+- **概要**：监听单人游戏中的怪物击败事件，记录被击败的怪物、地点层数、武器与实际掉落物。

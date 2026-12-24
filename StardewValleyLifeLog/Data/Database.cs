@@ -39,6 +39,8 @@ internal static class Database
             QuestEventRewardTable.CreateTableSql,
             ItemCraftedEventDetailTable.CreateTableSql,
             ItemCookedEventDetailTable.CreateTableSql,
+            MonsterDefeatedEventDetailTable.CreateTableSql,
+            MonsterDefeatedEventDropTable.CreateTableSql,
         }
         .Concat(GameEventTable.CreateIndexSqls)
         .Concat(NpcDialogueEventDetailTable.CreateIndexSqls)
@@ -64,6 +66,8 @@ internal static class Database
         .Concat(QuestEventRewardTable.CreateIndexSqls)
         .Concat(ItemCraftedEventDetailTable.CreateIndexSqls)
         .Concat(ItemCookedEventDetailTable.CreateIndexSqls)
+        .Concat(MonsterDefeatedEventDetailTable.CreateIndexSqls)
+        .Concat(MonsterDefeatedEventDropTable.CreateIndexSqls)
         .ToArray();
 
     private static readonly object SyncRoot = new();

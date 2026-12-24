@@ -28,6 +28,8 @@
 - `QuestEventRewardRepository.cs`：任务奖励表 `quest_event_rewards` 的仓储。`Insert(QuestEventReward, IMonitor)` 插入一条任务奖励记录并返回新生成的 `quest_event_rewards.id`，失败返回 `0`；可空字段为 `null` 时写入 `NULL`。
 - `ItemCraftedEventDetailRepository.cs`：手工制作事件详情表 `item_crafted_event_details` 的仓储。`Insert(ItemCraftedEventDetail, IMonitor)` 插入一条手工制作详情并返回新生成的 `item_crafted_event_details.id`，失败返回 `0`。
 - `ItemCookedEventDetailRepository.cs`：烹饪事件详情表 `item_cooked_event_details` 的仓储。`Insert(ItemCookedEventDetail, IMonitor)` 插入一条烹饪详情并返回新生成的 `item_cooked_event_details.id`，失败返回 `0`。
+- `MonsterDefeatedEventDetailRepository.cs`：怪物击败事件详情表 `monster_defeated_event_details` 的仓储。`Insert(MonsterDefeatedEventDetail, IMonitor)` 插入一条怪物击败详情并返回新生成的 `monster_defeated_event_details.id`，失败返回 `0`；可空字段为 `null` 时写入 `NULL`。
+- `MonsterDefeatedEventDropRepository.cs`：怪物击败掉落表 `monster_defeated_event_drops` 的仓储。`Insert(MonsterDefeatedEventDrop, IMonitor)` 插入一条掉落记录并返回新生成的 `monster_defeated_event_drops.id`，失败返回 `0`。
 
 ## 错误处理
 

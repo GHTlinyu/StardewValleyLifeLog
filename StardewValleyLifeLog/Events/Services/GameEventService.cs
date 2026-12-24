@@ -649,4 +649,62 @@ internal sealed class GameEventService
         };
         return ItemCookedEventDetailRepository.Insert(detail, Monitor) != 0;
     }
+
+    /// <summary>保存一条怪物击败事件、击败详情及怪物掉落。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">怪物击败事件数据。</param>
+    /// <returns>通用事件、击败详情与全部掉落均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveMonsterDefeatedEvent(
+        GameEvent gameEvent,
+        MonsterDefeatedEventArgs eventArgs
+    )
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 monster_defeated_event_details 与 monster_defeated_event_drops 写入（EventType={gameEvent.EventType}，MonsterId={eventArgs.MonsterId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        MonsterDefeatedEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            MonsterId = eventArgs.MonsterId,
+            MonsterName = eventArgs.MonsterName,
+            FloorLevel = eventArgs.FloorLevel,
+            Weapon = eventArgs.Weapon,
+            WeaponId = eventArgs.WeaponId,
+            WeaponLevel = eventArgs.WeaponLevel,
+        };
+        if (MonsterDefeatedEventDetailRepository.Insert(detail, Monitor) == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：monster_defeated_event_details 写入失败，跳过 monster_defeated_event_drops 写入（GameEventId={gameEventId}，MonsterId={eventArgs.MonsterId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        bool allDropsSaved = true;
+        foreach (MonsterDefeatedDropEventArgs dropArgs in eventArgs.Drops)
+        {
+            MonsterDefeatedEventDrop drop = new()
+            {
+                GameEventId = gameEventId,
+                ItemId = dropArgs.ItemId,
+                ItemName = dropArgs.ItemName,
+                Quantity = dropArgs.Quantity,
+                Quality = dropArgs.Quality,
+            };
+            if (MonsterDefeatedEventDropRepository.Insert(drop, Monitor) == 0)
+            {
+                allDropsSaved = false;
+            }
+        }
+
+        return allDropsSaved;
+    }
 }

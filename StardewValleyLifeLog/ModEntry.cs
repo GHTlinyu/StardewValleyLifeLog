@@ -137,6 +137,13 @@ public class ModEntry : Mod
         );
         itemCookedEventListener.Register();
 
+        var monsterDefeatedEventListener = new MonsterDefeatedEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        monsterDefeatedEventListener.Register();
+
         Monitor.Log(
             "我的第一个 SMAPI MOD 加载成功！",
             LogLevel.Info

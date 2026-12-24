@@ -234,3 +234,23 @@
     - `item_name`（`TEXT NOT NULL`）：实际产出物品显示名称
     - `quantity`（`INTEGER NOT NULL`）：一次点击中本次实际产出数量（相同物品累加数量，不同物品拆分事件）
   - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `MonsterDefeatedEventDetailTable.cs`：`monster_defeated_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `monster_id`（`TEXT NOT NULL`）：怪物内部名称（如 `Green Slime`、`Frost Jelly`）
+    - `monster_name`（`TEXT NOT NULL`）：怪物显示名称
+    - `floor_level`（`INTEGER`，可空）：洞穴层数（矿洞 1~120、骷髅洞穴从 1 开始、采石场矿洞 1、火山地牢 1~10）；非洞穴地点为 `NULL`
+    - `weapon`（`TEXT`，可空）：武器显示名称；未使用近战武器或弹弓时为 `NULL`
+    - `weapon_id`（`TEXT`，可空）：武器 `QualifiedItemId`；未使用近战武器或弹弓时为 `NULL`
+    - `weapon_level`（`INTEGER NOT NULL`）：武器内部物品等级（`MeleeWeapon.getItemLevel()`）；无等级时为 0
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `MonsterDefeatedEventDropTable.cs`：`monster_defeated_event_drops` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：掉落记录唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束；一条怪物击败事件可对应多条掉落记录
+    - `item_id`（`TEXT NOT NULL`）：实际掉落物品的 `QualifiedItemId`
+    - `item_name`（`TEXT NOT NULL`）：物品显示名称
+    - `quantity`（`INTEGER NOT NULL`）：同物品同品质合并后的掉落数量
+    - `quality`（`INTEGER NOT NULL`）：游戏原始品质整数；没有品质时为 0
+  - 索引：`game_event_id`（非唯一索引）。

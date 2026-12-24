@@ -478,3 +478,17 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
   - 仅在单人游戏且烹饪制作页时记录；通过 `_materialContainers` 区分 `kitchen` 与 `cookout_kit`。
   - 复用 `CookingPageLeftClickPatches` 的快照与产物收集逻辑，按右键点击后的 `recipesCooked` 实际增量确认成功烹饪。
   - 一次右键点击只输出合并后的事件：按实际产出物品 `QualifiedItemId` 合并数量，不同物品拆分多条事件；不记录品质、配方与消耗原料。
+
+### `MonsterDefeatedPatches.cs`
+
+- **所属事件**：怪物击败事件（`monster_defeated`）
+- **概要**：在 `GameLocation.onMonsterKilled(Farmer, Monster, Rectangle, bool)` 执行前后记录本地玩家击败的怪物信息、武器信息、地点分类/洞穴层数与实际掉落物。
+- **对外暴露的事件方法**：`MonsterDefeated`（`EventHandler<MonsterDefeatedEventArgs>`），由 `MonsterDefeatedEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏（`Context.IsMultiplayer` 为 `false`）且击败者为本地玩家 `Game1.player` 时记录；配偶、其他怪物、环境等非玩家直接击败不记录。
+  - 普通炸弹击败的怪物不记录；戒指效果（如 Napalm Ring）触发的嵌套爆炸击败记录为事件，且武器字段置空；同一怪物只记录一次。
+  - `category` 映射：`MineShaft`（普通矿洞、骷髅洞穴、采石场矿洞）为 `cave`，`VolcanoDungeon` 为 `dungeon`，其他所有地点为 `other`。
+  - `floor_level`：普通矿洞为 `mineLevel`（1~120）；骷髅洞穴为 `mineLevel - 120`（从 1 开始）；采石场矿洞（`77377`）为 1；火山地牢为 `VolcanoDungeon.level`（1~10）；其他地点为 `null`。
+  - `monster_id` 取 `Monster.Name` 内部名，`monster_name` 取怪物显示名称。
+  - `weapon` / `weapon_id` 取击败时玩家手持的 `MeleeWeapon` 或 `Slingshot`：近战武器记录显示名称、`QualifiedItemId` 与 `MeleeWeapon.getItemLevel()`；弹弓记录显示名称、`QualifiedItemId`，`weapon_level` 为 0；空手、戒指效果及其他情况武器字段为 `null`、`weapon_level` 为 0。
+  - Prefix 记录怪物所在相关地点的 `debris` 数量快照；Postfix 收集本次击败新增的全部实际掉落（包括怪物自身掉落、额外掉落、戒指/书/秘密纸条/稀有物品/神秘盒/硬模式追加掉落等），按 `item_id + quality` 合并数量；无掉落仍记录事件；金币类掉落按物品 `(O)GoldCoin` 记录。嵌套戒指效果击败的掉落区间会从外层事件中排除，避免重复归属。
