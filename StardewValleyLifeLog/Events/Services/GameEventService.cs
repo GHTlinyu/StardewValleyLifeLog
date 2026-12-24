@@ -1,0 +1,1023 @@
+using StardewModdingAPI;
+using StardewValleyLifeLog.Data.Entity;
+using StardewValleyLifeLog.Data.Repositories;
+using StardewValleyLifeLog.Events.Models;
+
+namespace StardewValleyLifeLog.Events.Services;
+
+/// <summary>
+/// 游戏事件入库服务：将事件数据交给对应数据仓储写入 SQLite。
+/// </summary>
+internal sealed class GameEventService
+{
+    /// <summary>日志输出接口。</summary>
+    public IMonitor Monitor { get; }
+
+    /// <summary>创建游戏事件入库服务。</summary>
+    /// <param name="monitor">日志输出接口。</param>
+    public GameEventService(IMonitor monitor)
+    {
+        Monitor = monitor;
+    }
+
+    /// <summary>保存一条 NPC 对话事件及其对话详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">NPC 对话事件数据。</param>
+    /// <returns>通用事件与对话详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveNpcDialogueEvent(GameEvent gameEvent, NpcDialogueEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 npc_dialogue_event_details 写入（EventType={gameEvent.EventType}，NPC={eventArgs.NpcName}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        NpcDialogueEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            NpcName = eventArgs.NpcName,
+            NpcDisplayName = eventArgs.NpcDisplayName,
+            DialogueText = eventArgs.DialogueText,
+        };
+        return NpcDialogueEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
+
+    /// <summary>保存一条锄头挖掘事件、挖掘详情及挖掘物品掉落。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">锄头挖掘事件数据。</param>
+    /// <returns>通用事件、挖掘详情与全部掉落均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveHoeDiggingEvent(GameEvent gameEvent, HoeDiggingEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 hoe_digging_event_details 与 hoe_digging_event_drops 写入（EventType={gameEvent.EventType}，Category={gameEvent.Category}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        HoeDiggingEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            HoeLevel = eventArgs.HoeLevel,
+            StaminaCost = eventArgs.StaminaCost,
+            IsCharged = eventArgs.IsCharged,
+        };
+        if (HoeDiggingEventDetailRepository.Insert(detail, Monitor) == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：hoe_digging_event_details 写入失败，跳过 hoe_digging_event_drops 写入（GameEventId={gameEventId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        bool allDropsSaved = true;
+        foreach (HoeDiggingDropEventArgs dropArgs in eventArgs.Drops)
+        {
+            HoeDiggingEventDrop drop = new()
+            {
+                GameEventId = gameEventId,
+                ItemId = dropArgs.ItemId,
+                ItemName = dropArgs.ItemName,
+                Quantity = dropArgs.Quantity,
+                Quality = dropArgs.Quality,
+            };
+            if (HoeDiggingEventDropRepository.Insert(drop, Monitor) == 0)
+            {
+                allDropsSaved = false;
+            }
+        }
+
+        return allDropsSaved;
+    }
+
+    /// <summary>保存一条物品购买事件及其购买详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">物品购买事件数据。</param>
+    /// <returns>通用事件与购买详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveItemPurchasedEvent(GameEvent gameEvent, ItemPurchasedEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 item_purchased_event_details 写入（EventType={gameEvent.EventType}，ItemId={eventArgs.ItemId}，ShopId={eventArgs.ShopId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        ItemPurchasedEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            ItemId = eventArgs.ItemId,
+            ItemName = eventArgs.ItemName,
+            Quantity = eventArgs.Quantity,
+            Quality = eventArgs.Quality,
+            UnitPrice = eventArgs.UnitPrice,
+            TotalPrice = eventArgs.TotalPrice,
+            ShopId = eventArgs.ShopId,
+            ShopName = eventArgs.ShopName,
+        };
+        return ItemPurchasedEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
+
+    /// <summary>保存一条物品出售事件及其出售详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">物品出售事件数据。</param>
+    /// <returns>通用事件与出售详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveItemSoldEvent(GameEvent gameEvent, ItemSoldEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 item_sold_event_details 写入（EventType={gameEvent.EventType}，ItemId={eventArgs.ItemId}，Channel={eventArgs.Channel}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        ItemSoldEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            ItemId = eventArgs.ItemId,
+            ItemName = eventArgs.ItemName,
+            Quantity = eventArgs.Quantity,
+            Quality = eventArgs.Quality,
+            UnitPrice = eventArgs.UnitPrice,
+            TotalPrice = eventArgs.TotalPrice,
+            Channel = eventArgs.Channel,
+            ShopId = eventArgs.ShopId,
+            ShopName = eventArgs.ShopName,
+        };
+        return ItemSoldEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
+
+    /// <summary>保存一条翻垃圾桶事件及其详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">翻垃圾桶事件数据。</param>
+    /// <returns>通用事件与翻垃圾桶详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveTrashCanSearchEvent(GameEvent gameEvent, TrashCanSearchEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 trash_can_search_event_details 写入（EventType={gameEvent.EventType}，TrashCanId={eventArgs.TrashCanId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        TrashCanSearchEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            TrashCanId = eventArgs.TrashCanId,
+            ItemId = eventArgs.ItemId,
+            ItemName = eventArgs.ItemName,
+            Quantity = eventArgs.Quantity,
+            Quality = eventArgs.Quality,
+            IsMegaSuccess = eventArgs.IsMegaSuccess,
+            IsDoubleMegaSuccess = eventArgs.IsDoubleMegaSuccess,
+            WitnessNpcId = eventArgs.WitnessNpcId,
+            WitnessNpcName = eventArgs.WitnessNpcName,
+            FriendshipChange = eventArgs.FriendshipChange,
+        };
+        return TrashCanSearchEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
+
+    /// <summary>保存一条种植事件及其详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">种植事件数据。</param>
+    /// <returns>通用事件与种植详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveCropPlantingEvent(GameEvent gameEvent, CropPlantingEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 crop_planting_event_details 写入（EventType={gameEvent.EventType}，SeedId={eventArgs.SeedId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        CropPlantingEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            SeedId = eventArgs.SeedId,
+            SeedName = eventArgs.SeedName,
+            IsGardenPot = eventArgs.IsGardenPot,
+        };
+        return CropPlantingEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
+
+    /// <summary>保存一条树苗种植事件及其详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">树苗种植事件数据。</param>
+    /// <returns>通用事件与树苗种植详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveTreePlantingEvent(GameEvent gameEvent, TreePlantingEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 tree_planting_event_details 写入（EventType={gameEvent.EventType}，ItemId={eventArgs.ItemId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        TreePlantingEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            ItemId = eventArgs.ItemId,
+            ItemName = eventArgs.ItemName,
+            IsGardenPot = eventArgs.IsGardenPot,
+        };
+        return TreePlantingEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
+
+    /// <summary>保存一条草籽种植事件及其详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">草籽种植事件数据。</param>
+    /// <returns>通用事件与草籽种植详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveGrassPlantingEvent(GameEvent gameEvent, GrassPlantingEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 grass_planting_event_details 写入（EventType={gameEvent.EventType}，ItemId={eventArgs.ItemId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        GrassPlantingEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            ItemId = eventArgs.ItemId,
+            ItemName = eventArgs.ItemName,
+        };
+        return GrassPlantingEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
+
+    /// <summary>保存一条农作物收获事件及其详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">农作物收获事件数据。</param>
+    /// <returns>通用事件与农作物收获详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveCropHarvestEvent(GameEvent gameEvent, CropHarvestEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 crop_harvest_event_details 写入（EventType={gameEvent.EventType}，HarvestType={eventArgs.HarvestType}，ItemId={eventArgs.ItemId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        CropHarvestEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            HarvestType = eventArgs.HarvestType,
+            ItemId = eventArgs.ItemId,
+            ItemName = eventArgs.ItemName,
+            Quantity = eventArgs.Quantity,
+            Quality = eventArgs.Quality,
+        };
+        return CropHarvestEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
+
+    /// <summary>保存一条钓鱼事件、钓鱼详情及宝箱内物品。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">钓鱼事件数据。</param>
+    /// <returns>通用事件、钓鱼详情与全部宝箱物品均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveFishCaughtEvent(GameEvent gameEvent, FishCaughtEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 fish_caught_event_details 与 fish_caught_event_treasures 写入（EventType={gameEvent.EventType}，Category={gameEvent.Category}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        FishCaughtEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            ItemId = eventArgs.ItemId,
+            ItemName = eventArgs.ItemName,
+            Quantity = eventArgs.Quantity,
+            Quality = eventArgs.Quality,
+            FishSize = eventArgs.FishSize,
+            IsPerfect = eventArgs.IsPerfect,
+            HasTreasure = eventArgs.HasTreasure,
+            DurationSeconds = eventArgs.DurationSeconds,
+        };
+        if (FishCaughtEventDetailRepository.Insert(detail, Monitor) == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：fish_caught_event_details 写入失败，跳过 fish_caught_event_treasures 写入（GameEventId={gameEventId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        bool allTreasuresSaved = true;
+        foreach (FishCaughtTreasureEventArgs treasureArgs in eventArgs.Treasures)
+        {
+            FishCaughtEventTreasure treasure = new()
+            {
+                GameEventId = gameEventId,
+                ItemId = treasureArgs.ItemId,
+                ItemName = treasureArgs.ItemName,
+                Quantity = treasureArgs.Quantity,
+                Quality = treasureArgs.Quality,
+            };
+            if (FishCaughtEventTreasureRepository.Insert(treasure, Monitor) == 0)
+            {
+                allTreasuresSaved = false;
+            }
+        }
+
+        return allTreasuresSaved;
+    }
+
+    /// <summary>保存一条采集事件及其详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">采集事件数据。</param>
+    /// <returns>通用事件与采集详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveForageCollectedEvent(
+        GameEvent gameEvent,
+        ForageCollectedEventArgs eventArgs
+    )
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 forage_collected_event_details 写入（EventType={gameEvent.EventType}，ItemId={eventArgs.ItemId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        ForageCollectedEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            ItemId = eventArgs.ItemId,
+            ItemName = eventArgs.ItemName,
+            Quantity = eventArgs.Quantity,
+            Quality = eventArgs.Quality,
+        };
+        return ForageCollectedEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
+
+    /// <summary>保存一条伐木事件、伐木详情及伐木物品掉落。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">伐木事件数据。</param>
+    /// <returns>通用事件、伐木详情与全部掉落均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveTreeChoppedEvent(GameEvent gameEvent, TreeChoppedEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 tree_chopped_event_details 与 tree_chopped_event_drops 写入（EventType={gameEvent.EventType}，Category={gameEvent.Category}，TreeType={eventArgs.TreeType}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        TreeChoppedEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            TreeType = eventArgs.TreeType,
+        };
+        if (TreeChoppedEventDetailRepository.Insert(detail, Monitor) == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：tree_chopped_event_details 写入失败，跳过 tree_chopped_event_drops 写入（GameEventId={gameEventId}，TreeType={eventArgs.TreeType}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        bool allDropsSaved = true;
+        foreach (TreeChoppedDropEventArgs dropArgs in eventArgs.Drops)
+        {
+            TreeChoppedEventDrop drop = new()
+            {
+                GameEventId = gameEventId,
+                ItemId = dropArgs.ItemId,
+                ItemName = dropArgs.ItemName,
+                Quantity = dropArgs.Quantity,
+                Quality = dropArgs.Quality,
+            };
+            if (TreeChoppedEventDropRepository.Insert(drop, Monitor) == 0)
+            {
+                allDropsSaved = false;
+            }
+        }
+
+        return allDropsSaved;
+    }
+
+    /// <summary>保存一条挖矿事件、挖矿详情及挖矿物品掉落。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">挖矿事件数据。</param>
+    /// <returns>通用事件、挖矿详情与全部掉落均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveOreMinedEvent(GameEvent gameEvent, OreMinedEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 ore_mined_event_details 与 ore_mined_event_drops 写入（EventType={gameEvent.EventType}，Category={gameEvent.Category}，StoneId={eventArgs.StoneId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        OreMinedEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            StoneId = eventArgs.StoneId,
+            StoneType = eventArgs.StoneType,
+            PickaxeLevel = eventArgs.PickaxeLevel,
+        };
+        if (OreMinedEventDetailRepository.Insert(detail, Monitor) == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：ore_mined_event_details 写入失败，跳过 ore_mined_event_drops 写入（GameEventId={gameEventId}，StoneId={eventArgs.StoneId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        bool allDropsSaved = true;
+        foreach (OreMinedDropEventArgs dropArgs in eventArgs.Drops)
+        {
+            OreMinedEventDrop drop = new()
+            {
+                GameEventId = gameEventId,
+                ItemId = dropArgs.ItemId,
+                ItemName = dropArgs.ItemName,
+                Quantity = dropArgs.Quantity,
+                Quality = dropArgs.Quality,
+            };
+            if (OreMinedEventDropRepository.Insert(drop, Monitor) == 0)
+            {
+                allDropsSaved = false;
+            }
+        }
+
+        return allDropsSaved;
+    }
+
+    /// <summary>保存一条博物馆捐赠事件、捐赠详情及捐赠触发的奖励。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">博物馆捐赠事件数据。</param>
+    /// <returns>通用事件、捐赠详情与全部奖励均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveMuseumDonationEvent(
+        GameEvent gameEvent,
+        MuseumDonationEventArgs eventArgs
+    )
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 museum_donation_event_details 与 museum_donation_event_reward 写入（EventType={gameEvent.EventType}，ItemId={eventArgs.ItemId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        MuseumDonationEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            ItemId = eventArgs.ItemId,
+            ItemName = eventArgs.ItemName,
+        };
+        if (MuseumDonationEventDetailRepository.Insert(detail, Monitor) == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：museum_donation_event_details 写入失败，跳过 museum_donation_event_reward 写入（GameEventId={gameEventId}，ItemId={eventArgs.ItemId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        bool allRewardsSaved = true;
+        foreach (MuseumDonationRewardEventArgs rewardArgs in eventArgs.Rewards)
+        {
+            MuseumDonationEventReward reward = new()
+            {
+                GameEventId = gameEventId,
+                RewardId = rewardArgs.RewardId,
+                RewardItemId = rewardArgs.RewardItemId,
+                RewardItemName = rewardArgs.RewardItemName,
+                Quantity = rewardArgs.Quantity,
+            };
+            if (MuseumDonationEventRewardRepository.Insert(reward, Monitor) == 0)
+            {
+                allRewardsSaved = false;
+            }
+        }
+
+        return allRewardsSaved;
+    }
+
+    /// <summary>保存一条任务事件、任务详情及任务完成奖励。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">任务事件数据。</param>
+    /// <returns>通用事件、任务详情与全部奖励均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveQuestEvent(GameEvent gameEvent, QuestEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 quest_event_details 与 quest_event_rewards 写入（EventType={gameEvent.EventType}，QuestId={eventArgs.QuestId}，Status={eventArgs.Status}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        QuestEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            QuestId = eventArgs.QuestId,
+            QuestName = eventArgs.QuestName,
+            QuestDescription = eventArgs.QuestDescription,
+            CurrentObjective = eventArgs.CurrentObjective,
+            NpcId = eventArgs.NpcId,
+            NpcName = eventArgs.NpcName,
+            Status = eventArgs.Status,
+        };
+        if (QuestEventDetailRepository.Insert(detail, Monitor) == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：quest_event_details 写入失败，跳过 quest_event_rewards 写入（GameEventId={gameEventId}，QuestId={eventArgs.QuestId}，Status={eventArgs.Status}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        bool allRewardsSaved = true;
+        foreach (QuestRewardEventArgs rewardArgs in eventArgs.Rewards)
+        {
+            QuestEventReward reward = new()
+            {
+                GameEventId = gameEventId,
+                RewardType = rewardArgs.RewardType,
+                RewardId = rewardArgs.RewardId,
+                RewardName = rewardArgs.RewardName,
+                Quantity = rewardArgs.Quantity,
+            };
+            if (QuestEventRewardRepository.Insert(reward, Monitor) == 0)
+            {
+                allRewardsSaved = false;
+            }
+        }
+
+        return allRewardsSaved;
+    }
+
+    /// <summary>保存一条手工制作事件及其制作详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">手工制作事件数据。</param>
+    /// <returns>通用事件与制作详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveItemCraftedEvent(GameEvent gameEvent, ItemCraftedEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 item_crafted_event_details 写入（EventType={gameEvent.EventType}，ItemId={eventArgs.ItemId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        ItemCraftedEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            ItemId = eventArgs.ItemId,
+            ItemName = eventArgs.ItemName,
+            Quantity = eventArgs.Quantity,
+        };
+        return ItemCraftedEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
+
+    /// <summary>保存一条烹饪事件及其烹饪详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">烹饪事件数据。</param>
+    /// <returns>通用事件与烹饪详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveItemCookedEvent(GameEvent gameEvent, ItemCookedEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 item_cooked_event_details 写入（EventType={gameEvent.EventType}，ItemId={eventArgs.ItemId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        ItemCookedEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            ItemId = eventArgs.ItemId,
+            ItemName = eventArgs.ItemName,
+            Quantity = eventArgs.Quantity,
+        };
+        return ItemCookedEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
+
+    /// <summary>保存一条怪物击败事件、击败详情及怪物掉落。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">怪物击败事件数据。</param>
+    /// <returns>通用事件、击败详情与全部掉落均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveMonsterDefeatedEvent(
+        GameEvent gameEvent,
+        MonsterDefeatedEventArgs eventArgs
+    )
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 monster_defeated_event_details 与 monster_defeated_event_drops 写入（EventType={gameEvent.EventType}，MonsterId={eventArgs.MonsterId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        MonsterDefeatedEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            MonsterId = eventArgs.MonsterId,
+            MonsterName = eventArgs.MonsterName,
+            FloorLevel = eventArgs.FloorLevel,
+            Weapon = eventArgs.Weapon,
+            WeaponId = eventArgs.WeaponId,
+            WeaponLevel = eventArgs.WeaponLevel,
+        };
+        if (MonsterDefeatedEventDetailRepository.Insert(detail, Monitor) == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：monster_defeated_event_details 写入失败，跳过 monster_defeated_event_drops 写入（GameEventId={gameEventId}，MonsterId={eventArgs.MonsterId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        bool allDropsSaved = true;
+        foreach (MonsterDefeatedDropEventArgs dropArgs in eventArgs.Drops)
+        {
+            MonsterDefeatedEventDrop drop = new()
+            {
+                GameEventId = gameEventId,
+                ItemId = dropArgs.ItemId,
+                ItemName = dropArgs.ItemName,
+                Quantity = dropArgs.Quantity,
+                Quality = dropArgs.Quality,
+            };
+            if (MonsterDefeatedEventDropRepository.Insert(drop, Monitor) == 0)
+            {
+                allDropsSaved = false;
+            }
+        }
+
+        return allDropsSaved;
+    }
+
+    /// <summary>保存一条玩家晕倒/击倒事件、详情及损失物品记录。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">玩家晕倒/击倒事件数据。</param>
+    /// <returns>通用事件、详情与全部损失物品均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SavePlayerFaintedEvent(
+        GameEvent gameEvent,
+        PlayerFaintedEventArgs eventArgs
+    )
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 player_fainted_event_details 与 player_fainted_event_lost_items 写入（EventType={gameEvent.EventType}，Category={gameEvent.Category}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        PlayerFaintedEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            FloorLevel = eventArgs.FloorLevel,
+            MonsterId = eventArgs.MonsterId,
+            MonsterName = eventArgs.MonsterName,
+            Stamina = eventArgs.Stamina,
+            Health = eventArgs.Health,
+        };
+        if (PlayerFaintedEventDetailRepository.Insert(detail, Monitor) == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：player_fainted_event_details 写入失败，跳过 player_fainted_event_lost_items 写入（GameEventId={gameEventId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        bool allLostItemsSaved = true;
+        foreach (
+            PlayerFaintedLostItemEventArgs lostItemArgs in eventArgs.LostItems
+        )
+        {
+            PlayerFaintedEventLostItem lostItem = new()
+            {
+                GameEventId = gameEventId,
+                ItemId = lostItemArgs.ItemId,
+                ItemName = lostItemArgs.ItemName,
+                Quantity = lostItemArgs.Quantity,
+                Quality = lostItemArgs.Quality,
+            };
+            if (PlayerFaintedEventLostItemRepository.Insert(lostItem, Monitor) == 0)
+            {
+                allLostItemsSaved = false;
+            }
+        }
+
+        return allLostItemsSaved;
+    }
+
+    /// <summary>保存一条里程碑事件、详情及奖励记录。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">里程碑事件数据。</param>
+    /// <returns>通用事件、详情与全部奖励均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveMilestoneEvent(GameEvent gameEvent, MilestoneEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 milestone_event_details 与 milestone_event_rewards 写入（EventType={gameEvent.EventType}，Category={gameEvent.Category}，BundleId={eventArgs.BundleId?.ToString() ?? "(null)"}，AreaId={eventArgs.AreaId?.ToString() ?? "(null)"}，ProjectId={eventArgs.ProjectId ?? "(null)"}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        MilestoneEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            BundleId = eventArgs.BundleId,
+            BundleName = eventArgs.BundleName,
+            AreaId = eventArgs.AreaId,
+            AreaName = eventArgs.AreaName,
+            ProjectId = eventArgs.ProjectId,
+            ProjectName = eventArgs.ProjectName,
+        };
+        if (MilestoneEventDetailRepository.Insert(detail, Monitor) == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：milestone_event_details 写入失败，跳过 milestone_event_rewards 写入（GameEventId={gameEventId}，Category={gameEvent.Category}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        bool allRewardsSaved = true;
+        foreach (MilestoneRewardEventArgs rewardArgs in eventArgs.Rewards)
+        {
+            MilestoneEventReward reward = new()
+            {
+                GameEventId = gameEventId,
+                RewardType = rewardArgs.RewardType,
+                RewardId = rewardArgs.RewardId,
+                RewardName = rewardArgs.RewardName,
+                Quantity = rewardArgs.Quantity,
+                Quality = rewardArgs.Quality,
+            };
+            if (MilestoneEventRewardRepository.Insert(reward, Monitor) == 0)
+            {
+                allRewardsSaved = false;
+            }
+        }
+
+        return allRewardsSaved;
+    }
+
+    /// <summary>保存一条手工制品收获事件及其详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">手工制品收获事件数据。</param>
+    /// <returns>通用事件与收获详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveArtisanGoodsHarvestEvent(
+        GameEvent gameEvent,
+        ArtisanGoodsHarvestEventArgs eventArgs
+    )
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 artisan_goods_harvest_event_details 写入（EventType={gameEvent.EventType}，ItemId={eventArgs.ItemId}，MachineId={eventArgs.MachineId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        ArtisanGoodsHarvestEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            ItemId = eventArgs.ItemId,
+            ItemName = eventArgs.ItemName,
+            Quantity = eventArgs.Quantity,
+            Quality = eventArgs.Quality,
+            MachineId = eventArgs.MachineId,
+            MachineName = eventArgs.MachineName,
+        };
+        return ArtisanGoodsHarvestEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
+
+    /// <summary>保存一条家畜摸摸事件及其详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">家畜摸摸事件数据。</param>
+    /// <returns>通用事件与摸摸详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveAnimalPettedEvent(
+        GameEvent gameEvent,
+        AnimalPettedEventArgs eventArgs
+    )
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 animal_petted_event_details 写入（EventType={gameEvent.EventType}，AnimalTypeId={eventArgs.AnimalTypeId}，AnimalUniqueId={eventArgs.AnimalUniqueId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        AnimalPettedEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            AnimalTypeId = eventArgs.AnimalTypeId,
+            AnimalTypeName = eventArgs.AnimalTypeName,
+            AnimalName = eventArgs.AnimalName,
+            AnimalUniqueId = eventArgs.AnimalUniqueId,
+            FriendshipBefore = eventArgs.FriendshipBefore,
+            FriendshipAfter = eventArgs.FriendshipAfter,
+        };
+        return AnimalPettedEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
+
+    /// <summary>保存一条家畜产物收集事件及其详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">家畜产物收集事件数据。</param>
+    /// <returns>通用事件与产物详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveAnimalProduceCollectedEvent(
+        GameEvent gameEvent,
+        AnimalProduceCollectedEventArgs eventArgs
+    )
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 animal_produce_collected_event_details 写入（EventType={gameEvent.EventType}，ItemId={eventArgs.ItemId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        AnimalProduceCollectedEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            ItemId = eventArgs.ItemId,
+            ItemName = eventArgs.ItemName,
+            Quantity = eventArgs.Quantity,
+            Quality = eventArgs.Quality,
+            AnimalTypeId = eventArgs.AnimalTypeId,
+            AnimalTypeName = eventArgs.AnimalTypeName,
+            AnimalName = eventArgs.AnimalName,
+            AnimalUniqueId = eventArgs.AnimalUniqueId,
+        };
+        return AnimalProduceCollectedEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
+
+    /// <summary>保存一条玩家技能升级事件及其详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">玩家技能升级事件数据。</param>
+    /// <returns>通用事件与升级详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveSkillLevelUpEvent(
+        GameEvent gameEvent,
+        SkillLevelUpEventArgs eventArgs
+    )
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 skill_level_up_event_details 写入（EventType={gameEvent.EventType}，SkillId={eventArgs.SkillId}，LevelAfter={eventArgs.LevelAfter}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        SkillLevelUpEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            SkillId = eventArgs.SkillId,
+            SkillName = eventArgs.SkillName,
+            LevelBefore = eventArgs.LevelBefore,
+            LevelAfter = eventArgs.LevelAfter,
+            ProfessionId = eventArgs.ProfessionId,
+            ProfessionName = eventArgs.ProfessionName,
+        };
+        return SkillLevelUpEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
+
+    /// <summary>保存一条炸弹爆炸事件、详情、被摧毁物与掉落物。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">炸弹爆炸事件数据。</param>
+    /// <returns>通用事件、详情、全部被摧毁物与掉落均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveBombExplodedEvent(GameEvent gameEvent, BombExplodedEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 bomb_explosion_event_details、bomb_explosion_event_destroyed_objects 与 bomb_explosion_event_drops 写入（EventType={gameEvent.EventType}，BombId={eventArgs.BombId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        BombExplosionEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            BombId = eventArgs.BombId,
+            BombName = eventArgs.BombName,
+            Radius = eventArgs.Radius,
+        };
+        if (BombExplosionEventDetailRepository.Insert(detail, Monitor) == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：bomb_explosion_event_details 写入失败，跳过被摧毁物与掉落写入（GameEventId={gameEventId}，BombId={eventArgs.BombId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        bool allDestroyedSaved = true;
+        foreach (BombDestroyedObjectEventArgs destroyedArgs in eventArgs.DestroyedObjects)
+        {
+            BombExplosionEventDestroyedObject destroyedObject = new()
+            {
+                GameEventId = gameEventId,
+                TargetType = destroyedArgs.TargetType,
+                TargetId = destroyedArgs.TargetId,
+                TargetName = destroyedArgs.TargetName,
+                Quantity = destroyedArgs.Quantity,
+            };
+            if (BombExplosionEventDestroyedObjectRepository.Insert(destroyedObject, Monitor) == 0)
+            {
+                allDestroyedSaved = false;
+            }
+        }
+
+        bool allDropsSaved = true;
+        foreach (BombDropEventArgs dropArgs in eventArgs.Drops)
+        {
+            BombExplosionEventDrop drop = new()
+            {
+                GameEventId = gameEventId,
+                ItemId = dropArgs.ItemId,
+                ItemName = dropArgs.ItemName,
+                Quantity = dropArgs.Quantity,
+            };
+            if (BombExplosionEventDropRepository.Insert(drop, Monitor) == 0)
+            {
+                allDropsSaved = false;
+            }
+        }
+
+        return allDestroyedSaved && allDropsSaved;
+    }
+}

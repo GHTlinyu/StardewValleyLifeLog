@@ -1,0 +1,367 @@
+# Data/Tables
+
+数据库表定义模块：每个表对应一个静态类，提供建表与索引 SQL。
+
+## 文件
+
+- `GameEventTable.cs`：`game_events` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：事件唯一 ID
+    - `event_type`（`TEXT NOT NULL`）：事件类型，如 `item_purchased`
+    - `category`（`TEXT NOT NULL`）：行为分类，如 `economy`、`combat`，或锄头挖掘事件的 `tillage`、`artifact_spot`、`wild_digging`、`empty_dig`
+    - `save_id`（`TEXT NOT NULL`）：所属存档
+    - `game_day`（`TEXT NOT NULL`）：所属游戏日期
+    - `game_time`（`TEXT NOT NULL`）：游戏内时间
+    - `occurred_at`（`DATETIME NOT NULL`）：现实时间（Microsoft.Data.Sqlite 默认按 ISO 8601 文本存储），便于排查和排序
+    - `which_farm`（`TEXT NOT NULL DEFAULT ''`）：农场类型
+    - `location_name`（`TEXT`，可空）：地图名称
+    - `tile_x`（`INTEGER`，可空）：发生事件时的瓦片 X 坐标
+    - `tile_y`（`INTEGER`，可空）：发生事件时的瓦片 Y 坐标
+  - 索引：`save_id + occurred_at`、`save_id + game_day`、`event_type`、`category`。
+- `NpcDialogueEventDetailTable.cs`：`npc_dialogue_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `npc_name`（`TEXT NOT NULL`）：NPC 内部名称
+    - `npc_display_name`（`TEXT NOT NULL`）：NPC 显示名称
+    - `dialogue_text`（`TEXT NOT NULL`）：当前这条对话内容
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `HoeDiggingEventDetailTable.cs`：`hoe_digging_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `hoe_level`（`INTEGER NOT NULL`）：锄头升级等级（0~4）
+    - `stamina_cost`（`REAL NOT NULL`）：本次挖掘实际扣除的体力值
+    - `is_charged`（`INTEGER NOT NULL`）：是否蓄力（0/1）
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `HoeDiggingEventDropTable.cs`：`hoe_digging_event_drops` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：掉落记录唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束；一条通用事件可对应多条掉落记录
+    - `item_id`（`TEXT NOT NULL`）：物品的 `QualifiedItemId`
+    - `item_name`（`TEXT NOT NULL`）：物品显示名称
+    - `quantity`（`INTEGER NOT NULL`）：物品数量（同一物品与品质合并数量）
+    - `quality`（`INTEGER NOT NULL`）：物品品质（游戏原始品质整数，如 0/1/2/4）
+  - 索引：`game_event_id`（非唯一索引）。
+- `ItemPurchasedEventDetailTable.cs`：`item_purchased_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `item_id`（`TEXT NOT NULL`）：物品 ID（普通物品为 `QualifiedItemId`，建筑为建筑类型 ID，动物为动物类型 ID）
+    - `item_name`（`TEXT NOT NULL`）：物品显示名称
+    - `quantity`（`INTEGER NOT NULL`）：购买数量
+    - `quality`（`INTEGER NOT NULL`）：物品品质（游戏原始品质整数，如 0/1/2/4）
+    - `unit_price`（`INTEGER NOT NULL`）：实际单价
+    - `total_price`（`INTEGER NOT NULL`）：实际总价（实际金币支出）
+    - `shop_id`（`TEXT NOT NULL`）：商店 ID
+    - `shop_name`（`TEXT NOT NULL`）：商店显示名称
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `ItemSoldEventDetailTable.cs`：`item_sold_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `item_id`（`TEXT NOT NULL`）：物品的 `QualifiedItemId`
+    - `item_name`（`TEXT NOT NULL`）：物品显示名称
+    - `quantity`（`INTEGER NOT NULL`）：出售数量
+    - `quality`（`INTEGER NOT NULL`）：物品品质（游戏原始品质整数，如 0/1/2/4）
+    - `unit_price`（`INTEGER NOT NULL`）：实际单价
+    - `total_price`（`INTEGER NOT NULL`）：实际总价（实际金币收入）
+    - `channel`（`TEXT NOT NULL`）：交易渠道（`shop` 或 `shipping_bin`）
+    - `shop_id`（`TEXT`，可空）：商店 ID；出货箱出售时为 `NULL`
+    - `shop_name`（`TEXT`，可空）：商店显示名称；出货箱出售时为 `NULL`
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `TrashCanSearchEventDetailTable.cs`：`trash_can_search_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `trash_can_id`（`TEXT NOT NULL`）：垃圾桶 ID（旧数字 ID 0~7 已归一化为命名 ID）
+    - `item_id`（`TEXT`，可空）：找到物品的 `QualifiedItemId`；未找到物品时为 `NULL`
+    - `item_name`（`TEXT`，可空）：物品显示名称；未找到物品时为 `NULL`
+    - `quantity`（`INTEGER NOT NULL`）：物品数量；未找到物品时为 0
+    - `quality`（`INTEGER NOT NULL`）：物品品质；未找到物品时为 0
+    - `is_mega_success`（`INTEGER NOT NULL`）：是否超级成功（0/1）
+    - `is_double_mega_success`（`INTEGER NOT NULL`）：是否双重超级成功（0/1）
+    - `witness_npc_id`（`TEXT`，可空）：目击 NPC 内部名；未发现目击者时为 `NULL`
+    - `witness_npc_name`（`TEXT`，可空）：目击 NPC 显示名称；未发现目击者时为 `NULL`
+    - `friendship_change`（`INTEGER`，可空）：本次实际好感度变化值；未发现目击者时为 `NULL`
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `CropPlantingEventDetailTable.cs`：`crop_planting_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `seed_id`（`TEXT NOT NULL`）：实际使用的种子 `QualifiedItemId`（混合种子保留原种子 ID）
+    - `seed_name`（`TEXT NOT NULL`）：种子显示名称
+    - `is_garden_pot`（`INTEGER NOT NULL`）：是否种在花盆中（0/1）
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `TreePlantingEventDetailTable.cs`：`tree_planting_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `item_id`（`TEXT NOT NULL`）：实际使用的树苗 `QualifiedItemId`
+    - `item_name`（`TEXT NOT NULL`）：树苗显示名称
+    - `is_garden_pot`（`INTEGER NOT NULL`）：是否种在花盆中（0/1）
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `GrassPlantingEventDetailTable.cs`：`grass_planting_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `item_id`（`TEXT NOT NULL`）：实际使用的草籽 `QualifiedItemId`
+    - `item_name`（`TEXT NOT NULL`）：草籽显示名称
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `CropHarvestEventDetailTable.cs`：`crop_harvest_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `harvest_type`（`TEXT NOT NULL`）：收获类型（`crop`、`fruit`、`mushroom`、`hay`、`fiber`）
+    - `item_id`（`TEXT NOT NULL`）：实际获得物品的 `QualifiedItemId`；干草为 `(O)178`，纤维为 `(O)771`
+    - `item_name`（`TEXT NOT NULL`）：物品显示名称
+    - `quantity`（`INTEGER NOT NULL`）：本次成功操作实际获得数量
+    - `quality`（`INTEGER NOT NULL`）：游戏原始品质整数；没有品质时为 0
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `FishCaughtEventDetailTable.cs`：`fish_caught_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `item_id`（`TEXT`，可空）：钓起物品的 `QualifiedItemId`；失败或逃脱时为 `NULL`
+    - `item_name`（`TEXT`，可空）：物品显示名称；失败或逃脱时为 `NULL`
+    - `quantity`（`INTEGER NOT NULL`）：实际获得数量（一次可钓起多条鱼）；失败或逃脱时为 0
+    - `quality`（`INTEGER NOT NULL`）：实际品质；失败或逃脱时为 0
+    - `fish_size`（`INTEGER`，可空）：鱼的尺寸，单位为厘米（按游戏内公制显示换算并四舍五入）；非鱼类、失败或逃脱时为 `NULL`
+    - `is_perfect`（`INTEGER NOT NULL`）：是否完美钓鱼（0/1）
+    - `has_treasure`（`INTEGER NOT NULL`）：是否获得宝箱（0/1）；仅出现未获得时为 0
+    - `duration_seconds`（`REAL`，可空）：从抛竿到成功钓起的耗时（秒）；失败或逃脱时为 `NULL`
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `FishCaughtEventTreasureTable.cs`：`fish_caught_event_treasures` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：宝箱物品记录唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束；一条钓鱼事件可对应多条宝箱物品记录
+    - `item_id`（`TEXT NOT NULL`）：物品的 `QualifiedItemId`
+    - `item_name`（`TEXT NOT NULL`）：物品显示名称
+    - `quantity`（`INTEGER NOT NULL`）：物品数量（同物品同品质合并数量）
+    - `quality`（`INTEGER NOT NULL`）：物品品质（游戏实际品质，没有品质时为 0）
+  - 索引：`game_event_id`（非唯一索引）。
+- `ForageCollectedEventDetailTable.cs`：`forage_collected_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `item_id`（`TEXT NOT NULL`）：实际获得物品的 `QualifiedItemId`
+    - `item_name`（`TEXT NOT NULL`）：物品显示名称
+    - `quantity`（`INTEGER NOT NULL`）：本次实际获得数量
+    - `quality`（`INTEGER NOT NULL`）：游戏原始品质整数；没有品质时为 0
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `TreeChoppedEventDetailTable.cs`：`tree_chopped_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `tree_type`（`TEXT NOT NULL`）：树木类型中文名称（野生树、果树按游戏数据映射，大树桩/大型原木/树枝等为固定中文名称）
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `TreeChoppedEventDropTable.cs`：`tree_chopped_event_drops` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：掉落记录唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束；一条伐木事件可对应多条掉落记录
+    - `item_id`（`TEXT NOT NULL`）：实际获得物品的 `QualifiedItemId`
+    - `item_name`（`TEXT NOT NULL`）：物品显示名称
+    - `quantity`（`INTEGER NOT NULL`）：本次实际获得数量（同物品同品质合并数量）
+    - `quality`（`INTEGER NOT NULL`）：游戏原始品质整数；没有品质时为 0
+  - 索引：`game_event_id`（非唯一索引）。
+- `OreMinedEventDetailTable.cs`：`ore_mined_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `stone_id`（`TEXT NOT NULL`）：矿石节点游戏原始 ID（矿石节点取对象 `ItemId`，资源块取 `parentSheetIndex`）
+    - `stone_type`（`TEXT NOT NULL`）：矿石节点中文名称
+    - `pickaxe_level`（`INTEGER NOT NULL`）：击碎节点时的镐子升级等级 0~4
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `OreMinedEventDropTable.cs`：`ore_mined_event_drops` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：掉落记录唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束；一条挖矿事件可对应多条掉落记录
+    - `item_id`（`TEXT NOT NULL`）：实际获得物品的 `QualifiedItemId`
+    - `item_name`（`TEXT NOT NULL`）：物品显示名称
+    - `quantity`（`INTEGER NOT NULL`）：本次实际获得数量（同物品同品质合并数量）
+    - `quality`（`INTEGER NOT NULL`）：游戏原始品质整数；没有品质时为 0
+  - 索引：`game_event_id`（非唯一索引）。
+- `MuseumDonationEventDetailTable.cs`：`museum_donation_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `item_id`（`TEXT NOT NULL`）：捐赠物品的 `QualifiedItemId`
+    - `item_name`（`TEXT NOT NULL`）：捐赠物品显示名称
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `MuseumDonationEventRewardTable.cs`：`museum_donation_event_reward` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：奖励记录唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束；一条捐赠事件可对应多条奖励记录
+    - `reward_id`（`TEXT NOT NULL`）：游戏 `Data/MuseumRewards` 奖励 ID
+    - `reward_item_id`（`TEXT`，可空）：奖励物品的 `QualifiedItemId`；非物品奖励为 `NULL`
+    - `reward_item_name`（`TEXT`，可空）：奖励物品显示名称；非物品奖励为 `NULL`
+    - `quantity`（`INTEGER NOT NULL`）：奖励物品数量；非物品奖励为 0
+  - 索引：`game_event_id`（非唯一索引）。
+- `QuestEventDetailTable.cs`：`quest_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `quest_id`（`TEXT NOT NULL`）：任务唯一 ID（普通任务为 `Quest.id`，每日任务为 `daily_<dayQuestAccepted>`，特别订单为 `special_order_<questKey>_<generationSeed>`）
+    - `quest_name`（`TEXT NOT NULL`）：任务名称
+    - `quest_description`（`TEXT NOT NULL`）：任务描述
+    - `current_objective`（`TEXT NOT NULL`）：当前目标文本；多个目标用换行拼接
+    - `npc_id`（`TEXT`，可空）：发布者或目标 NPC 内部名；无关联 NPC 时为 `NULL`
+    - `npc_name`（`TEXT`，可空）：发布者或目标 NPC 显示名称；无关联 NPC 时为 `NULL`
+    - `status`（`TEXT NOT NULL`）：任务状态（`completed`、`failed`）
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）、`quest_id`（非唯一索引，用于按任务唯一 ID 关联查询）。
+- `QuestEventRewardTable.cs`：`quest_event_rewards` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：奖励记录唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束；一条任务完成事件可对应多条奖励记录
+    - `reward_type`（`TEXT NOT NULL`）：奖励类型（`money`、`item`、`friendship`、`gems`、`mail`、`reset_event`）
+    - `reward_id`（`TEXT`，可空）：奖励标识（如物品 `QualifiedItemId`、NPC 内部名、邮件 ID、事件 ID）
+    - `reward_name`（`TEXT`，可空）：奖励显示名称（如物品显示名称、NPC 显示名称）
+    - `quantity`（`INTEGER NOT NULL`）：奖励数量（金币金额、物品数量、好感度点数、宝石数量；邮件与事件为 1）
+  - 索引：`game_event_id`（非唯一索引）。
+- `ItemCraftedEventDetailTable.cs`：`item_crafted_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `item_id`（`TEXT NOT NULL`）：实际产出物品的 `QualifiedItemId`（大件家具为 `(BC)` 开头）
+    - `item_name`（`TEXT NOT NULL`）：实际产出物品显示名称
+    - `quantity`（`INTEGER NOT NULL`）：一次点击中本次实际产出数量（相同物品累加数量，不同物品拆分事件）
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `ItemCookedEventDetailTable.cs`：`item_cooked_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `item_id`（`TEXT NOT NULL`）：实际产出物品的 `QualifiedItemId`
+    - `item_name`（`TEXT NOT NULL`）：实际产出物品显示名称
+    - `quantity`（`INTEGER NOT NULL`）：一次点击中本次实际产出数量（相同物品累加数量，不同物品拆分事件）
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `MonsterDefeatedEventDetailTable.cs`：`monster_defeated_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `monster_id`（`TEXT NOT NULL`）：怪物内部名称（如 `Green Slime`、`Frost Jelly`）
+    - `monster_name`（`TEXT NOT NULL`）：怪物显示名称
+    - `floor_level`（`INTEGER`，可空）：洞穴层数（矿洞 1~120、骷髅洞穴从 1 开始、采石场矿洞 1、火山地牢 1~10）；非洞穴地点为 `NULL`
+    - `weapon`（`TEXT`，可空）：武器显示名称；未使用近战武器或弹弓时为 `NULL`
+    - `weapon_id`（`TEXT`，可空）：武器 `QualifiedItemId`；未使用近战武器或弹弓时为 `NULL`
+    - `weapon_level`（`INTEGER NOT NULL`）：武器内部物品等级（`MeleeWeapon.getItemLevel()`）；无等级时为 0
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `MonsterDefeatedEventDropTable.cs`：`monster_defeated_event_drops` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：掉落记录唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束；一条怪物击败事件可对应多条掉落记录
+    - `item_id`（`TEXT NOT NULL`）：实际掉落物品的 `QualifiedItemId`
+    - `item_name`（`TEXT NOT NULL`）：物品显示名称
+    - `quantity`（`INTEGER NOT NULL`）：同物品同品质合并后的掉落数量
+    - `quality`（`INTEGER NOT NULL`）：游戏原始品质整数；没有品质时为 0
+  - 索引：`game_event_id`（非唯一索引）。
+- `PlayerFaintedEventDetailTable.cs`：`player_fainted_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `floor_level`（`INTEGER`，可空）：洞穴层数（沿用怪物事件规则）；非洞穴地点为 `NULL`
+    - `monster_id`（`TEXT`，可空）：导致击倒的怪物内部名称；非怪物伤害为 `NULL`
+    - `monster_name`（`TEXT`，可空）：导致击倒的怪物显示名称；非怪物伤害为 `NULL`
+    - `stamina`（`REAL NOT NULL`）：晕倒/击倒时的实际体力值（可为负数）
+    - `health`（`INTEGER NOT NULL`）：晕倒/击倒时的实际生命值（被击倒为 0）
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `PlayerFaintedEventLostItemTable.cs`：`player_fainted_event_lost_items` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：记录唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束；一条晕倒/击倒事件可对应多条损失记录
+    - `item_id`（`TEXT NOT NULL`）：丢失物品的 `QualifiedItemId`；金币损失为 `(O)GoldCoin`
+    - `item_name`（`TEXT NOT NULL`）：物品显示名称；金币损失为 `金币`
+    - `quantity`（`INTEGER NOT NULL`）：丢失数量；金币损失为损失金币金额
+    - `quality`（`INTEGER NOT NULL`）：游戏原始品质整数；金币损失为 0
+  - 索引：`game_event_id`（非唯一索引）。
+- `MilestoneEventDetailTable.cs`：`milestone_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `bundle_id`（`INTEGER`，可空）：贡献包序号（`Bundle.bundleIndex`）；非贡献包完成时为 `NULL`
+    - `bundle_name`（`TEXT`，可空）：贡献包显示名称；非贡献包完成时为 `NULL`
+    - `area_id`（`INTEGER`，可空）：区域编号（社区中心 `0~5`，废弃 Joja 超市为 `6`）；非区域完成或贡献包完成时为 `NULL`
+    - `area_name`（`TEXT`，可空）：区域显示名称；非区域完成或贡献包完成时为 `NULL`
+    - `project_id`（`TEXT`，可空）：Joja 里程碑标识（`jojaMember`、`jojaVault`、`jojaBoilerRoom`、`jojaCraftsRoom`、`jojaPantry`、`jojaFishTank`、`jojaMovieTheater`）；非 Joja 事件时为 `NULL`
+    - `project_name`（`TEXT`，可空）：Joja 里程碑显示名称；非 Joja 事件时为 `NULL`
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。节点区分：贡献包完成时 `bundle_id` / `bundle_name` 有值且同时记录所在区域；区域完成时 `bundle_id` / `bundle_name` 为 `NULL` 且 `area_id` / `area_name` 有值；社区中心整体完成时上述字段全部为 `NULL`；Joja 里程碑时 `project_id` / `project_name` 有值。
+- `MilestoneEventRewardTable.cs`：`milestone_event_rewards` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：奖励记录唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束；一条里程碑事件可对应多条奖励记录
+    - `reward_type`（`TEXT NOT NULL`）：奖励类型（`item` 物品奖励、`unlock` 解锁类奖励）
+    - `reward_id`（`TEXT NOT NULL`）：物品 `QualifiedItemId` 或解锁标识（如 `ccPantry`、`ccMovieTheater`）
+    - `reward_name`（`TEXT NOT NULL`）：物品显示名称或解锁显示名称（如 `温室`、`桥梁`、`电影院`）
+    - `quantity`（`INTEGER NOT NULL`）：物品数量；解锁类固定为 1
+    - `quality`（`INTEGER NOT NULL`）：物品品质；解锁类固定为 0
+  - 索引：`game_event_id`（非唯一索引）。
+- `ArtisanGoodsHarvestEventDetailTable.cs`：`artisan_goods_harvest_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `item_id`（`TEXT NOT NULL`）：实际收入背包物品的 `QualifiedItemId`
+    - `item_name`（`TEXT NOT NULL`）：物品显示名称
+    - `quantity`（`INTEGER NOT NULL`）：实际收入背包数量
+    - `quality`（`INTEGER NOT NULL`）：实际收入背包品质（游戏原始品质整数，如陈酿后的品质）
+    - `machine_id`（`TEXT NOT NULL`）：来源机器 `QualifiedItemId` 或建筑类型标识（鱼塘为 `Fish Pond`）
+    - `machine_name`（`TEXT NOT NULL`）：来源机器显示名称
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `AnimalPettedEventDetailTable.cs`：`animal_petted_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `animal_type_id`（`TEXT NOT NULL`）：动物类型内部名（FarmAnimal 为 `type.Value`，宠物为 `petType.Value`）
+    - `animal_type_name`（`TEXT NOT NULL`）：动物类型显示名称
+    - `animal_name`（`TEXT NOT NULL`）：动物个体名字
+    - `animal_unique_id`（`TEXT NOT NULL`）：动物个体唯一 ID（FarmAnimal 为 `myID` 文本，宠物为 `petId` GUID 文本）
+    - `friendship_before`（`INTEGER NOT NULL`）：摸摸前的好感度
+    - `friendship_after`（`INTEGER NOT NULL`）：摸摸后的好感度
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `AnimalProduceCollectedEventDetailTable.cs`：`animal_produce_collected_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `item_id`（`TEXT NOT NULL`）：实际获得物品的 `QualifiedItemId`
+    - `item_name`（`TEXT NOT NULL`）：物品显示名称
+    - `quantity`（`INTEGER NOT NULL`）：实际获得数量（含黄金动物饼干双倍）
+    - `quality`（`INTEGER NOT NULL`）：实际品质（游戏原始品质整数）
+    - `animal_type_id`（`TEXT`，可空）：来源动物类型内部名；地面/自动采集器无法获取时为 `NULL`
+    - `animal_type_name`（`TEXT`，可空）：来源动物类型显示名称；无法获取时为 `NULL`
+    - `animal_name`（`TEXT`，可空）：来源动物个体名字；无法获取时为 `NULL`
+    - `animal_unique_id`（`TEXT`，可空）：来源动物个体唯一 ID；无法获取时为 `NULL`
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `SkillLevelUpEventDetailTable.cs`：`skill_level_up_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `skill_id`（`TEXT NOT NULL`）：技能内部标识（`0~4` 字符串）
+    - `skill_name`（`TEXT NOT NULL`）：技能显示名称（如 `耕种`）
+    - `level_before`（`INTEGER NOT NULL`）：升级前等级
+    - `level_after`（`INTEGER NOT NULL`）：升级后等级
+    - `profession_id`（`INTEGER`，可空）：选择的职业 ID；非职业等级或未选择职业时为 `NULL`
+    - `profession_name`（`TEXT`，可空）：选择的职业名称；非职业等级或未选择职业时为 `NULL`
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `BombExplosionEventDetailTable.cs`：`bomb_explosion_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `bomb_id`（`TEXT NOT NULL`）：炸弹物品 `QualifiedItemId`（如 `(O)287`）
+    - `bomb_name`（`TEXT NOT NULL`）：炸弹显示名称
+    - `radius`（`INTEGER NOT NULL`）：爆炸半径（3 / 5 / 7）
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `BombExplosionEventDestroyedObjectTable.cs`：`bomb_explosion_event_destroyed_objects` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：记录唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束；一条爆炸事件可对应多条被摧毁物记录
+    - `target_type`（`TEXT NOT NULL`）：被摧毁物类型（`object`、`crop`、`tree`、`fruit_tree`、`grass`、`monster`）
+    - `target_id`（`TEXT NOT NULL`）：物品 `QualifiedItemId` 或地形/怪物标识
+    - `target_name`（`TEXT NOT NULL`）：物品、地形或怪物显示名称
+    - `quantity`（`INTEGER NOT NULL`）：同类型同标识合并数量
+  - 索引：`game_event_id`（非唯一索引）。
+- `BombExplosionEventDropTable.cs`：`bomb_explosion_event_drops` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：掉落记录唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束；一条爆炸事件可对应多条掉落记录
+    - `item_id`（`TEXT NOT NULL`）：实际掉落物品 `QualifiedItemId`
+    - `item_name`（`TEXT NOT NULL`）：物品显示名称
+    - `quantity`（`INTEGER NOT NULL`）：同物品合并后的掉落数量
+  - 索引：`game_event_id`（非唯一索引）。

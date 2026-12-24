@@ -42,3 +42,10 @@ Desktop.ini
 .env
 .env.*
 !.env.example
+
+# =========================
+# SQLite 本地数据
+# =========================
+*.db
+*.db-shm
+*.db-wal

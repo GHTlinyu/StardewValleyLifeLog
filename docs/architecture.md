@@ -1,0 +1,72 @@
+# 架构说明
+
+> 本文件描述**当前实际实现**和已确定的架构设计，随代码同步更新。
+
+## 目录结构
+
+结构只列到文件夹，各模块内的具体文件说明见“组件与职责”表中的 `README.md` 路径。
+
+```text
+.
+├── StardewValleyLifeLog.slnx
+├── StardewValleyLifeLog/
+│   ├── Data/
+│   │   ├── Entity/
+│   │   ├── Repositories/
+│   │   └── Tables/
+│   └── Events/
+│       ├── HarmonyPatches/
+│       ├── Listeners/
+│       ├── Models/
+│       └── Services/
+├── docs/
+├── AGENTS.md
+├── CLAUDE.md
+├── .editorconfig
+└── README.md
+```
+
+## 组件与职责
+
+| 模块 | 位置 | 职责 |
+| --- | --- | --- |
+| Mod 项目 | `StardewValleyLifeLog/` | SMAPI 入口 `ModEntry`、清单 `manifest.json` 与项目文件，详见 `StardewValleyLifeLog/README.md` |
+| 事件监听器 | `StardewValleyLifeLog/Events/Listeners/` | 监听 SMAPI / 游戏事件，详见 `StardewValleyLifeLog/Events/Listeners/README.md` |
+| Harmony 补丁 | `StardewValleyLifeLog/Events/HarmonyPatches/` | 仅在 SMAPI 未提供所需 API 时通过 Harmony 补充事件，详见 `StardewValleyLifeLog/Events/HarmonyPatches/README.md` |
+| 事件服务 | `StardewValleyLifeLog/Events/Services/` | 事件异步队列等服务，详见 `StardewValleyLifeLog/Events/Services/README.md` |
+| 事件模型 | `StardewValleyLifeLog/Events/Models/` | 事件数据结构：共用事件模型 `GameEvent`（映射 `game_events` 表）与各事件详细数据模型，详见 `StardewValleyLifeLog/Events/Models/README.md` |
+| 数据 | `StardewValleyLifeLog/Data/` | 数据库访问入口，详见 `StardewValleyLifeLog/Data/README.md` |
+| 数据实体 | `StardewValleyLifeLog/Data/Entity/` | 数据库表对应的持久化实体模型，详见 `StardewValleyLifeLog/Data/Entity/README.md` |
+| 数据仓储 | `StardewValleyLifeLog/Data/Repositories/` | 数据读写，详见 `StardewValleyLifeLog/Data/Repositories/README.md` |
+| 数据表定义 | `StardewValleyLifeLog/Data/Tables/` | 数据库表结构 SQL 定义，详见 `StardewValleyLifeLog/Data/Tables/README.md` |
+
+## 事件记录模型
+
+- Mod 程序架构采用事件监听记录模型：监听器捕获游戏事件后，将其记录为结构化事件数据并持久化。
+- 事件数据结构拆分为两部分：
+  - **共用事件模型**：记录事件类型、发生时间、发生地点（位置/坐标）等所有事件共用的数据，已定义为 `Events/Models/GameEvent.cs`（对应 `game_events` 表）。
+  - **事件详细数据模型**：记录具体事件的详细事由，每种事件各自定义详细数据模型（例如：当前 NPC 对话事件对应 `npc_dialogue_event_details` 表）。
+- 共用事件模型与事件详细数据模型是一一对应关系：一条共用事件记录对应一条该事件的详细数据记录；事件详细数据模型通过 `GameEventId` 与共用事件模型的 `Id`（`game_events.id`）关联。
+- 后续新建事件的结构都按上述“共用事件模型 + 事件详细数据模型”的方式开发。
+
+## 数据流
+
+- 事件采集与写入链路：监听器（[Events/Listeners/README.md](../StardewValleyLifeLog/Events/Listeners/README.md)）接收事件后交由事件服务（[Events/Services/README.md](../StardewValleyLifeLog/Events/Services/README.md)）处理，再通过数据仓储（[Data/Repositories/README.md](../StardewValleyLifeLog/Data/Repositories/README.md)）写入 SQLite。
+- 具体事件流程与模块细节见各模块文档，例如 NPC 对话事件流程见 [Events/Listeners/README.md](../StardewValleyLifeLog/Events/Listeners/README.md)，其数据来源补丁见 [Events/HarmonyPatches/README.md](../StardewValleyLifeLog/Events/HarmonyPatches/README.md)。
+## 数据库
+
+- 数据库采用 SQLite，数据文件位置固定为 `Path.Combine(helper.DirectoryPath, "life_log.db")`，详见 [Data/README.md](../StardewValleyLifeLog/Data/README.md)。
+- 表结构与字段定义见 [Data/Tables/README.md](../StardewValleyLifeLog/Data/Tables/README.md)，由 `Database.Initialize` 依次执行建表与索引 SQL。
+- 数据实体与仓储 API 见 [Data/Entity/README.md](../StardewValleyLifeLog/Data/Entity/README.md) 与 [Data/Repositories/README.md](../StardewValleyLifeLog/Data/Repositories/README.md)。
+
+## 配置与本地化
+
+待补充。当前没有配置项、控制台命令、快捷键或本地化资源。
+
+## 构建、部署与发布
+
+- `Pathoschild.Stardew.ModBuildConfig` 4.4.0 负责引用游戏与 SMAPI 程序集；默认构建会部署到游戏 `Mods/StardewValleyLifeLog` 并生成 `bin/Debug/net6.0/StardewValleyLifeLog 1.0.0.zip`。
+- 项目设置了 `<BundleExtraAssemblies>System,ThirdParty</BundleExtraAssemblies>`，用于把 `Microsoft.Data.Sqlite`、`SQLitePCLRaw.*` 及 `runtimes/` 下的 SQLite 原生库一并部署到 Mod 目录并打入发布 zip，否则 SMAPI 加载 Mod 时会因找不到 `Microsoft.Data.Sqlite` 而跳过该 Mod。
+- 设置 `EnableModDeploy=false`、`EnableModZip=false` 可以只编译不部署、不打包。只编译不会更新游戏 `Mods` 目录，游戏内测试必须使用默认构建（会部署）或手动确认部署目录已更新。
+- 项目设置了 `<EnableHarmony>true</EnableHarmony>`，引用 SMAPI 自带的 `0Harmony.dll`，供 `Events/HarmonyPatches/` 中的补丁使用。
+
