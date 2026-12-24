@@ -584,3 +584,44 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
 - **需要注意的事项**：
   - 仅在单人游戏且回答确认（`response == 0`）、金币充足并实际扣除 500000 金币时触发；金币不足或取消不记录。
   - 事件在点击确认支付成功、金币扣除当下记录，位置取玩家当前所在 JojaMart 地图与瓦片坐标；`project_id = jojaMovieTheater`、`project_name = 电影院`，不记录花费金额与奖励。
+
+### `MachineHarvestPatches.cs`
+
+- **所属事件**：手工制品收获事件（`artisan_goods_harvest`，`category = artisan_goods`，普通机器）
+- **概要**：在 `Object.CheckForActionOnMachine(Farmer, bool)` 执行前后对比本地玩家背包变化，记录实际收入背包的机器产物与来源机器。
+- **对外暴露的事件方法**：`ArtisanGoodsHarvested`（`EventHandler<ArtisanGoodsHarvestEventArgs>`），由 `ArtisanGoodsHarvestEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏（`Context.IsMultiplayer` 为 `false`）、交互者为本地玩家 `Game1.player` 且非 `justCheckingForActivity` 时记录；背包已满导致产物无法收入背包时不记录。
+  - 覆盖所有使用 `readyForHarvest` / `heldObject` 且走 `Object.CheckForActionOnMachine` 的机器（酒桶、罐头瓶、宝石复制机、熔炉、重型熔炉、木炭窑、回收机、种子生产器、奶酪机、蛋黄酱机、织布机、产油机、脱水机、熏鱼机、碎骨机、史莱姆压榨机、鱼饵制造机、分解机、铁砧、晶球破碎机、咖啡机、树液采集器、蜂房、蘑菇日志、蚯蚓箱、木桶 Cask 等）。
+  - Prefix 在机器存在产物时记录交互前背包快照；Postfix 根据背包前后增量取实际收入背包的物品，因此 `RecalculateOnCollect` 最终产物、陈酿后品质与种子生产器多产物均按实际获得记录。
+  - 来源机器 `machine_id` 取机器 `QualifiedItemId`，`machine_name` 取机器显示名称；不记录投入原料与机器瓦片坐标，位置沿用玩家当前地图与玩家瓦片。
+  - 内部共享本地玩家判断、机器信息获取与背包增量收集方法供蟹笼、碎木机与鱼塘补丁复用。
+
+### `CrabPotHarvestPatches.cs`
+
+- **所属事件**：手工制品收获事件（`artisan_goods_harvest`，`category = artisan_goods`，蟹笼收取）
+- **概要**：在 `CrabPot.checkForAction(Farmer, bool)` 执行前后对比本地玩家背包变化，记录实际收取的蟹笼产物与来源机器。
+- **对外暴露的事件方法**：`ArtisanGoodsHarvested`（`EventHandler<ArtisanGoodsHarvestEventArgs>`），由 `ArtisanGoodsHarvestEventListener` 订阅。
+- **需要注意的事项**：
+  - 蟹笼重写了 `checkForAction`，不经过 `Object.CheckForActionOnMachine`，因此单独补丁；仅在单人游戏、本地玩家、`readyForHarvest` 为 `true` 且有 `heldObject` 时记录。
+  - 只在产物成功收入背包时记录；背包已满收取失败不记录；收取空蟹笼（拿走蟹笼本体）不记录。
+  - 按背包实际增量记录，`Book_Crabbing` 触发的双倍数量按实际收入数量记录；来源机器为蟹笼的 `QualifiedItemId` 与显示名称。
+
+### `WoodChipperHarvestPatches.cs`
+
+- **所属事件**：手工制品收获事件（`artisan_goods_harvest`，`category = artisan_goods`，碎木机收取）
+- **概要**：在 `WoodChipper.checkForAction(Farmer, bool)` 执行前后对比本地玩家背包变化，记录实际收取的碎木机产物与来源机器。
+- **对外暴露的事件方法**：`ArtisanGoodsHarvested`（`EventHandler<ArtisanGoodsHarvestEventArgs>`），由 `ArtisanGoodsHarvestEventListener` 订阅。
+- **需要注意的事项**：
+  - 碎木机重写了 `checkForAction` 并在产物完成时直接收取，不经过 `Object.CheckForActionOnMachine`，因此单独补丁；仅在单人游戏、本地玩家、`readyForHarvest` 为 `true` 且有 `heldObject` 时记录。
+  - 只在产物成功收入背包时记录；背包已满收取失败不记录；按实际收入背包的物品、数量与品质记录，来源机器为碎木机的 `QualifiedItemId` 与显示名称。
+
+### `FishPondHarvestPatches.cs`
+
+- **所属事件**：手工制品收获事件（`artisan_goods_harvest`，`category = artisan_goods`，鱼塘收获）
+- **概要**：在 `FishPond.doAction(Vector2, Farmer)` 执行前后对比本地玩家背包变化，记录实际收取的鱼塘产物与来源建筑。
+- **对外暴露的事件方法**：`ArtisanGoodsHarvested`（`EventHandler<ArtisanGoodsHarvestEventArgs>`），由 `ArtisanGoodsHarvestEventListener` 订阅。
+- **需要注意的事项**：
+  - 鱼塘为建筑且通过 `doAction` 收取 `output` 产物，不走机器 `CheckForActionOnMachine`，因此单独补丁；仅在单人游戏、本地玩家且交互前 `output` 非空时记录。
+  - 只在产物成功收入背包时记录；背包已满收取失败不记录；向鱼塘投入需求物品导致背包减少时不记录。
+  - 来源机器 `machine_id` 使用建筑类型标识 `Fish Pond`，`machine_name` 取建筑数据显示名称（如 `鱼塘`）。

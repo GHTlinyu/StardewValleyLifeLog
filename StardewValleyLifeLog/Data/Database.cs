@@ -45,6 +45,7 @@ internal static class Database
             PlayerFaintedEventLostItemTable.CreateTableSql,
             MilestoneEventDetailTable.CreateTableSql,
             MilestoneEventRewardTable.CreateTableSql,
+            ArtisanGoodsHarvestEventDetailTable.CreateTableSql,
         }
         .Concat(GameEventTable.CreateIndexSqls)
         .Concat(NpcDialogueEventDetailTable.CreateIndexSqls)
@@ -76,6 +77,7 @@ internal static class Database
         .Concat(PlayerFaintedEventLostItemTable.CreateIndexSqls)
         .Concat(MilestoneEventDetailTable.CreateIndexSqls)
         .Concat(MilestoneEventRewardTable.CreateIndexSqls)
+        .Concat(ArtisanGoodsHarvestEventDetailTable.CreateIndexSqls)
         .ToArray();
 
     private static readonly object SyncRoot = new();

@@ -294,3 +294,14 @@
     - `quantity`（`INTEGER NOT NULL`）：物品数量；解锁类固定为 1
     - `quality`（`INTEGER NOT NULL`）：物品品质；解锁类固定为 0
   - 索引：`game_event_id`（非唯一索引）。
+- `ArtisanGoodsHarvestEventDetailTable.cs`：`artisan_goods_harvest_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `item_id`（`TEXT NOT NULL`）：实际收入背包物品的 `QualifiedItemId`
+    - `item_name`（`TEXT NOT NULL`）：物品显示名称
+    - `quantity`（`INTEGER NOT NULL`）：实际收入背包数量
+    - `quality`（`INTEGER NOT NULL`）：实际收入背包品质（游戏原始品质整数，如陈酿后的品质）
+    - `machine_id`（`TEXT NOT NULL`）：来源机器 `QualifiedItemId` 或建筑类型标识（鱼塘为 `Fish Pond`）
+    - `machine_name`（`TEXT NOT NULL`）：来源机器显示名称
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
