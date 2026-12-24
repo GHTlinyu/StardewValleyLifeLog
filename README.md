@@ -28,7 +28,7 @@ dotnet build StardewValleyLifeLog.slnx -p:EnableModDeploy=false -p:EnableModZip=
 
 - `StardewValleyLifeLog/` —— Mod 源码、清单与项目文件
   - `ModEntry.cs` —— SMAPI 入口
-  - `manifest.json` —— Mod 清单（占位信息待完善）
+  - `manifest.json` —— Mod 清单
 - `docs/` —— 架构文档
 - `AGENTS.md` —— 给 AI 编码代理的开发指南
 
