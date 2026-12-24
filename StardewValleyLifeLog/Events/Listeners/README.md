@@ -93,3 +93,8 @@
 
 - **监听事件源**：`MonsterDefeatedPatches.MonsterDefeated`
 - **概要**：监听单人游戏中的怪物击败事件，记录被击败的怪物、地点层数、武器与实际掉落物。
+
+### `PlayerFaintedEventListener.cs`
+
+- **监听事件源**：`PassOutPatches.PlayerPassedOut`、`KnockedOutPatches.PlayerKnockedOut`、`PlayerMoneyChangedPatches.MoneyChanged`、`DeathLossSettledPatches.DeathLossSettled`、`DayStarted`、`SaveLoaded`
+- **概要**：监听单人游戏中的玩家晕倒与被击倒事件，记录触发时的分类、层数、怪物来源、体力与生命值，并在实际损失结算后记录损失物品与金币。

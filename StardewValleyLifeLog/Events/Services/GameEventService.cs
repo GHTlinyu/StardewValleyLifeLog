@@ -707,4 +707,63 @@ internal sealed class GameEventService
 
         return allDropsSaved;
     }
+
+    /// <summary>保存一条玩家晕倒/击倒事件、详情及损失物品记录。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">玩家晕倒/击倒事件数据。</param>
+    /// <returns>通用事件、详情与全部损失物品均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SavePlayerFaintedEvent(
+        GameEvent gameEvent,
+        PlayerFaintedEventArgs eventArgs
+    )
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 player_fainted_event_details 与 player_fainted_event_lost_items 写入（EventType={gameEvent.EventType}，Category={gameEvent.Category}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        PlayerFaintedEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            FloorLevel = eventArgs.FloorLevel,
+            MonsterId = eventArgs.MonsterId,
+            MonsterName = eventArgs.MonsterName,
+            Stamina = eventArgs.Stamina,
+            Health = eventArgs.Health,
+        };
+        if (PlayerFaintedEventDetailRepository.Insert(detail, Monitor) == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：player_fainted_event_details 写入失败，跳过 player_fainted_event_lost_items 写入（GameEventId={gameEventId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        bool allLostItemsSaved = true;
+        foreach (
+            PlayerFaintedLostItemEventArgs lostItemArgs in eventArgs.LostItems
+        )
+        {
+            PlayerFaintedEventLostItem lostItem = new()
+            {
+                GameEventId = gameEventId,
+                ItemId = lostItemArgs.ItemId,
+                ItemName = lostItemArgs.ItemName,
+                Quantity = lostItemArgs.Quantity,
+                Quality = lostItemArgs.Quality,
+            };
+            if (PlayerFaintedEventLostItemRepository.Insert(lostItem, Monitor) == 0)
+            {
+                allLostItemsSaved = false;
+            }
+        }
+
+        return allLostItemsSaved;
+    }
 }

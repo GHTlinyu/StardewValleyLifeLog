@@ -193,6 +193,12 @@ internal static class MonsterDefeatedPatches
     }
 
     /// <summary>获取地点分类与洞穴层数。</summary>
+    internal static int? GetFloorLevel(GameLocation? location)
+    {
+        return location is null ? null : GetLocationInfo(location).FloorLevel;
+    }
+
+    /// <summary>获取地点分类与洞穴层数。</summary>
     private static (string Category, int? FloorLevel) GetLocationInfo(GameLocation location)
     {
         if (location is MineShaft mineShaft)

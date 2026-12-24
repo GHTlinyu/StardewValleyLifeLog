@@ -492,3 +492,45 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
   - `monster_id` 取 `Monster.Name` 内部名，`monster_name` 取怪物显示名称。
   - `weapon` / `weapon_id` 取击败时玩家手持的 `MeleeWeapon` 或 `Slingshot`：近战武器记录显示名称、`QualifiedItemId` 与 `MeleeWeapon.getItemLevel()`；弹弓记录显示名称、`QualifiedItemId`，`weapon_level` 为 0；空手、戒指效果及其他情况武器字段为 `null`、`weapon_level` 为 0。
   - Prefix 记录怪物所在相关地点的 `debris` 数量快照；Postfix 收集本次击败新增的全部实际掉落（包括怪物自身掉落、额外掉落、戒指/书/秘密纸条/稀有物品/神秘盒/硬模式追加掉落等），按 `item_id + quality` 合并数量；无掉落仍记录事件；金币类掉落按物品 `(O)GoldCoin` 记录。嵌套戒指效果击败的掉落区间会从外层事件中排除，避免重复归属。
+
+### `PassOutPatches.cs`
+
+- **所属事件**：玩家晕倒/击倒事件（`player_fainted`，`category = exhausted` 或 `late_night`）
+- **概要**：在 `Farmer.startToPassOut()` 执行前记录本地玩家晕倒发生时的分类、地点层数、体力与生命值快照。
+- **对外暴露的事件方法**：`PlayerPassedOut`（`EventHandler<PlayerFaintedTriggerEventArgs>`），由 `PlayerFaintedEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏且为本地玩家 `Game1.player` 时触发；多人联机不记录。
+  - 按 `Game1.timeOfDay >= 2600` 分类：满足为 `late_night`（熬夜晕倒），否则为 `exhausted`（疲劳累晕）；体力 ≤ -15 且时间 ≥ 26:00 时优先 `late_night`。
+  - 事件时间、地图名称与玩家瓦片坐标在晕倒动画开始前记录；`floor_level` 沿用怪物事件的洞穴层数规则。
+  - 记录触发时实际体力值（可保留负值）与实际生命值；不携带怪物来源。实际金币损失由监听器结合 `PlayerMoneyChangedPatches` 与 `DayStarted` 延迟写入。
+
+### `KnockedOutPatches.cs`
+
+- **所属事件**：玩家晕倒/击倒事件（`player_fainted`，`category = knocked_out`）
+- **概要**：在 `Farmer.takeDamage(int, bool, Monster)` 执行前后检测本地玩家生命值归零或被复活效果救回并触发击倒事件。
+- **对外暴露的事件方法**：`PlayerKnockedOut`（`EventHandler<PlayerFaintedTriggerEventArgs>`），由 `PlayerFaintedEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏且为本地玩家时触发；覆盖怪物、炸弹、熔岩、陷阱、自伤等所有实际使生命值归零的来源。
+  - Prefix 记录受伤前生命值与 `hasUsedDailyRevive` 状态；Postfix 检测 `health <= 0` 或当日复活状态由未使用变为已使用（如凤凰戒指救回）时触发。
+  - 触发时 `Game1.timeOfDay >= 2600` 不记录 `knocked_out`，按游戏实际流程由熬夜晕倒记录为 `late_night`。
+  - 怪物伤害时记录怪物内部名称与显示名称（`monster_id` / `monster_name`），非怪物伤害置为 `null`；触发时生命值统一记录为 0，体力记录实际值。
+  - `IsRevived` 标记是否被复活效果救回；复活救回由监听器立即写入且无损失物品/金币，普通击倒等待损失结算。
+
+### `PlayerMoneyChangedPatches.cs`
+
+- **所属事件**：玩家晕倒/击倒事件（`player_fainted`，辅助捕获金币损失）
+- **概要**：在 `Farmer.Money` 属性设置前后检测本地玩家金币减少并触发金币变化事件。
+- **对外暴露的事件方法**：`MoneyChanged`（`EventHandler<PlayerMoneyChangedEventArgs>`），由 `PlayerFaintedEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏且为本地玩家时触发；仅在设置后金币数量小于设置前时触发。
+  - 监听器仅在存在待结算晕倒事件时将其作为晕倒扣款处理，并写入金币损失行（`item_id = (O)GoldCoin`、`item_name = 金币`、`quantity = 损失金额`、`quality = 0`）；其他金币变化不影响事件记录。
+
+### `DeathLossSettledPatches.cs`
+
+- **所属事件**：玩家晕倒/击倒事件（`player_fainted`，辅助捕获击倒损失）
+- **概要**：在 `Event.DefaultCommands.ShowItemsLost` 执行后读取击倒结算后的实际丢失物品与当前金币并触发损失结算事件。
+- **对外暴露的事件方法**：`DeathLossSettled`（`EventHandler<DeathLossSettledEventArgs>`），由 `PlayerFaintedEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏且本地玩家存在待结算击倒事件时由监听器采用；其他调用忽略。
+  - 从 `Game1.player.itemsLostLastDeath` 读取实际丢失物品，按 `item_id + quality` 合并数量，使用真实 `QualifiedItemId`、显示名称、数量与品质。
+  - 监听器根据击倒触发前金币与结算后金币差值计算实际金币损失，并以 `(O)GoldCoin` / `金币` / 金额 / 品质 0 追加损失行；若在结算前退出游戏，本次事件不写入。

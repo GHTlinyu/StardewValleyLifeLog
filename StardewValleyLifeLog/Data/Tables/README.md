@@ -254,3 +254,22 @@
     - `quantity`（`INTEGER NOT NULL`）：同物品同品质合并后的掉落数量
     - `quality`（`INTEGER NOT NULL`）：游戏原始品质整数；没有品质时为 0
   - 索引：`game_event_id`（非唯一索引）。
+- `PlayerFaintedEventDetailTable.cs`：`player_fainted_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `floor_level`（`INTEGER`，可空）：洞穴层数（沿用怪物事件规则）；非洞穴地点为 `NULL`
+    - `monster_id`（`TEXT`，可空）：导致击倒的怪物内部名称；非怪物伤害为 `NULL`
+    - `monster_name`（`TEXT`，可空）：导致击倒的怪物显示名称；非怪物伤害为 `NULL`
+    - `stamina`（`REAL NOT NULL`）：晕倒/击倒时的实际体力值（可为负数）
+    - `health`（`INTEGER NOT NULL`）：晕倒/击倒时的实际生命值（被击倒为 0）
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `PlayerFaintedEventLostItemTable.cs`：`player_fainted_event_lost_items` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：记录唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束；一条晕倒/击倒事件可对应多条损失记录
+    - `item_id`（`TEXT NOT NULL`）：丢失物品的 `QualifiedItemId`；金币损失为 `(O)GoldCoin`
+    - `item_name`（`TEXT NOT NULL`）：物品显示名称；金币损失为 `金币`
+    - `quantity`（`INTEGER NOT NULL`）：丢失数量；金币损失为损失金币金额
+    - `quality`（`INTEGER NOT NULL`）：游戏原始品质整数；金币损失为 0
+  - 索引：`game_event_id`（非唯一索引）。
