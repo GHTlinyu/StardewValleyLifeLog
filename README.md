@@ -19,6 +19,7 @@
 ## 开发文档
 
 - [架构说明](docs/architecture.md)
+- [事件数据库结构与表关系（Flutter 解析用）](docs/event-database-schema.md)
 - [Agent 开发指南](AGENTS.md)
 
 ## 许可

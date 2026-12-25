@@ -61,6 +61,7 @@
 
 - 数据库采用 SQLite，数据文件位置固定为 `Path.Combine(helper.DirectoryPath, "life_log.db")`，详见 [Data/README.md](../StardewValleyLifeLog/Data/README.md)。
 - 表结构与字段定义见 [Data/Tables/README.md](../StardewValleyLifeLog/Data/Tables/README.md)，由 `Database.Initialize` 依次执行建表与索引 SQL。
+- 面向 Flutter 解析的完整事件表结构、字段注释与表间关系见 [event-database-schema.md](event-database-schema.md)。
 - 数据实体与仓储 API 见 [Data/Entity/README.md](../StardewValleyLifeLog/Data/Entity/README.md) 与 [Data/Repositories/README.md](../StardewValleyLifeLog/Data/Repositories/README.md)。
 
 ## 配置与本地化
