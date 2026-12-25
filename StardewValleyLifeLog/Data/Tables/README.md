@@ -365,3 +365,15 @@
     - `item_name`（`TEXT NOT NULL`）：物品显示名称
     - `quantity`（`INTEGER NOT NULL`）：同物品合并后的掉落数量
   - 索引：`game_event_id`（非唯一索引）。
+- `NpcGiftEventDetailTable.cs`：`npc_gift_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `npc_id`（`TEXT NOT NULL`）：NPC 内部名称
+    - `npc_name`（`TEXT NOT NULL`）：NPC 显示名称
+    - `item_id`（`TEXT NOT NULL`）：礼物 `QualifiedItemId`
+    - `item_name`（`TEXT NOT NULL`）：礼物显示名称
+    - `quality`（`INTEGER NOT NULL`）：礼物品质
+    - `reaction`（`TEXT NOT NULL`）：NPC 喜好反应（`love`、`like`、`neutral`、`dislike`、`hate`、`special`）
+    - `response_text`（`TEXT`，可空）：NPC 回应文本；花束/美人鱼吊坠与事件脚本送礼等不记录回应文本时为 `NULL`
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。

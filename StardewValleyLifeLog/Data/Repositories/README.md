@@ -41,6 +41,7 @@
 - `BombExplosionEventDetailRepository.cs`：炸弹爆炸事件详情表 `bomb_explosion_event_details` 的仓储。`Insert(BombExplosionEventDetail, IMonitor)` 插入一条爆炸详情并返回新生成的 `bomb_explosion_event_details.id`，失败返回 `0`。
 - `BombExplosionEventDestroyedObjectRepository.cs`：炸弹爆炸被摧毁物表 `bomb_explosion_event_destroyed_objects` 的仓储。`Insert(BombExplosionEventDestroyedObject, IMonitor)` 插入一条被摧毁物记录并返回新生成的 `bomb_explosion_event_destroyed_objects.id`，失败返回 `0`。
 - `BombExplosionEventDropRepository.cs`：炸弹爆炸掉落表 `bomb_explosion_event_drops` 的仓储。`Insert(BombExplosionEventDrop, IMonitor)` 插入一条掉落记录并返回新生成的 `bomb_explosion_event_drops.id`，失败返回 `0`。
+- `NpcGiftEventDetailRepository.cs`：NPC 送礼事件详情表 `npc_gift_event_details` 的仓储。`Insert(NpcGiftEventDetail, IMonitor)` 插入一条送礼详情并返回新生成的 `npc_gift_event_details.id`，失败返回 `0`；`ResponseText` 为 `null` 时写入 `NULL`。
 
 ## 错误处理
 

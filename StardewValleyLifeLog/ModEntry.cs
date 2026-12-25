@@ -193,6 +193,13 @@ public class ModEntry : Mod
         );
         bombExplodedEventListener.Register();
 
+        var npcGiftEventListener = new NpcGiftEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        npcGiftEventListener.Register();
+
         Monitor.Log(
             "我的第一个 SMAPI MOD 加载成功！",
             LogLevel.Info

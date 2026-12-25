@@ -1020,4 +1020,34 @@ internal sealed class GameEventService
 
         return allDestroyedSaved && allDropsSaved;
     }
+
+    /// <summary>保存一条 NPC 送礼事件及其详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">NPC 送礼事件数据。</param>
+    /// <returns>通用事件与送礼详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveNpcGiftEvent(GameEvent gameEvent, NpcGiftEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 npc_gift_event_details 写入（EventType={gameEvent.EventType}，NpcId={eventArgs.NpcId}，ItemId={eventArgs.ItemId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        NpcGiftEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            NpcId = eventArgs.NpcId,
+            NpcName = eventArgs.NpcName,
+            ItemId = eventArgs.ItemId,
+            ItemName = eventArgs.ItemName,
+            Quality = eventArgs.Quality,
+            Reaction = eventArgs.Reaction,
+            ResponseText = eventArgs.ResponseText,
+        };
+        return NpcGiftEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
 }

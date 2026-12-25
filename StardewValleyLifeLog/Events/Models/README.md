@@ -45,3 +45,4 @@
 - `BombExplodedEventArgs.cs`：炸弹爆炸事件数据 `BombExplodedEventArgs`，保存 `Category`（`cherry_bomb`、`bomb`、`mega_bomb`）、`BombId` / `BombName`（炸弹 `QualifiedItemId` 与显示名称）、`Radius`（爆炸半径 3 / 5 / 7）、`DestroyedObjects`（被摧毁物列表，元素为 `BombDestroyedObjectEventArgs`）与 `Drops`（实际掉落列表，元素为 `BombDropEventArgs`），由炸弹爆炸补丁创建并传给 `BombExplodedEventListener`。
 - `BombDestroyedObjectEventArgs.cs`：炸弹爆炸被摧毁物数据 `BombDestroyedObjectEventArgs`，保存 `TargetType`（`object`、`crop`、`tree`、`fruit_tree`、`grass`、`monster`）、`TargetId`、`TargetName` 与 `Quantity`（同类型同标识合并数量）。
 - `BombDropEventArgs.cs`：炸弹爆炸掉落数据 `BombDropEventArgs`，保存 `ItemId`（实际掉落物品 `QualifiedItemId`）、`ItemName`（显示名称）与 `Quantity`（同物品合并数量）。
+- `NpcGiftEventArgs.cs`：NPC 送礼事件数据 `NpcGiftEventArgs`，保存 `NpcId` / `NpcName`（NPC 内部名与显示名称）、`ItemId` / `ItemName`（礼物 `QualifiedItemId` 与显示名称）、`Quality`（礼物品质）、`Reaction`（`love`、`like`、`neutral`、`dislike`、`hate`、`special`）与 `ResponseText`（NPC 回应文本；不记录时为 `null`），由送礼补丁创建并传给 `NpcGiftEventListener`。

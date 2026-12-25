@@ -128,3 +128,8 @@
 
 - **监听事件源**：`BombExplosionPatches.BombExploded`
 - **概要**：监听单人游戏中本地玩家放置的炸弹爆炸事件，记录炸弹类型、被摧毁物与实际掉落物品。
+
+### `NpcGiftEventListener.cs`
+
+- **监听事件源**：`NpcGiftPatches.NpcGiftGiven`、`NpcSpecialGiftPatches.NpcGiftGiven`
+- **概要**：监听单人游戏中本地玩家向 NPC 送礼的事件，记录送礼 NPC、礼物信息、NPC 喜好反应与回应文本。

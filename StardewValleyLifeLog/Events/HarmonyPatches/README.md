@@ -712,3 +712,25 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
   - 被摧毁物按 `target_type + target_id` 合并数量：放置物用 `QualifiedItemId` / 显示名称；作物用收获物 ID / 名称；树和果树用树木类型名称作为 `target_id` / `target_name`；草固定 `Grass` / `草`；怪物用 `Monster.Name` / 显示名称，`target_type` 分别为 `object`、`crop`、`tree`、`fruit_tree`、`grass`、`monster`。
   - 掉落物从相关地点新增 `debris` 中收集实际物品掉落（包括被摧毁石头/树木/草等的掉落以及被炸死怪物掉落），不记录纯视觉碎屑；按 `item_id` 合并数量，不记录品质。
   - 时间与位置沿用爆炸时的当前游戏状态与玩家瓦片坐标；不记录爆炸中心瓦片坐标。
+
+### `NpcGiftPatches.cs`
+
+- **所属事件**：NPC 送礼事件（`npc_gift`，`category = social`，`receiveGift` 流程）
+- **概要**：在 `NPC.receiveGift(Object, Farmer, bool, float, bool)` 执行前后记录本地玩家向 NPC 成功送出礼物时的 NPC、礼物、喜好反应与回应文本。
+- **对外暴露的事件方法**：`NpcGiftGiven`（`EventHandler<NpcGiftEventArgs>`），由 `NpcGiftEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏、本地玩家 `Game1.player` 作为送礼者且 `NPC.CanReceiveGifts()` 为 `true` 时记录；普通送礼被拒绝（每周/每日上限、已离婚、不可收礼、不可送礼物品等）不经过 `receiveGift`，不记录。
+  - 覆盖玩家手动对话送礼以及事件脚本直接调用 `receiveGift`（如冬日星秘密送礼，`showResponse = false`）的情况。
+  - 礼物 `item_id` / `item_name` / `quality` 取 `receiveGift` 收到的物品对象；`reaction` 由 `getGiftTasteForThisItem` 映射：`0` love、`2` like、`4` dislike、`6` hate、`7` special（星之果实茶）、`8` neutral。
+  - `showResponse` 为 `true` 时读取 `GetGiftReaction` 推入 NPC `CurrentDialogue` 的实际回应文本写入 `response_text`；`showResponse` 为 `false` 的事件脚本送礼不记录回应文本，写入 `NULL`。
+  - 花束 `(O)458` 与美人鱼吊坠 `(O)460` 不走 `receiveGift`，由 `NpcSpecialGiftPatches` 处理。
+
+### `NpcSpecialGiftPatches.cs`
+
+- **所属事件**：NPC 送礼事件（`npc_gift`，`category = social`，花束与美人鱼吊坠）
+- **概要**：在 `NPC.tryToReceiveActiveObject(Farmer, bool)` 执行前后对比 NPC 关系状态，检测本地玩家成功赠送花束或美人鱼吊坠并触发事件。
+- **对外暴露的事件方法**：`NpcGiftGiven`（`EventHandler<NpcGiftEventArgs>`），由 `NpcGiftEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏、本地玩家、非 `probe` 调用、当前手持物品为花束 `(O)458` 或美人鱼吊坠 `(O)460` 时检查。
+  - 花束成功接受条件：关系状态由非 `Dating` 变为 `Dating`；美人鱼吊坠成功接受条件：关系状态由非 `Engaged` 变为 `Engaged` 且 `who.spouse == NPC.Name`；被拒绝、已送过、好感不足等关系状态未变化的情况不记录。
+  - `reaction` 统一记录为 `special`；`response_text` 不记录，写入 `NULL`；不包含室友求婚物品等其他不走送礼流程的交互。
