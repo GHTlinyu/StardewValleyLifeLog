@@ -1050,4 +1050,36 @@ internal sealed class GameEventService
         };
         return NpcGiftEventDetailRepository.Insert(detail, Monitor) != 0;
     }
+
+    /// <summary>保存一条 NPC 好感度变化事件及其详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">NPC 好感度变化事件数据。</param>
+    /// <returns>通用事件与好感度变化详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    public bool SaveNpcFriendshipChangedEvent(
+        GameEvent gameEvent,
+        NpcFriendshipChangedEventArgs eventArgs
+    )
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 npc_friendship_changed_event_details 写入（EventType={gameEvent.EventType}，NpcId={eventArgs.NpcId}，ChangeReason={eventArgs.ChangeReason}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        NpcFriendshipChangedEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            NpcId = eventArgs.NpcId,
+            NpcName = eventArgs.NpcName,
+            FriendshipBefore = eventArgs.FriendshipBefore,
+            FriendshipAfter = eventArgs.FriendshipAfter,
+            FriendshipChange = eventArgs.FriendshipChange,
+            ChangeReason = eventArgs.ChangeReason,
+        };
+        return NpcFriendshipChangedEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
 }

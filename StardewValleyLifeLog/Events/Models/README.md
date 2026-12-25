@@ -46,3 +46,4 @@
 - `BombDestroyedObjectEventArgs.cs`：炸弹爆炸被摧毁物数据 `BombDestroyedObjectEventArgs`，保存 `TargetType`（`object`、`crop`、`tree`、`fruit_tree`、`grass`、`monster`）、`TargetId`、`TargetName` 与 `Quantity`（同类型同标识合并数量）。
 - `BombDropEventArgs.cs`：炸弹爆炸掉落数据 `BombDropEventArgs`，保存 `ItemId`（实际掉落物品 `QualifiedItemId`）、`ItemName`（显示名称）与 `Quantity`（同物品合并数量）。
 - `NpcGiftEventArgs.cs`：NPC 送礼事件数据 `NpcGiftEventArgs`，保存 `NpcId` / `NpcName`（NPC 内部名与显示名称）、`ItemId` / `ItemName`（礼物 `QualifiedItemId` 与显示名称）、`Quality`（礼物品质）、`Reaction`（`love`、`like`、`neutral`、`dislike`、`hate`、`special`）与 `ResponseText`（NPC 回应文本；不记录时为 `null`），由送礼补丁创建并传给 `NpcGiftEventListener`。
+- `NpcFriendshipChangedEventArgs.cs`：NPC 好感度变化事件数据 `NpcFriendshipChangedEventArgs`，保存 `NpcId` / `NpcName`（NPC 内部名与显示名称）、`FriendshipBefore` / `FriendshipAfter`（变化前后好感度点数）、`FriendshipChange`（实际变化值，变化后减变化前）与 `ChangeReason`（英文变化来源，如 `talk`、`gift`、`quest` 等），由好感度变化补丁创建并传给 `NpcFriendshipChangedEventListener`。

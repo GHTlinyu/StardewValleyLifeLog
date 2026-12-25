@@ -377,3 +377,14 @@
     - `reaction`（`TEXT NOT NULL`）：NPC 喜好反应（`love`、`like`、`neutral`、`dislike`、`hate`、`special`）
     - `response_text`（`TEXT`，可空）：NPC 回应文本；花束/美人鱼吊坠与事件脚本送礼等不记录回应文本时为 `NULL`
   - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `NpcFriendshipChangedEventDetailTable.cs`：`npc_friendship_changed_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `npc_id`（`TEXT NOT NULL`）：NPC 内部名称
+    - `npc_name`（`TEXT NOT NULL`）：NPC 显示名称
+    - `friendship_before`（`INTEGER NOT NULL`）：变化前好感度点数
+    - `friendship_after`（`INTEGER NOT NULL`）：变化后好感度点数
+    - `friendship_change`（`INTEGER NOT NULL`）：实际好感度变化值（变化后减变化前，可为负）
+    - `change_reason`（`TEXT NOT NULL`）：变化来源（英文）：`talk`（每日首次对话、子女对话）、`gift`（送礼）、`bouquet`（接受花束）、`engagement`（接受求婚）、`proposal_rejected`（求婚被拒）、`kiss`（亲吻配偶）、`quest`（任务奖励）、`special_order`（特别订单好感奖励）、`event`（事件脚本与对话选项）、`festival`（节日活动）、`trash_can`（翻垃圾桶被看到）、`slingshot`（弹弓击中 NPC）、`spouse_jealousy`（配偶嫉妒）、`spouse_monster`（配偶击杀农舍怪物）、`mail`（社区中心公告板感谢信）、`trigger_action`（触发器行动 `AddFriendshipPoints`）、`daily_decay`（每日未对话自动衰减）、`weekly_gift_bonus`（每周送礼次数奖励）、`breakup`（枯萎花束分手）、`divorce`（离婚清零）、`house_upgrade`（潘姆房屋升级奖励）、`other`（其他未归类来源）
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。

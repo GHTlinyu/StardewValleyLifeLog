@@ -734,3 +734,16 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
   - 仅在单人游戏、本地玩家、非 `probe` 调用、当前手持物品为花束 `(O)458` 或美人鱼吊坠 `(O)460` 时检查。
   - 花束成功接受条件：关系状态由非 `Dating` 变为 `Dating`；美人鱼吊坠成功接受条件：关系状态由非 `Engaged` 变为 `Engaged` 且 `who.spouse == NPC.Name`；被拒绝、已送过、好感不足等关系状态未变化的情况不记录。
   - `reaction` 统一记录为 `special`；`response_text` 不记录，写入 `NULL`；不包含室友求婚物品等其他不走送礼流程的交互。
+
+### `NpcFriendshipChangePatches.cs`
+
+- **所属事件**：NPC 好感度变化事件（`npc_friendship_changed`，`category = social`）
+- **概要**：在 `Farmer.changeFriendship(int, NPC)` 执行前后对比 NPC 实际好感度点数并记录变化来源，同时补充记录绕过该方法的枯萎花束分手与离婚直接修改。
+- **对外暴露的事件方法**：`NpcFriendshipChanged`（`EventHandler<NpcFriendshipChangedEventArgs>`），由 `NpcFriendshipChangedEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏、本地玩家 `Game1.player` 作为变化对象且 NPC 存在于 `friendshipData` 中时记录；对比 `changeFriendship` 执行前后的实际 `Points`，仅当点数实际变化时触发，`friendship_change` 为变化后减变化前（包含友谊书 +10%、配偶 ×0.66、礼物品质/生日倍率及上下限截断后的实际值）。
+  - 无实际变化不记录：达到好感度上限、最低为 0 截断、已离婚 NPC 正向增加、未理解矮人语时矮人拒绝增加、在好感度上限处增加后仍为 0 等；首次创建 `friendshipData`（村民 0、子女 250）不记录；子女（`Child`）包含在内，宠物猫狗与马的好感度不在 `friendshipData` 中，不记录。
+  - 覆盖全部 `changeFriendship` 来源并记录英文 `change_reason`（括号内为中文含义）：`talk`（每日首次对话、子女对话）、`gift`（送礼，含事件脚本 `receiveGift`）、`bouquet`（接受花束）、`engagement`（接受求婚）、`proposal_rejected`（求婚被拒）、`kiss`（亲吻配偶）、`quest`（任务奖励，含交付、丢失物品、秘密任务、社交任务与 Lewis 短裤任务）、`special_order`（特别订单好感奖励）、`event`（事件脚本 `friendship` 命令、对话选项与 `friend_` 附加参数）、`festival`（花舞节邀请、Luau 汤、沙漠节 Jas 冰淇淋）、`trash_can`（翻垃圾桶被 NPC 看到）、`slingshot`（弹弓击中 NPC）、`spouse_jealousy`（配偶嫉妒）、`spouse_monster`（配偶在农舍击杀怪物）、`mail`（社区中心公告板感谢信）、`trigger_action`（触发器行动 `AddFriendshipPoints`）、`daily_decay`（每日未对话自动衰减）、`weekly_gift_bonus`（每周送礼达到 2 次后的 +10）、`breakup`（枯萎花束分手直接压低好感度）、`divorce`（离婚直接清零好感度）、`house_upgrade`（潘姆房屋升级奖励）与 `other`（其他未归类来源，如调试命令）。
+  - 每日自动结算全部记录：`Farmer.resetFriendshipsForNewDay` 内的未对话衰减记为 `daily_decay`，其中调用的 `Farmer.updateFriendshipGifts` 每周送礼奖励记为 `weekly_gift_bonus`；离婚与枯萎花束分手通过对比交互前后 `Points` 记录 `divorce`、`breakup`，不经过 `changeFriendship`。
+  - 与现有事件同时记录：送礼同时产生 `npc_gift` 与该事件；特别订单完成同时产生 `quest_event` 的好感奖励与该事件；接受花束/吊坠同时产生 `npc_gift`（`special`）与该事件（+25/+1）。
+  - 测试环境使用控制台调试命令（如 `friendall`、`marry`、`engaged`）触发的好感度变化也会被记录为 `other`；`friend` 调试命令直接赋值 `Points` 不经过 `changeFriendship` 或上述直接修改补丁，不记录。

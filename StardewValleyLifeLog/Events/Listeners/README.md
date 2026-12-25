@@ -133,3 +133,8 @@
 
 - **监听事件源**：`NpcGiftPatches.NpcGiftGiven`、`NpcSpecialGiftPatches.NpcGiftGiven`
 - **概要**：监听单人游戏中本地玩家向 NPC 送礼的事件，记录送礼 NPC、礼物信息、NPC 喜好反应与回应文本。
+
+### `NpcFriendshipChangedEventListener.cs`
+
+- **监听事件源**：`NpcFriendshipChangePatches.NpcFriendshipChanged`
+- **概要**：监听单人游戏中的 NPC 好感度变化事件，记录好感度变化前后的点数、实际变化值与变化来源。
