@@ -71,6 +71,20 @@ public class ModEntry : Mod
         );
         cropPlantingEventListener.Register();
 
+        var cropWateringEventListener = new CropWateringEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        cropWateringEventListener.Register();
+
+        var cropFertilizingEventListener = new CropFertilizingEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        cropFertilizingEventListener.Register();
+
         var treePlantingEventListener = new TreePlantingEventListener(
             helper,
             this.Monitor,

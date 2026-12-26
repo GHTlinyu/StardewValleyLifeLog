@@ -1527,4 +1527,85 @@ internal sealed class GameEventService
         };
         return NpcFriendshipChangedEventDetailRepository.Insert(detail, Monitor) != 0;
     }
+
+    /// <summary>将事件数据加入异步写入队列，由后台写入线程写入数据库。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">事件明细数据。</param>
+    /// <returns>入队成功返回 <c>true</c>；队列已满或已关闭导致事件丢弃时返回 <c>false</c>。</returns>
+    public bool SaveCropWateringEvent(GameEvent gameEvent, CropWateringEventArgs eventArgs)
+    {
+        return EnqueueWrite(gameEvent.EventType, () => WriteCropWateringEvent(gameEvent, eventArgs));
+    }
+
+    /// <summary>保存一条农作物浇水事件及其详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">农作物浇水事件数据。</param>
+    /// <returns>通用事件与浇水详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    private bool WriteCropWateringEvent(GameEvent gameEvent, CropWateringEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 crop_watering_event_details 写入（EventType={gameEvent.EventType}，CropItemId={eventArgs.CropItemId ?? "(null)"}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        CropWateringEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            CropItemId = eventArgs.CropItemId,
+            CropItemName = eventArgs.CropItemName,
+            CanLevel = eventArgs.CanLevel,
+            IsCharged = eventArgs.IsCharged,
+            StaminaCost = eventArgs.StaminaCost,
+            IsGardenPot = eventArgs.IsGardenPot,
+        };
+        return CropWateringEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
+
+    /// <summary>将事件数据加入异步写入队列，由后台写入线程写入数据库。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">事件明细数据。</param>
+    /// <returns>入队成功返回 <c>true</c>；队列已满或已关闭导致事件丢弃时返回 <c>false</c>。</returns>
+    public bool SaveCropFertilizingEvent(
+        GameEvent gameEvent,
+        CropFertilizingEventArgs eventArgs
+    )
+    {
+        return EnqueueWrite(gameEvent.EventType, () => WriteCropFertilizingEvent(gameEvent, eventArgs));
+    }
+
+    /// <summary>保存一条农作物施肥事件及其详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">农作物施肥事件数据。</param>
+    /// <returns>通用事件与施肥详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    private bool WriteCropFertilizingEvent(
+        GameEvent gameEvent,
+        CropFertilizingEventArgs eventArgs
+    )
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 crop_fertilizing_event_details 写入（EventType={gameEvent.EventType}，FertilizerId={eventArgs.FertilizerId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        CropFertilizingEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            FertilizerId = eventArgs.FertilizerId,
+            FertilizerName = eventArgs.FertilizerName,
+            CropItemId = eventArgs.CropItemId,
+            CropItemName = eventArgs.CropItemName,
+            IsGardenPot = eventArgs.IsGardenPot,
+        };
+        return CropFertilizingEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
 }

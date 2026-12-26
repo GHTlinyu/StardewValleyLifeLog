@@ -8,6 +8,7 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
 - 补丁文件以 `Patches` 结尾（如 `XxxPatches.cs`）。
 - `[HarmonyPatch]` 目标特性必须标注在补丁类上（不能只标在补丁方法上），否则 SMAPI 自带的 Harmony `PatchAll` 不会处理该类，补丁不会生效。
 - 每个 `Patches` 类只对外暴露一个事件方法，该事件方法在 `Events/Listeners/` 模块中的监听器里使用。
+- 每个 `Patches` 类保持独立，不调用其他补丁类的方法；如需复用的方法使用处较多，可提取为工具方法放到 `Events/Utils/` 模块下。
 
 ## 文件
 
@@ -106,6 +107,30 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
   - Prefix 优先取玩家当前手持种子物品（`who.ActiveObject`，`Category == -74`）的 `QualifiedItemId` 与 `DisplayName` 作为实际使用的种子，因此混合种子保留原种子 ID；无法取得手持种子时回退为 `plant` 的 `itemId` 参数。
   - 通过目标瓦片是否存在 `IndoorPot` 判断 `is_garden_pot`；普通农田、温室、姜岛农场与花盆种植均会经过 `HoeDirt.plant`。
   - 事件数据携带 `HoeDirt.Tile` 作为种植瓦片坐标，供 `GameEvent.TileX` / `TileY` 使用；`LocationName` 与其他时间字段取事件触发时的当前游戏状态。
+
+### `CropWateringPatches.cs`
+
+- **所属事件**：农作物浇水事件（`crop_watering`）
+- **概要**：在 `HoeDirt.performToolAction(Tool, int, Vector2)` 执行前后对比湿润状态，获取本地玩家手动使用水壶浇水的结果、瓦片上的作物、水壶等级、蓄力状态、体力消耗与是否花盆浇水。
+- **对外暴露的事件方法**：`CropWatered`（`EventHandler<CropWateringEventArgs>`），由 `CropWateringEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅处理本地玩家 `Game1.player` 使用浇水壶（`t is WateringCan` 且 `getLastFarmerToUse()` 为本地玩家）的浇水；`HoeDirt.performToolAction` 恒返回 `false`，因此通过目标格子 `isWatered()` 由 `false` 变为 `true`（干→湿）判定实际浇湿。
+  - 蓄力浇水一次覆盖多个格子时，每个由干变湿的格子各触发一条事件（瓦片坐标取 `HoeDirt.Tile`）；已湿润格子、水壶无水且无附魔、水壶补水与水生作物自动湿润不改变湿润状态或不经该路径，不记录；雨水与洒水器浇水不经过该路径，不记录。
+  - 瓦片上的作物取 `HoeDirt.crop` 的收获物（`crop_item_id` / `crop_item_name`，按 `Crop.indexOfHarvest` 解析），空格子为 `null`。
+  - `can_level` 取水壶 `UpgradeLevel`（0~4）；`is_charged` 取 `who.toolPower.Value > 0`；`stamina_cost` 按游戏公式 `2 × (who.toolPower + 1) - 耕种等级 × 0.1` 计算（工具带效率附魔 `isEfficient` 为 `true` 时记 0）。
+  - `is_garden_pot` 由目标瓦片是否存在 `IndoorPot` 判断；事件触发时 `LocationName` 与其他时间字段取当前游戏状态。
+
+### `CropFertilizingPatches.cs`
+
+- **所属事件**：农作物施肥事件（`crop_fertilizing`）
+- **概要**：在 `HoeDirt.plant(string, Farmer, bool)` 执行前后获取本地玩家施肥结果、实际使用的肥料、是否花盆施肥与施肥瓦片坐标。
+- **对外暴露的事件方法**：`CropFertilized`（`EventHandler<CropFertilizingEventArgs>`），由 `CropFertilizingEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅处理本地玩家 `Game1.player` 且 `isFertilizer` 为 `true` 的施肥；地面耕地（`Object.placementAction`）与花盆（`IndoorPot.performObjectDropInAction`）两条路径都会调用 `HoeDirt.plant`，均记录。
+  - 仅在 `plant` 返回 `true` 且 `HoeDirt.fertilizer` 实际变化时触发，包含作物已发芽后补施速生肥/保湿肥；同种肥料重复施加、已有肥料换施、基础/优质肥料对已发芽作物施加等被游戏拒绝的情况不触发；树木肥料 `(O)805` 不走 `HoeDirt.plant`，不记录。
+  - Prefix 优先取玩家当前手持肥料物品（`who.ActiveObject`，`Category == -19`）的 `QualifiedItemId` 与 `DisplayName` 作为实际使用的肥料，无法取得手持肥料时回退为 `plant` 的 `itemId` 参数。
+  - 瓦片上的作物取 `HoeDirt.crop` 的收获物（`crop_item_id` / `crop_item_name`，按 `Crop.indexOfHarvest` 解析），空格子为 `null`。
+  - `is_garden_pot` 由目标瓦片是否存在 `IndoorPot` 判断；事件数据携带 `HoeDirt.Tile` 作为施肥瓦片坐标，事件触发时 `LocationName` 与其他时间字段取当前游戏状态。
 
 ### `TreePlantingPatches.cs`
 

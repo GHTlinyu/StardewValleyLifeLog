@@ -34,6 +34,16 @@
 - **监听事件源**：`CropPlantingPatches.CropPlanted`
 - **概要**：监听种植事件，记录实际使用的种子、是否种在花盆中与种植瓦片坐标。
 
+### `CropWateringEventListener.cs`
+
+- **监听事件源**：`CropWateringPatches.CropWatered`
+- **概要**：监听农作物浇水事件，记录浇水瓦片上的作物、水壶等级、蓄力状态、体力消耗与是否花盆浇水。
+
+### `CropFertilizingEventListener.cs`
+
+- **监听事件源**：`CropFertilizingPatches.CropFertilized`
+- **概要**：监听农作物施肥事件，记录实际使用的肥料、施肥瓦片上的作物与是否花盆施肥。
+
 ### `TreePlantingEventListener.cs`
 
 - **监听事件源**：`TreePlantingPatches.TreePlanted`、`GardenPotTreePlantingPatches.TreePlanted`

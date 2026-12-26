@@ -95,6 +95,27 @@
     - `seed_name`（`TEXT NOT NULL`）：种子显示名称
     - `is_garden_pot`（`INTEGER NOT NULL`）：是否种在花盆中（0/1）
   - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `CropWateringEventDetailTable.cs`：`crop_watering_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `crop_item_id`（`TEXT`，可空）：浇水瓦片上作物的收获物 `QualifiedItemId`；空格子为 `NULL`
+    - `crop_item_name`（`TEXT`，可空）：作物的收获物显示名称；空格子为 `NULL`
+    - `can_level`（`INTEGER NOT NULL`）：浇水壶升级等级（0~4）
+    - `is_charged`（`INTEGER NOT NULL`）：是否蓄力浇水（0/1）
+    - `stamina_cost`（`REAL NOT NULL`）：本次使用水壶实际扣除的体力值
+    - `is_garden_pot`（`INTEGER NOT NULL`）：是否在花盆中浇水（0/1）
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `CropFertilizingEventDetailTable.cs`：`crop_fertilizing_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `fertilizer_id`（`TEXT NOT NULL`）：实际使用的肥料 `QualifiedItemId`
+    - `fertilizer_name`（`TEXT NOT NULL`）：肥料显示名称
+    - `crop_item_id`（`TEXT`，可空）：施肥瓦片上作物的收获物 `QualifiedItemId`；空格子为 `NULL`
+    - `crop_item_name`（`TEXT`，可空）：作物的收获物显示名称；空格子为 `NULL`
+    - `is_garden_pot`（`INTEGER NOT NULL`）：是否在花盆中施肥（0/1）
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
 - `TreePlantingEventDetailTable.cs`：`tree_planting_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
   - 字段：
     - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID

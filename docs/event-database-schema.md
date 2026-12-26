@@ -20,6 +20,8 @@
 | `item_sold` | 物品出售 | `economy` | `item_sold_event_details` | 无 |
 | `trash_can_search` | 翻垃圾桶 | `exploration` | `trash_can_search_event_details` | 无 |
 | `crop_planting` | 农作物种植 | `farming` | `crop_planting_event_details` | 无 |
+| `crop_watering` | 农作物浇水 | `farming` | `crop_watering_event_details` | 无 |
+| `crop_fertilizing` | 农作物施肥 | `farming` | `crop_fertilizing_event_details` | 无 |
 | `tree_planting` | 树苗种植 | `farming` | `tree_planting_event_details` | 无 |
 | `grass_planting` | 草籽种植 | `farming` | `grass_planting_event_details` | 无 |
 | `crop_harvest` | 农作物收获（含果树、蘑菇、干草、纤维） | `farming` | `crop_harvest_event_details` | 无 |
@@ -98,6 +100,8 @@ CREATE TABLE IF NOT EXISTS game_events (
 坐标说明：除以下事件使用事件目标瓦片外，其余事件使用事件触发时玩家所在瓦片坐标。
 
 - `crop_planting`
+- `crop_watering`
+- `crop_fertilizing`
 - `tree_planting`
 - `grass_planting`
 - `crop_harvest`
@@ -127,7 +131,7 @@ game_events (1)
 | 类别 | 表名 | 与 `game_events` 关系 |
 | --- | --- | --- |
 | 公共事件表 | `game_events` | 主表 |
-| 1:1 详情表 | 第 4 节每个事件列出的详情表（共 27 张） | `game_event_id` 唯一索引关联 `game_events.id` |
+| 1:1 详情表 | 第 4 节每个事件列出的详情表（共 29 张） | `game_event_id` 唯一索引关联 `game_events.id` |
 | 1:N 子表 | `hoe_digging_event_drops`、`fish_caught_event_treasures`、`tree_chopped_event_drops`、`ore_mined_event_drops`、`museum_donation_event_reward`、`quest_event_rewards`、`monster_defeated_event_drops`、`player_fainted_event_lost_items`、`milestone_event_rewards`、`bomb_explosion_event_destroyed_objects`、`bomb_explosion_event_drops`（共 11 张） | `game_event_id` 非唯一索引关联 `game_events.id` |
 
 ## 4. 各事件相关表结构与字段注释
@@ -704,6 +708,42 @@ game_events (1)
 | `friendship_after` | INTEGER | NOT NULL | 变化后好感度点数 |
 | `friendship_change` | INTEGER | NOT NULL | 实际好感度变化值（变化后减变化前，可为负） |
 | `change_reason` | TEXT | NOT NULL | 变化来源（英文），取值及中文含义见第 5 节 |
+
+### 4.28 `crop_watering` — 农作物浇水
+
+- 关系：`game_events` 1:1 `crop_watering_event_details`；无子表。
+- `game_events.tile_x` / `tile_y` 为浇水瓦片。
+- 一次蓄力浇水覆盖多个格子时，每个由干变湿的格子各产生一条事件。
+
+#### `crop_watering_event_details`
+
+| 字段 | 类型 | 约束/可空 | 说明 |
+| --- | --- | --- | --- |
+| `id` | INTEGER | PRIMARY KEY AUTOINCREMENT | 详情唯一 ID |
+| `game_event_id` | INTEGER | NOT NULL | 逻辑关联 `game_events.id` |
+| `crop_item_id` | TEXT | 可空 | 浇水瓦片上作物的收获物 `QualifiedItemId`；空格子为 `NULL` |
+| `crop_item_name` | TEXT | 可空 | 作物的收获物显示名称；空格子为 `NULL` |
+| `can_level` | INTEGER | NOT NULL | 浇水壶升级等级（0~4） |
+| `is_charged` | INTEGER | NOT NULL | 是否蓄力浇水（0/1） |
+| `stamina_cost` | REAL | NOT NULL | 本次使用水壶实际扣除的体力值 |
+| `is_garden_pot` | INTEGER | NOT NULL | 是否在花盆中浇水（0/1） |
+
+### 4.29 `crop_fertilizing` — 农作物施肥
+
+- 关系：`game_events` 1:1 `crop_fertilizing_event_details`；无子表。
+- `game_events.tile_x` / `tile_y` 为施肥瓦片。
+
+#### `crop_fertilizing_event_details`
+
+| 字段 | 类型 | 约束/可空 | 说明 |
+| --- | --- | --- | --- |
+| `id` | INTEGER | PRIMARY KEY AUTOINCREMENT | 详情唯一 ID |
+| `game_event_id` | INTEGER | NOT NULL | 逻辑关联 `game_events.id` |
+| `fertilizer_id` | TEXT | NOT NULL | 实际使用的肥料 `QualifiedItemId` |
+| `fertilizer_name` | TEXT | NOT NULL | 肥料显示名称 |
+| `crop_item_id` | TEXT | 可空 | 施肥瓦片上作物的收获物 `QualifiedItemId`；空格子为 `NULL` |
+| `crop_item_name` | TEXT | 可空 | 作物的收获物显示名称；空格子为 `NULL` |
+| `is_garden_pot` | INTEGER | NOT NULL | 是否在花盆中施肥（0/1） |
 
 ## 5. 枚举与取值汇总
 

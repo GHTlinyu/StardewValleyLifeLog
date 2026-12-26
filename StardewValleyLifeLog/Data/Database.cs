@@ -23,6 +23,8 @@ internal static class Database
             ItemSoldEventDetailTable.CreateTableSql,
             TrashCanSearchEventDetailTable.CreateTableSql,
             CropPlantingEventDetailTable.CreateTableSql,
+            CropWateringEventDetailTable.CreateTableSql,
+            CropFertilizingEventDetailTable.CreateTableSql,
             TreePlantingEventDetailTable.CreateTableSql,
             GrassPlantingEventDetailTable.CreateTableSql,
             CropHarvestEventDetailTable.CreateTableSql,
@@ -63,6 +65,8 @@ internal static class Database
         .Concat(ItemSoldEventDetailTable.CreateIndexSqls)
         .Concat(TrashCanSearchEventDetailTable.CreateIndexSqls)
         .Concat(CropPlantingEventDetailTable.CreateIndexSqls)
+        .Concat(CropWateringEventDetailTable.CreateIndexSqls)
+        .Concat(CropFertilizingEventDetailTable.CreateIndexSqls)
         .Concat(TreePlantingEventDetailTable.CreateIndexSqls)
         .Concat(GrassPlantingEventDetailTable.CreateIndexSqls)
         .Concat(CropHarvestEventDetailTable.CreateIndexSqls)
