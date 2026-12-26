@@ -3,6 +3,7 @@ using StardewValley;
 using StardewValleyLifeLog.Events.HarmonyPatches;
 using StardewValleyLifeLog.Events.Models;
 using StardewValleyLifeLog.Events.Services;
+using StardewValleyLifeLog.Events.Utils;
 
 namespace StardewValleyLifeLog.Events.Listeners;
 
@@ -149,21 +150,20 @@ internal sealed class MilestoneEventListener
     /// <summary>把事件触发时的当前游戏状态与玩家所在瓦片坐标映射为 <see cref="GameEvent"/>。</summary>
     private static GameEvent CreateGameEvent(string category)
     {
-        GameLocation? location = Game1.currentLocation;
-        Farmer? player = Game1.player;
-
         return new GameEvent
         {
             EventType = MilestoneEventType,
             Category = category,
-            SaveId = Constants.SaveFolderName ?? string.Empty,
-            GameDay = Game1.Date.ToString(),
-            GameTime = Game1.getTimeOfDayString(Game1.timeOfDay),
-            OccurredAt = DateTime.Now,
-            WhichFarm = Game1.GetFarmTypeKey(),
-            LocationName = location?.Name,
-            TileX = player?.TilePoint.X,
-            TileY = player?.TilePoint.Y,
+            SaveId = GameEventContextHandler.GetSaveId(),
+            GameDay = GameEventContextHandler.GetGameDay(),
+            GameTime = GameEventContextHandler.GetGameTime(),
+            OccurredAt = GameEventContextHandler.GetOccurredAt(),
+            WhichFarm = GameEventContextHandler.GetWhichFarm(),
+            LocationName = GameEventContextHandler.GetLocationName(),
+            Weather = GameEventContextHandler.GetWeather(Game1.currentLocation),
+            DailyLuck = GameEventContextHandler.GetDailyLuck(),
+            TileX = GameEventContextHandler.GetTileX(),
+            TileY = GameEventContextHandler.GetTileY(),
         };
     }
 }

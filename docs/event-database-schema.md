@@ -61,7 +61,9 @@ CREATE TABLE IF NOT EXISTS game_events (
     which_farm TEXT NOT NULL DEFAULT '',
     location_name TEXT,
     tile_x INTEGER,
-    tile_y INTEGER
+    tile_y INTEGER,
+    weather TEXT,
+    daily_luck REAL
 );
 ```
 
@@ -78,6 +80,13 @@ CREATE TABLE IF NOT EXISTS game_events (
 | `location_name` | TEXT | 可空 | 事件触发时的地图名称 |
 | `tile_x` | INTEGER | 可空 | 事件关联的瓦片 X 坐标 |
 | `tile_y` | INTEGER | 可空 | 事件关联的瓦片 Y 坐标 |
+| `weather` | TEXT | 可空 | 事件发生地点上下文的天气代码（`sunny`、`rainy`、`stormy`、`snowy`、`windy`、`green_rain`）；无法获取时为 `NULL` |
+| `daily_luck` | REAL | 可空 | 玩家当天运势原始数值（`Game1.player.DailyLuck`，通常范围 -0.2~0.2，包含特殊魅力加成）；无法获取时为 `NULL` |
+
+天气与运势说明：
+
+- `weather` 取事件发生时 `Game1.currentLocation.GetWeather()` 对应的地点上下文天气，而非固定取农场（Default）天气；例如姜岛与山谷的天气可能不同。判定优先级：绿雨 > 雷雨 > 雨天 > 雪天 > 大风 > 晴天；无上述天气标志的日期（包括普通晴天、节日、婚礼日）记为 `sunny`。
+- `daily_luck` 为游戏原始数值，正数偏好运、负数偏霉运，`0` 附近为中性；解析方可自行按区间转换为文字运势。
 
 索引：
 
@@ -739,5 +748,7 @@ game_events (1)
 | `bomb_explosion_event_details.radius` | `3`、`5`、`7` | 樱桃炸弹 / 炸弹 / 大炸弹 |
 | `skill_level_up_event_details.skill_id` | `0`、`1`、`2`、`3`、`4` | 耕种 / 钓鱼 / 采集 / 采矿 / 战斗 |
 | `game_events.which_farm` | 游戏农场类型标识 | 默认空字符串；由 `Game1.GetFarmTypeKey()` 生成 |
+| `game_events.weather` | `sunny`、`rainy`、`stormy`、`snowy`、`windy`、`green_rain` | 晴天、雨天、雷雨、雪天、大风、绿雨（无法获取时为 `NULL`） |
+| `game_events.daily_luck` | REAL，通常 `-0.2` ~ `0.2` | 玩家当天运势原始数值，正数偏好运、负数偏霉运（无法获取时为 `NULL`） |
 | 各类品质字段 `quality` | `0`、`1`、`2`、`4` | 普通、银、金、铱（无品质时为 0） |
 | 各类布尔字段 | `0`、`1` | 否 / 是 |

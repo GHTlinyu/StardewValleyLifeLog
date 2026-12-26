@@ -17,6 +17,8 @@
     - `location_name`（`TEXT`，可空）：地图名称
     - `tile_x`（`INTEGER`，可空）：发生事件时的瓦片 X 坐标
     - `tile_y`（`INTEGER`，可空）：发生事件时的瓦片 Y 坐标
+    - `weather`（`TEXT`，可空）：事件发生地点上下文的天气代码（`sunny`、`rainy`、`stormy`、`snowy`、`windy`、`green_rain`）；无法获取时为 `NULL`
+    - `daily_luck`（`REAL`，可空）：玩家当天运势值（`Game1.player.DailyLuck`，通常范围 -0.2~0.2，包含特殊魅力加成）；无法获取时为 `NULL`
   - 索引：`save_id + occurred_at`、`save_id + game_day`、`event_type`、`category`。
 - `NpcDialogueEventDetailTable.cs`：`npc_dialogue_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
   - 字段：
