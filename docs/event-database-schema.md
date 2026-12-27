@@ -8,11 +8,11 @@
 - 数据库**没有建立 SQLite `FOREIGN KEY` 约束**，所有关联均通过 `game_event_id = game_events.id` 逻辑关联，需要在查询时手动关联。
 - SQLite 中的布尔值用整数 `0` / `1` 表示；品质使用游戏原始品质整数（常见值 `0` 普通、`1` 银、`2` 金、`4` 铱）。
 - `game_events.occurred_at` 为 `DATETIME`，Microsoft.Data.Sqlite 默认按 ISO 8601 文本存储；`game_day`、`game_time` 为游戏内文本。
-- 事件详情表通常与 `game_events` 是 1:1 关系（`game_event_id` 上有唯一索引）；子表与 `game_events` 是 1:N 关系（`game_event_id` 上为非唯一索引）。正常情况下一条 `game_events` 对应一条详情，但若写入中途失败可能出现详情缺失；解析时建议使用 `LEFT JOIN` 并兼容空详情。
+- 事件详情表通常与 `game_events` 是 1:1 关系（`game_event_id` 上有唯一索引）；例外是 `npc_heart_event_details`：一条多 NPC 的红心事件对应多条详情记录，`game_event_id` 上为非唯一索引（1:N）。子表与 `game_events` 是 1:N 关系（`game_event_id` 上为非唯一索引）。正常情况下一条 `game_events` 对应一条详情，但若写入中途失败可能出现详情缺失；解析时建议使用 `LEFT JOIN` 并兼容空详情。
 
 ## 1. 事件总览与表映射
 
-| `event_type` | 事件中文含义 | `category` 取值 | 详情表（1:1） | 子表（1:N） |
+| `event_type` | 事件中文含义 | `category` 取值 | 详情表 | 子表（1:N） |
 | --- | --- | --- | --- | --- |
 | `npc_dialogue` | NPC 对话 | `social` | `npc_dialogue_event_details` | 无 |
 | `hoe_digging` | 锄头挖掘 | `tillage`、`artifact_spot`、`wild_digging`、`empty_dig` | `hoe_digging_event_details` | `hoe_digging_event_drops` |
@@ -43,6 +43,9 @@
 | `bomb_exploded` | 炸弹爆炸 | `cherry_bomb`、`bomb`、`mega_bomb` | `bomb_explosion_event_details` | `bomb_explosion_event_destroyed_objects`、`bomb_explosion_event_drops` |
 | `npc_gift` | NPC 送礼 | `social` | `npc_gift_event_details` | 无 |
 | `npc_friendship_changed` | NPC 好感度变化 | `social` | `npc_friendship_changed_event_details` | 无 |
+| `npc_heart_event` | NPC 红心事件 | `social` | `npc_heart_event_details` | 无 |
+
+除 `npc_heart_event_details` 为 1:N（多 NPC 事件写入多条）外，其余详情表均为 1:1（`game_event_id` 唯一索引）。
 
 命名注意：
 
@@ -114,13 +117,13 @@ CREATE TABLE IF NOT EXISTS game_events (
 ```text
 game_events (1)
    │
-   ├── 0..1  <event_type 对应的详情表>   （game_event_id 唯一索引，1:1）
+   ├── 0..1  <event_type 对应的详情表>   （通常 game_event_id 唯一索引，1:1；npc_heart_event_details 为 0..N，非唯一索引，1:N）
    │
    └── 0..N  <event_type 对应的子表>     （game_event_id 非唯一索引，1:N）
 ```
 
 - 所有事件详情表和子表都以 `game_event_id` 逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY`，也不级联删除。
-- **详情表（1:1）**：每个事件的详情表都有一个 `game_event_id` 唯一索引（索引名格式通常为 `idx_<表名>_game_event_id`），保证一条 `game_events` 记录最多对应一条详情记录。
+- **详情表（通常 1:1）**：每个事件的详情表都有一个 `game_event_id` 唯一索引（索引名格式通常为 `idx_<表名>_game_event_id`），保证一条 `game_events` 记录最多对应一条详情记录；例外是 `npc_heart_event_details`：多 NPC 红心事件一条 `game_events` 记录对应多条详情记录，`game_event_id` 上为非唯一索引（1:N）。
 - **子表（1:N）**：掉落物、奖励、宝箱物品、损失物品、被摧毁物等子表在 `game_event_id` 上建立非唯一索引（`idx_<表名>_game_event_id`），一条事件可对应 0 到多条子记录。
 - 特殊索引：`quest_event_details` 除 `game_event_id` 唯一索引外，还有 `idx_quest_event_details_quest_id`（`quest_id` 非唯一索引），可按任务唯一 ID 跨事件查询。
 - 事件的 `game_events` 表字段对每种事件都存在；具体事件额外数据在对应详情/子表中。
@@ -132,6 +135,7 @@ game_events (1)
 | --- | --- | --- |
 | 公共事件表 | `game_events` | 主表 |
 | 1:1 详情表 | 第 4 节每个事件列出的详情表（共 29 张） | `game_event_id` 唯一索引关联 `game_events.id` |
+| 1:N 详情表 | `npc_heart_event_details`（多 NPC 群组红心事件一条事件对应多条详情） | `game_event_id` 非唯一索引关联 `game_events.id` |
 | 1:N 子表 | `hoe_digging_event_drops`、`fish_caught_event_treasures`、`tree_chopped_event_drops`、`ore_mined_event_drops`、`museum_donation_event_reward`、`quest_event_rewards`、`monster_defeated_event_drops`、`player_fainted_event_lost_items`、`milestone_event_rewards`、`bomb_explosion_event_destroyed_objects`、`bomb_explosion_event_drops`（共 11 张） | `game_event_id` 非唯一索引关联 `game_events.id` |
 
 ## 4. 各事件相关表结构与字段注释
@@ -747,6 +751,23 @@ game_events (1)
 | `crop_item_id` | TEXT | 可空 | 施肥瓦片上作物的收获物 `QualifiedItemId`；空格子为 `NULL` |
 | `crop_item_name` | TEXT | 可空 | 作物的收获物显示名称；空格子为 `NULL` |
 | `is_garden_pot` | INTEGER | NOT NULL | 是否在花盆中施肥（0/1） |
+
+### 4.30 `npc_heart_event` — NPC 红心事件
+
+- 关系：`game_events` 1:N `npc_heart_event_details`（`game_event_id` 非唯一索引）；无子表。
+- 一条事件记录对应从事件数据 `Data/Events/<地点>` 的 `f <NPC> <好感度点数>` 条件解析出的每个 NPC 各一条详情记录；多 NPC 群组事件写入多条。
+- `heart_level_event` 为几心事件，按 `heart_points / 250` 向下取整（如 `heart_points = 1000` 记录 4 心事件）；不是 250 的整倍数时同样向下取整（如 Linus 50 记为 0、Shane 1700 记为 6）。
+
+#### `npc_heart_event_details`
+
+| 字段 | 类型 | 约束/可空 | 说明 |
+| --- | --- | --- | --- |
+| `id` | INTEGER | PRIMARY KEY AUTOINCREMENT | 详情唯一 ID |
+| `game_event_id` | INTEGER | NOT NULL | 逻辑关联 `game_events.id`；一条 NPC 红心事件可对应多条详情记录 |
+| `npc_id` | TEXT | NOT NULL | NPC 内部名称 |
+| `npc_name` | TEXT | NOT NULL | NPC 显示名称 |
+| `heart_points` | INTEGER | NOT NULL | 事件条件要求的好感度点数（`f <NPC> <点数>`） |
+| `heart_level_event` | INTEGER | NOT NULL | 几心事件（`heart_points / 250` 向下取整，1 心 = 250 好感度点数） |
 
 ## 5. 枚举与取值汇总
 

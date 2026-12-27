@@ -771,3 +771,15 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
   - 每日自动结算全部记录：`Farmer.resetFriendshipsForNewDay` 内的未对话衰减记为 `daily_decay`，其中调用的 `Farmer.updateFriendshipGifts` 每周送礼奖励记为 `weekly_gift_bonus`；离婚与枯萎花束分手通过对比交互前后 `Points` 记录 `divorce`、`breakup`，不经过 `changeFriendship`。
   - 与现有事件同时记录：送礼同时产生 `npc_gift` 与该事件；特别订单完成同时产生 `quest_event` 的好感奖励与该事件；接受花束/吊坠同时产生 `npc_gift`（`special`）与该事件（+25/+1）。
   - 测试环境使用控制台调试命令（如 `friendall`、`marry`、`engaged`）触发的好感度变化也会被记录为 `other`；`friend` 调试命令直接赋值 `Points` 不经过 `changeFriendship` 或上述直接修改补丁，不记录。
+
+### `NpcHeartEventPatches.cs`
+
+- **所属事件**：NPC 红心事件（`npc_heart_event`，`category = social`）
+- **概要**：在 `GameLocation.startEvent(Event)` 执行后确认事件已开始，解析事件来源 `Data\Events` 键中的 `f <NPC> <好感度点数>` 前置条件，获取参与 NPC、好感度门槛点数与对应心级并触发事件。
+- **对外暴露的事件方法**：`NpcHeartEventStarted`（`EventHandler<NpcHeartEventEventArgs>`），由 `NpcHeartEventEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏、本地玩家存在、`Game1.eventUp` / `Game1.eventOver` 原本为 `false`（`startEvent` 未提前返回）且事件实际成为 `currentEvent` 时记录；节日、婚礼、回忆事件忽略。
+  - 仅处理 `Event.fromAssetName` 为 `Data\Events\...` 的事件，并按 `Event.id` 匹配事件数据键第一段（`Event.SplitPreconditions`）；只收集非取反的 `f <NPC> <点数>` 条件，没有任何 `f` 条件的事件不记录（如无好感条件的事件、多阶段事件链后续仅 `e` 前置的事件等）；无 `f` 条件的在场 `p <NPC>` 不写入。
+  - 支持多个 `f` 条件的事件（含 10 心群组事件与不同门槛的多 NPC 事件），每个 NPC 生成一条详情；`heart_level_event` 按 `heart_points / 250` 向下取整（如 Linus 50 → 0、Shane 1700 → 6）。
+  - NPC 显示名称通过 `NPC.GetDisplayName` 获取，无法获取时回退为内部名。
+  - 事件开始播放即触发（跳过或中途退出也算触发过）。

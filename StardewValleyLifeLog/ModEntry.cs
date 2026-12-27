@@ -232,6 +232,13 @@ public class ModEntry : Mod
         );
         npcFriendshipChangedEventListener.Register();
 
+        var npcHeartEventEventListener = new NpcHeartEventEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        npcHeartEventEventListener.Register();
+
         Monitor.Log(
             "我的第一个 SMAPI MOD 加载成功！",
             LogLevel.Info

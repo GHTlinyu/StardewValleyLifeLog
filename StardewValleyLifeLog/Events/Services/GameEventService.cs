@@ -1612,4 +1612,49 @@ internal sealed class GameEventService
         };
         return CropFertilizingEventDetailRepository.Insert(detail, Monitor) != 0;
     }
+
+    /// <summary>将事件数据加入异步写入队列，由后台写入线程写入数据库。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">事件明细数据。</param>
+    /// <returns>入队成功返回 <c>true</c>；队列已满或已关闭导致事件丢弃时返回 <c>false</c>。</returns>
+    public bool SaveNpcHeartEvent(GameEvent gameEvent, NpcHeartEventEventArgs eventArgs)
+    {
+        return EnqueueWrite(gameEvent.EventType, () => WriteNpcHeartEvent(gameEvent, eventArgs));
+    }
+
+    /// <summary>保存一条 NPC 红心事件及其所有参与 NPC 的详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">NPC 红心事件数据。</param>
+    /// <returns>通用事件与全部 NPC 详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    private bool WriteNpcHeartEvent(GameEvent gameEvent, NpcHeartEventEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 npc_heart_event_details 写入（EventType={gameEvent.EventType}，EventId={eventArgs.EventId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        bool allNpcsSaved = true;
+        foreach (NpcHeartEventNpcEventArgs npcArgs in eventArgs.Npcs)
+        {
+            NpcHeartEventDetail detail = new()
+            {
+                GameEventId = gameEventId,
+                NpcId = npcArgs.NpcId,
+                NpcName = npcArgs.NpcName,
+                HeartPoints = npcArgs.HeartPoints,
+                HeartLevelEvent = npcArgs.HeartLevelEvent,
+            };
+            if (NpcHeartEventDetailRepository.Insert(detail, Monitor) == 0)
+            {
+                allNpcsSaved = false;
+            }
+        }
+
+        return allNpcsSaved;
+    }
 }

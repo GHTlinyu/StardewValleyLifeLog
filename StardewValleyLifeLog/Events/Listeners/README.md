@@ -150,3 +150,8 @@
 
 - **监听事件源**：`NpcFriendshipChangePatches.NpcFriendshipChanged`
 - **概要**：监听单人游戏中的 NPC 好感度变化事件，记录好感度变化前后的点数、实际变化值与变化来源。
+
+### `NpcHeartEventEventListener.cs`
+
+- **监听事件源**：`NpcHeartEventPatches.NpcHeartEventStarted`
+- **概要**：监听单人游戏中本地玩家触发的 NPC 红心事件，记录参与 NPC 及其好感度门槛点数与对应心级。

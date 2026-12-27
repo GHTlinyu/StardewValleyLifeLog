@@ -56,6 +56,7 @@ internal static class Database
             BombExplosionEventDropTable.CreateTableSql,
             NpcGiftEventDetailTable.CreateTableSql,
             NpcFriendshipChangedEventDetailTable.CreateTableSql,
+            NpcHeartEventDetailTable.CreateTableSql,
         }
         .Concat(GameEventTable.CreateIndexSqls)
         .Concat(NpcDialogueEventDetailTable.CreateIndexSqls)
@@ -98,6 +99,7 @@ internal static class Database
         .Concat(BombExplosionEventDropTable.CreateIndexSqls)
         .Concat(NpcGiftEventDetailTable.CreateIndexSqls)
         .Concat(NpcFriendshipChangedEventDetailTable.CreateIndexSqls)
+        .Concat(NpcHeartEventDetailTable.CreateIndexSqls)
         .ToArray();
 
     private static readonly object SyncRoot = new();
