@@ -9,15 +9,26 @@ namespace StardewValleyLifeLog;
 
 public class ModEntry : Mod
 {
+    private static readonly TimeSpan EventQueueShutdownTimeout = TimeSpan.FromSeconds(5);
+
     public override void Entry(IModHelper helper)
     {
         var harmony = new Harmony(ModManifest.UniqueID);
         harmony.PatchAll(typeof(ModEntry).Assembly);
 
-        helper.Events.GameLoop.GameLaunched += (_, _) =>
-            Database.Initialize(helper.DirectoryPath, Monitor);
-
         var gameEventService = new GameEventService(this.Monitor);
+
+        helper.Events.GameLoop.GameLaunched += (_, _) =>
+        {
+            if (Database.Initialize(helper.DirectoryPath, Monitor))
+            {
+                gameEventService.Start();
+            }
+        };
+
+        AppDomain.CurrentDomain.ProcessExit += (_, _) =>
+            gameEventService.Shutdown(EventQueueShutdownTimeout);
+
         var npcDialogueEventListener = new NpcDialogueEventListener(
             helper,
             this.Monitor,
@@ -59,6 +70,20 @@ public class ModEntry : Mod
             gameEventService
         );
         cropPlantingEventListener.Register();
+
+        var cropWateringEventListener = new CropWateringEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        cropWateringEventListener.Register();
+
+        var cropFertilizingEventListener = new CropFertilizingEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        cropFertilizingEventListener.Register();
 
         var treePlantingEventListener = new TreePlantingEventListener(
             helper,
@@ -192,6 +217,20 @@ public class ModEntry : Mod
             gameEventService
         );
         bombExplodedEventListener.Register();
+
+        var npcGiftEventListener = new NpcGiftEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        npcGiftEventListener.Register();
+
+        var npcFriendshipChangedEventListener = new NpcFriendshipChangedEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        npcFriendshipChangedEventListener.Register();
 
         Monitor.Log(
             "我的第一个 SMAPI MOD 加载成功！",

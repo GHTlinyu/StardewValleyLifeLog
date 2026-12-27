@@ -37,4 +37,10 @@ internal sealed class GameEvent
 
     /// <summary>发生事件时的瓦片 Y 坐标（对应 <c>tile_y</c>，可为 null）。</summary>
     public int? TileY { get; set; }
+
+    /// <summary>事件发生地点上下文的天气代码（对应 <c>weather</c>，可为 null）。</summary>
+    public string? Weather { get; set; }
+
+    /// <summary>玩家当天运势值（对应 <c>daily_luck</c>，可为 null）。</summary>
+    public double? DailyLuck { get; set; }
 }

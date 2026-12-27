@@ -34,6 +34,16 @@
 - **监听事件源**：`CropPlantingPatches.CropPlanted`
 - **概要**：监听种植事件，记录实际使用的种子、是否种在花盆中与种植瓦片坐标。
 
+### `CropWateringEventListener.cs`
+
+- **监听事件源**：`CropWateringPatches.CropWatered`
+- **概要**：监听农作物浇水事件，记录浇水瓦片上的作物、水壶等级、蓄力状态、体力消耗与是否花盆浇水。
+
+### `CropFertilizingEventListener.cs`
+
+- **监听事件源**：`CropFertilizingPatches.CropFertilized`
+- **概要**：监听农作物施肥事件，记录实际使用的肥料、施肥瓦片上的作物与是否花盆施肥。
+
 ### `TreePlantingEventListener.cs`
 
 - **监听事件源**：`TreePlantingPatches.TreePlanted`、`GardenPotTreePlantingPatches.TreePlanted`
@@ -128,3 +138,13 @@
 
 - **监听事件源**：`BombExplosionPatches.BombExploded`
 - **概要**：监听单人游戏中本地玩家放置的炸弹爆炸事件，记录炸弹类型、被摧毁物与实际掉落物品。
+
+### `NpcGiftEventListener.cs`
+
+- **监听事件源**：`NpcGiftPatches.NpcGiftGiven`、`NpcSpecialGiftPatches.NpcGiftGiven`
+- **概要**：监听单人游戏中本地玩家向 NPC 送礼的事件，记录送礼 NPC、礼物信息、NPC 喜好反应与回应文本。
+
+### `NpcFriendshipChangedEventListener.cs`
+
+- **监听事件源**：`NpcFriendshipChangePatches.NpcFriendshipChanged`
+- **概要**：监听单人游戏中的 NPC 好感度变化事件，记录好感度变化前后的点数、实际变化值与变化来源。

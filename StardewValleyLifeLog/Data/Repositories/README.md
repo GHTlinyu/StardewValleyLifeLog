@@ -12,6 +12,8 @@
 - `ItemSoldEventDetailRepository.cs`：物品出售事件详情表 `item_sold_event_details` 的仓储。`Insert(ItemSoldEventDetail, IMonitor)` 插入一条出售详情并返回新生成的 `item_sold_event_details.id`，失败返回 `0`；`ShopId` / `ShopName` 为 `null` 时写入 `NULL`。
 - `TrashCanSearchEventDetailRepository.cs`：翻垃圾桶事件详情表 `trash_can_search_event_details` 的仓储。`Insert(TrashCanSearchEventDetail, IMonitor)` 插入一条翻垃圾桶详情并返回新生成的 `trash_can_search_event_details.id`，失败返回 `0`；可空字段为 `null` 时写入 `NULL`。
 - `CropPlantingEventDetailRepository.cs`：种植事件详情表 `crop_planting_event_details` 的仓储。`Insert(CropPlantingEventDetail, IMonitor)` 插入一条种植详情并返回新生成的 `crop_planting_event_details.id`，失败返回 `0`。
+- `CropWateringEventDetailRepository.cs`：农作物浇水事件详情表 `crop_watering_event_details` 的仓储。`Insert(CropWateringEventDetail, IMonitor)` 插入一条浇水详情并返回新生成的 `crop_watering_event_details.id`，失败返回 `0`；可空字段为 `null` 时写入 `NULL`。
+- `CropFertilizingEventDetailRepository.cs`：农作物施肥事件详情表 `crop_fertilizing_event_details` 的仓储。`Insert(CropFertilizingEventDetail, IMonitor)` 插入一条施肥详情并返回新生成的 `crop_fertilizing_event_details.id`，失败返回 `0`；可空字段为 `null` 时写入 `NULL`。
 - `TreePlantingEventDetailRepository.cs`：树苗种植事件详情表 `tree_planting_event_details` 的仓储。`Insert(TreePlantingEventDetail, IMonitor)` 插入一条树苗种植详情并返回新生成的 `tree_planting_event_details.id`，失败返回 `0`。
 - `GrassPlantingEventDetailRepository.cs`：草籽种植事件详情表 `grass_planting_event_details` 的仓储。`Insert(GrassPlantingEventDetail, IMonitor)` 插入一条草籽种植详情并返回新生成的 `grass_planting_event_details.id`，失败返回 `0`。
 - `CropHarvestEventDetailRepository.cs`：农作物收获事件详情表 `crop_harvest_event_details` 的仓储。`Insert(CropHarvestEventDetail, IMonitor)` 插入一条农作物收获详情并返回新生成的 `crop_harvest_event_details.id`，失败返回 `0`。
@@ -41,6 +43,8 @@
 - `BombExplosionEventDetailRepository.cs`：炸弹爆炸事件详情表 `bomb_explosion_event_details` 的仓储。`Insert(BombExplosionEventDetail, IMonitor)` 插入一条爆炸详情并返回新生成的 `bomb_explosion_event_details.id`，失败返回 `0`。
 - `BombExplosionEventDestroyedObjectRepository.cs`：炸弹爆炸被摧毁物表 `bomb_explosion_event_destroyed_objects` 的仓储。`Insert(BombExplosionEventDestroyedObject, IMonitor)` 插入一条被摧毁物记录并返回新生成的 `bomb_explosion_event_destroyed_objects.id`，失败返回 `0`。
 - `BombExplosionEventDropRepository.cs`：炸弹爆炸掉落表 `bomb_explosion_event_drops` 的仓储。`Insert(BombExplosionEventDrop, IMonitor)` 插入一条掉落记录并返回新生成的 `bomb_explosion_event_drops.id`，失败返回 `0`。
+- `NpcGiftEventDetailRepository.cs`：NPC 送礼事件详情表 `npc_gift_event_details` 的仓储。`Insert(NpcGiftEventDetail, IMonitor)` 插入一条送礼详情并返回新生成的 `npc_gift_event_details.id`，失败返回 `0`；`ResponseText` 为 `null` 时写入 `NULL`。
+- `NpcFriendshipChangedEventDetailRepository.cs`：NPC 好感度变化事件详情表 `npc_friendship_changed_event_details` 的仓储。`Insert(NpcFriendshipChangedEventDetail, IMonitor)` 插入一条好感度变化详情并返回新生成的 `npc_friendship_changed_event_details.id`，失败返回 `0`。
 
 ## 错误处理
 

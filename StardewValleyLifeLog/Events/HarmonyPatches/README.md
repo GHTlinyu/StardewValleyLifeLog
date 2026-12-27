@@ -8,6 +8,7 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
 - 补丁文件以 `Patches` 结尾（如 `XxxPatches.cs`）。
 - `[HarmonyPatch]` 目标特性必须标注在补丁类上（不能只标在补丁方法上），否则 SMAPI 自带的 Harmony `PatchAll` 不会处理该类，补丁不会生效。
 - 每个 `Patches` 类只对外暴露一个事件方法，该事件方法在 `Events/Listeners/` 模块中的监听器里使用。
+- 每个 `Patches` 类保持独立，不调用其他补丁类的方法；如需复用的方法使用处较多，可提取为工具方法放到 `Events/Utils/` 模块下。
 
 ## 文件
 
@@ -106,6 +107,30 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
   - Prefix 优先取玩家当前手持种子物品（`who.ActiveObject`，`Category == -74`）的 `QualifiedItemId` 与 `DisplayName` 作为实际使用的种子，因此混合种子保留原种子 ID；无法取得手持种子时回退为 `plant` 的 `itemId` 参数。
   - 通过目标瓦片是否存在 `IndoorPot` 判断 `is_garden_pot`；普通农田、温室、姜岛农场与花盆种植均会经过 `HoeDirt.plant`。
   - 事件数据携带 `HoeDirt.Tile` 作为种植瓦片坐标，供 `GameEvent.TileX` / `TileY` 使用；`LocationName` 与其他时间字段取事件触发时的当前游戏状态。
+
+### `CropWateringPatches.cs`
+
+- **所属事件**：农作物浇水事件（`crop_watering`）
+- **概要**：在 `HoeDirt.performToolAction(Tool, int, Vector2)` 执行前后对比湿润状态，获取本地玩家手动使用水壶浇水的结果、瓦片上的作物、水壶等级、蓄力状态、体力消耗与是否花盆浇水。
+- **对外暴露的事件方法**：`CropWatered`（`EventHandler<CropWateringEventArgs>`），由 `CropWateringEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅处理本地玩家 `Game1.player` 使用浇水壶（`t is WateringCan` 且 `getLastFarmerToUse()` 为本地玩家）的浇水；`HoeDirt.performToolAction` 恒返回 `false`，因此通过目标格子 `isWatered()` 由 `false` 变为 `true`（干→湿）判定实际浇湿。
+  - 蓄力浇水一次覆盖多个格子时，每个由干变湿的格子各触发一条事件（瓦片坐标取 `HoeDirt.Tile`）；已湿润格子、水壶无水且无附魔、水壶补水与水生作物自动湿润不改变湿润状态或不经该路径，不记录；雨水与洒水器浇水不经过该路径，不记录。
+  - 瓦片上的作物取 `HoeDirt.crop` 的收获物（`crop_item_id` / `crop_item_name`，按 `Crop.indexOfHarvest` 解析），空格子为 `null`。
+  - `can_level` 取水壶 `UpgradeLevel`（0~4）；`is_charged` 取 `who.toolPower.Value > 0`；`stamina_cost` 按游戏公式 `2 × (who.toolPower + 1) - 耕种等级 × 0.1` 计算（工具带效率附魔 `isEfficient` 为 `true` 时记 0）。
+  - `is_garden_pot` 由目标瓦片是否存在 `IndoorPot` 判断；事件触发时 `LocationName` 与其他时间字段取当前游戏状态。
+
+### `CropFertilizingPatches.cs`
+
+- **所属事件**：农作物施肥事件（`crop_fertilizing`）
+- **概要**：在 `HoeDirt.plant(string, Farmer, bool)` 执行前后获取本地玩家施肥结果、实际使用的肥料、是否花盆施肥与施肥瓦片坐标。
+- **对外暴露的事件方法**：`CropFertilized`（`EventHandler<CropFertilizingEventArgs>`），由 `CropFertilizingEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅处理本地玩家 `Game1.player` 且 `isFertilizer` 为 `true` 的施肥；地面耕地（`Object.placementAction`）与花盆（`IndoorPot.performObjectDropInAction`）两条路径都会调用 `HoeDirt.plant`，均记录。
+  - 仅在 `plant` 返回 `true` 且 `HoeDirt.fertilizer` 实际变化时触发，包含作物已发芽后补施速生肥/保湿肥；同种肥料重复施加、已有肥料换施、基础/优质肥料对已发芽作物施加等被游戏拒绝的情况不触发；树木肥料 `(O)805` 不走 `HoeDirt.plant`，不记录。
+  - Prefix 优先取玩家当前手持肥料物品（`who.ActiveObject`，`Category == -19`）的 `QualifiedItemId` 与 `DisplayName` 作为实际使用的肥料，无法取得手持肥料时回退为 `plant` 的 `itemId` 参数。
+  - 瓦片上的作物取 `HoeDirt.crop` 的收获物（`crop_item_id` / `crop_item_name`，按 `Crop.indexOfHarvest` 解析），空格子为 `null`。
+  - `is_garden_pot` 由目标瓦片是否存在 `IndoorPot` 判断；事件数据携带 `HoeDirt.Tile` 作为施肥瓦片坐标，事件触发时 `LocationName` 与其他时间字段取当前游戏状态。
 
 ### `TreePlantingPatches.cs`
 
@@ -712,3 +737,38 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
   - 被摧毁物按 `target_type + target_id` 合并数量：放置物用 `QualifiedItemId` / 显示名称；作物用收获物 ID / 名称；树和果树用树木类型名称作为 `target_id` / `target_name`；草固定 `Grass` / `草`；怪物用 `Monster.Name` / 显示名称，`target_type` 分别为 `object`、`crop`、`tree`、`fruit_tree`、`grass`、`monster`。
   - 掉落物从相关地点新增 `debris` 中收集实际物品掉落（包括被摧毁石头/树木/草等的掉落以及被炸死怪物掉落），不记录纯视觉碎屑；按 `item_id` 合并数量，不记录品质。
   - 时间与位置沿用爆炸时的当前游戏状态与玩家瓦片坐标；不记录爆炸中心瓦片坐标。
+
+### `NpcGiftPatches.cs`
+
+- **所属事件**：NPC 送礼事件（`npc_gift`，`category = social`，`receiveGift` 流程）
+- **概要**：在 `NPC.receiveGift(Object, Farmer, bool, float, bool)` 执行前后记录本地玩家向 NPC 成功送出礼物时的 NPC、礼物、喜好反应与回应文本。
+- **对外暴露的事件方法**：`NpcGiftGiven`（`EventHandler<NpcGiftEventArgs>`），由 `NpcGiftEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏、本地玩家 `Game1.player` 作为送礼者且 `NPC.CanReceiveGifts()` 为 `true` 时记录；普通送礼被拒绝（每周/每日上限、已离婚、不可收礼、不可送礼物品等）不经过 `receiveGift`，不记录。
+  - 覆盖玩家手动对话送礼以及事件脚本直接调用 `receiveGift`（如冬日星秘密送礼，`showResponse = false`）的情况。
+  - 礼物 `item_id` / `item_name` / `quality` 取 `receiveGift` 收到的物品对象；`reaction` 由 `getGiftTasteForThisItem` 映射：`0` love、`2` like、`4` dislike、`6` hate、`7` special（星之果实茶）、`8` neutral。
+  - `showResponse` 为 `true` 时读取 `GetGiftReaction` 推入 NPC `CurrentDialogue` 的实际回应文本写入 `response_text`；`showResponse` 为 `false` 的事件脚本送礼不记录回应文本，写入 `NULL`。
+  - 花束 `(O)458` 与美人鱼吊坠 `(O)460` 不走 `receiveGift`，由 `NpcSpecialGiftPatches` 处理。
+
+### `NpcSpecialGiftPatches.cs`
+
+- **所属事件**：NPC 送礼事件（`npc_gift`，`category = social`，花束与美人鱼吊坠）
+- **概要**：在 `NPC.tryToReceiveActiveObject(Farmer, bool)` 执行前后对比 NPC 关系状态，检测本地玩家成功赠送花束或美人鱼吊坠并触发事件。
+- **对外暴露的事件方法**：`NpcGiftGiven`（`EventHandler<NpcGiftEventArgs>`），由 `NpcGiftEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏、本地玩家、非 `probe` 调用、当前手持物品为花束 `(O)458` 或美人鱼吊坠 `(O)460` 时检查。
+  - 花束成功接受条件：关系状态由非 `Dating` 变为 `Dating`；美人鱼吊坠成功接受条件：关系状态由非 `Engaged` 变为 `Engaged` 且 `who.spouse == NPC.Name`；被拒绝、已送过、好感不足等关系状态未变化的情况不记录。
+  - `reaction` 统一记录为 `special`；`response_text` 不记录，写入 `NULL`；不包含室友求婚物品等其他不走送礼流程的交互。
+
+### `NpcFriendshipChangePatches.cs`
+
+- **所属事件**：NPC 好感度变化事件（`npc_friendship_changed`，`category = social`）
+- **概要**：在 `Farmer.changeFriendship(int, NPC)` 执行前后对比 NPC 实际好感度点数并记录变化来源，同时补充记录绕过该方法的枯萎花束分手与离婚直接修改。
+- **对外暴露的事件方法**：`NpcFriendshipChanged`（`EventHandler<NpcFriendshipChangedEventArgs>`），由 `NpcFriendshipChangedEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏、本地玩家 `Game1.player` 作为变化对象且 NPC 存在于 `friendshipData` 中时记录；对比 `changeFriendship` 执行前后的实际 `Points`，仅当点数实际变化时触发，`friendship_change` 为变化后减变化前（包含友谊书 +10%、配偶 ×0.66、礼物品质/生日倍率及上下限截断后的实际值）。
+  - 无实际变化不记录：达到好感度上限、最低为 0 截断、已离婚 NPC 正向增加、未理解矮人语时矮人拒绝增加、在好感度上限处增加后仍为 0 等；首次创建 `friendshipData`（村民 0、子女 250）不记录；子女（`Child`）包含在内，宠物猫狗与马的好感度不在 `friendshipData` 中，不记录。
+  - 覆盖全部 `changeFriendship` 来源并记录英文 `change_reason`（括号内为中文含义）：`talk`（每日首次对话、子女对话）、`gift`（送礼，含事件脚本 `receiveGift`）、`bouquet`（接受花束）、`engagement`（接受求婚）、`proposal_rejected`（求婚被拒）、`kiss`（亲吻配偶）、`quest`（任务奖励，含交付、丢失物品、秘密任务、社交任务与 Lewis 短裤任务）、`special_order`（特别订单好感奖励）、`event`（事件脚本 `friendship` 命令、对话选项与 `friend_` 附加参数）、`festival`（花舞节邀请、Luau 汤、沙漠节 Jas 冰淇淋）、`trash_can`（翻垃圾桶被 NPC 看到）、`slingshot`（弹弓击中 NPC）、`spouse_jealousy`（配偶嫉妒）、`spouse_monster`（配偶在农舍击杀怪物）、`mail`（社区中心公告板感谢信）、`trigger_action`（触发器行动 `AddFriendshipPoints`）、`daily_decay`（每日未对话自动衰减）、`weekly_gift_bonus`（每周送礼达到 2 次后的 +10）、`breakup`（枯萎花束分手直接压低好感度）、`divorce`（离婚直接清零好感度）、`house_upgrade`（潘姆房屋升级奖励）与 `other`（其他未归类来源，如调试命令）。
+  - 每日自动结算全部记录：`Farmer.resetFriendshipsForNewDay` 内的未对话衰减记为 `daily_decay`，其中调用的 `Farmer.updateFriendshipGifts` 每周送礼奖励记为 `weekly_gift_bonus`；离婚与枯萎花束分手通过对比交互前后 `Points` 记录 `divorce`、`breakup`，不经过 `changeFriendship`。
+  - 与现有事件同时记录：送礼同时产生 `npc_gift` 与该事件；特别订单完成同时产生 `quest_event` 的好感奖励与该事件；接受花束/吊坠同时产生 `npc_gift`（`special`）与该事件（+25/+1）。
+  - 测试环境使用控制台调试命令（如 `friendall`、`marry`、`engaged`）触发的好感度变化也会被记录为 `other`；`friend` 调试命令直接赋值 `Points` 不经过 `changeFriendship` 或上述直接修改补丁，不记录。

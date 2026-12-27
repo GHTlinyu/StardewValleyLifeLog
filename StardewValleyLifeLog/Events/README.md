@@ -6,5 +6,6 @@
 - `HarmonyPatches/`：Harmony 补丁（仅用于 SMAPI 未提供所需 API/事件时补充）
 - `Services/`：事件服务
 - `Models/`：事件模型
+- `Utils/`：事件工具类
 
 各子目录的具体文件说明见对应目录下的 `README.md`。

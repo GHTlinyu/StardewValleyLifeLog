@@ -15,7 +15,9 @@ public static class GameEventTable
         which_farm TEXT NOT NULL DEFAULT '',
         location_name TEXT,
         tile_x INTEGER,
-        tile_y INTEGER
+        tile_y INTEGER,
+        weather TEXT,
+        daily_luck REAL
     );";
 
     /// <summary>game_events 表的索引 SQL，用于按存档、时间、事件类型和分类查询。</summary>

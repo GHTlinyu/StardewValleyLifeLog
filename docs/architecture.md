@@ -18,7 +18,8 @@
 │       ├── HarmonyPatches/
 │       ├── Listeners/
 │       ├── Models/
-│       └── Services/
+│       ├── Services/
+│       └── Utils/
 ├── docs/
 ├── AGENTS.md
 ├── CLAUDE.md
@@ -35,6 +36,7 @@
 | Harmony 补丁 | `StardewValleyLifeLog/Events/HarmonyPatches/` | 仅在 SMAPI 未提供所需 API 时通过 Harmony 补充事件，详见 `StardewValleyLifeLog/Events/HarmonyPatches/README.md` |
 | 事件服务 | `StardewValleyLifeLog/Events/Services/` | 事件异步队列等服务，详见 `StardewValleyLifeLog/Events/Services/README.md` |
 | 事件模型 | `StardewValleyLifeLog/Events/Models/` | 事件数据结构：共用事件模型 `GameEvent`（映射 `game_events` 表）与各事件详细数据模型，详见 `StardewValleyLifeLog/Events/Models/README.md` |
+| 事件工具 | `StardewValleyLifeLog/Events/Utils/` | 事件固定上下文、天气、运势与坐标读取工具，详见 `StardewValleyLifeLog/Events/Utils/README.md` |
 | 数据 | `StardewValleyLifeLog/Data/` | 数据库访问入口，详见 `StardewValleyLifeLog/Data/README.md` |
 | 数据实体 | `StardewValleyLifeLog/Data/Entity/` | 数据库表对应的持久化实体模型，详见 `StardewValleyLifeLog/Data/Entity/README.md` |
 | 数据仓储 | `StardewValleyLifeLog/Data/Repositories/` | 数据读写，详见 `StardewValleyLifeLog/Data/Repositories/README.md` |
@@ -52,11 +54,16 @@
 ## 数据流
 
 - 事件采集与写入链路：监听器（[Events/Listeners/README.md](../StardewValleyLifeLog/Events/Listeners/README.md)）接收事件后交由事件服务（[Events/Services/README.md](../StardewValleyLifeLog/Events/Services/README.md)）处理，再通过数据仓储（[Data/Repositories/README.md](../StardewValleyLifeLog/Data/Repositories/README.md)）写入 SQLite。
+- 事件服务采用异步队列写入：监听器在主线程调用 `GameEventService.SaveXxxEvent` 时，事件只被封装为待写入任务加入 `GameEventQueue<T>`（默认容量 10000，有界队列；队列写满或关闭时丢弃新事件直到队列被取空，并通过 `IMonitor` 记录丢弃与恢复警告），不在主线程执行数据库操作。
+- 后台消费：`Database.Initialize` 在 `GameLaunched` 中成功完成后，`GameEventService.Start()` 启动独立后台线程（`IsBackground = true`）消费 `GameEventQueue<T>.ReadAllAsync`，按入队顺序执行原仓储写入；写入失败时记录错误并跳过，不自动重试。初始化失败时不启动消费者线程。
+- 队列关闭：在 `AppDomain.CurrentDomain.ProcessExit` 中调用 `GameEventService.Shutdown`，关闭队列并最多等待 5 秒让后台线程写完剩余事件；超时后取消剩余写入并记录未写入数量。强制结束进程或崩溃时队列中的事件可能丢失。
+- 队列跨存档持续存在，不因切换存档或回到标题清空，仅在退出游戏时关闭；`player_fainted` 等延迟结算事件在监听器完成业务逻辑后同样入队。
 - 具体事件流程与模块细节见各模块文档，例如 NPC 对话事件流程见 [Events/Listeners/README.md](../StardewValleyLifeLog/Events/Listeners/README.md)，其数据来源补丁见 [Events/HarmonyPatches/README.md](../StardewValleyLifeLog/Events/HarmonyPatches/README.md)。
 ## 数据库
 
 - 数据库采用 SQLite，数据文件位置固定为 `Path.Combine(helper.DirectoryPath, "life_log.db")`，详见 [Data/README.md](../StardewValleyLifeLog/Data/README.md)。
 - 表结构与字段定义见 [Data/Tables/README.md](../StardewValleyLifeLog/Data/Tables/README.md)，由 `Database.Initialize` 依次执行建表与索引 SQL。
+- 面向 Flutter 解析的完整事件表结构、字段注释与表间关系见 [event-database-schema.md](event-database-schema.md)。
 - 数据实体与仓储 API 见 [Data/Entity/README.md](../StardewValleyLifeLog/Data/Entity/README.md) 与 [Data/Repositories/README.md](../StardewValleyLifeLog/Data/Repositories/README.md)。
 
 ## 配置与本地化
