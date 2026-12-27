@@ -334,7 +334,7 @@ game_events (1)
 
 - 关系：`game_events` 1:1 `forage_collected_event_details`；无子表。
 - 采集来源包含地面生成采集物、野生灌木野果、干草与纤维；`game_events.tile_x` / `tile_y` 取玩家所在瓦片。
-- 家畜过夜产物与松露在单人游戏记入 `animal_produce_collected`，不写入本事件；多人联机中过夜产物仍记入本事件，松露不记录。
+- 家畜过夜产物与松露归入 `animal_produce_collected`，不写入本事件。
 - 干草的 `item_id` 为 `(O)178`，纤维为 `(O)771`。
 
 #### `forage_collected_event_details`

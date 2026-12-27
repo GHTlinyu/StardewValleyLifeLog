@@ -69,6 +69,11 @@ internal sealed class TreePlantingEventListener
     /// <summary>树苗种植完成时映射为 <see cref="GameEvent"/>、输出日志并写入数据库。</summary>
     private void OnTreePlanted(object? sender, TreePlantingEventArgs e)
     {
+        if (Context.IsMultiplayer)
+        {
+            return;
+        }
+
         GameEvent gameEvent = CreateGameEvent(e);
 
         Monitor.Log(

@@ -68,6 +68,11 @@ internal sealed class OreMinedEventListener
     /// <summary>矿石节点击碎时映射为 <see cref="GameEvent"/>、输出日志并写入数据库。</summary>
     private void OnOreMined(object? sender, OreMinedEventArgs e)
     {
+        if (Context.IsMultiplayer)
+        {
+            return;
+        }
+
         GameEvent gameEvent = CreateGameEvent(e);
 
         Monitor.Log(

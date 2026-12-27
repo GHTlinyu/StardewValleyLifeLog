@@ -288,7 +288,7 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
 - **需要注意的事项**：
   - 仅处理本地玩家 `Game1.player` 成功拾取的情况；背包已满、无法拾取、交互失败（`checkAction` 返回 `false` 或目标物体未被移除）不触发。
   - 目标必须为 `IsSpawnedObject` 的物体，不按 `isForage()` 过滤，覆盖普通野外采集物、海滩珊瑚/海草/贝壳、农场洞穴地面生成物等；排除任务物品（`questItem` 或带 `questId`）、已进入过背包的物品（`HasBeenInInventory`，用于排除玩家丢出/放置的物品）与无效物品。
-  - 猪的松露 `(O)430` 始终排除（单人游戏由 `AnimalProduceGroundPatches` 记录到 `animal_produce_collected`，多人联机不记录）；单人游戏中还会排除家畜过夜产出（`FarmAnimalHarvestType.DropOvernight` 的产物，如鸡蛋、鸭蛋、兔毛等），这些物品同样由 `AnimalProduceGroundPatches` 记录到 `animal_produce_collected`，多人联机保持原有记录行为。
+  - 猪的松露 `(O)430` 始终排除，由 `AnimalProduceGroundPatches` 在单人游戏中记录到 `animal_produce_collected`；单人游戏中还会排除家畜过夜产出（`FarmAnimalHarvestType.DropOvernight` 的产物，如鸡蛋、鸭蛋、兔毛等），这些物品同样由 `AnimalProduceGroundPatches` 记录到 `animal_produce_collected`。
   - 不处理机器产出、蟹笼、鱼塘等直接通过其他交互路径获得的物品。
   - Prefix 记录目标瓦片、目标物体引用与玩家背包快照；Postfix 在目标物体已从 `objects` 移除后，按背包物品实际增量收集目标物品的产物（按物品 ID 与品质分组），包含采集职业额外获得的物品。
   - 事件不携带瓦片坐标；`GameEvent.TileX` / `TileY` 由监听器取玩家所在瓦片 `Game1.player.TilePoint`，`LocationName` 取当前地图。
@@ -701,7 +701,7 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
 - **需要注意的事项**：
   - 仅在单人游戏、本地玩家成功拾取 `IsSpawnedObject` 且属于 `FarmAnimalHarvestType.DropOvernight` 产物列表（`ProduceItemIds` / `DeluxeProduceItemIds`）的物品或松露 `(O)430` 时记录；排除任务物品、`HasBeenInInventory` 物品与无效物品。
   - 地面/自动采集器无法关联具体动物，`animal_type_id`、`animal_type_name`、`animal_name`、`animal_unique_id` 均写入 `NULL`。
-  - 与 `ForagePickupPatches` 配合：单人游戏中过夜产物与松露不再写入 `forage_collected`，由本补丁记录到 `animal_produce_collected`；多人联机中松露不记录。
+  - 与 `ForagePickupPatches` 配合：单人游戏中过夜产物与松露不再写入 `forage_collected`，由本补丁记录到 `animal_produce_collected`。
 
 ### `AutoGrabberHarvestPatches.cs`
 

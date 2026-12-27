@@ -197,6 +197,11 @@ internal sealed class PlayerFaintedEventListener
         IReadOnlyList<PlayerFaintedLostItemEventArgs> lostItems
     )
     {
+        if (Context.IsMultiplayer)
+        {
+            return;
+        }
+
         PlayerFaintedTriggerEventArgs trigger = pending.Trigger;
         PlayerFaintedEventArgs eventArgs = new(
             trigger.Category,

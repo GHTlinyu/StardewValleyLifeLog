@@ -2,6 +2,8 @@
 
 事件监听器模块：负责订阅 SMAPI / 游戏事件，并将需要记录的事件交给事件服务处理。
 
+- 所有事件仅在单人游戏中记录；多人联机（`Context.IsMultiplayer` 为 `true`）时监听器直接忽略事件。
+
 ## 文件
 
 ### `NpcDialogueEventListener.cs`

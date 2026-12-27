@@ -67,6 +67,11 @@ internal sealed class TrashCanSearchEventListener
     /// <summary>翻垃圾桶完成时映射为 <see cref="GameEvent"/>、输出日志并写入数据库。</summary>
     private void OnTrashCanSearched(object? sender, TrashCanSearchEventArgs e)
     {
+        if (Context.IsMultiplayer)
+        {
+            return;
+        }
+
         GameEvent gameEvent = CreateGameEvent(e);
 
         Monitor.Log(

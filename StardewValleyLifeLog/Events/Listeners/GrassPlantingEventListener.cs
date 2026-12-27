@@ -67,6 +67,11 @@ internal sealed class GrassPlantingEventListener
     /// <summary>草籽放置完成时映射为 <see cref="GameEvent"/>、输出日志并写入数据库。</summary>
     private void OnGrassPlanted(object? sender, GrassPlantingEventArgs e)
     {
+        if (Context.IsMultiplayer)
+        {
+            return;
+        }
+
         GameEvent gameEvent = CreateGameEvent(e);
 
         Monitor.Log(

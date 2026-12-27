@@ -67,6 +67,11 @@ internal sealed class NpcDialogueEventListener
     /// <summary>NPC 对话显示时映射为 <see cref="GameEvent"/> 并输出日志。</summary>
     private void OnNpcDialogueShown(object? sender, NpcDialogueEventArgs e)
     {
+        if (Context.IsMultiplayer)
+        {
+            return;
+        }
+
         GameEvent gameEvent = CreateGameEvent();
 
         Monitor.Log(

@@ -73,6 +73,11 @@ internal sealed class ForageCollectedEventListener
     /// <summary>采集完成时映射为 <see cref="GameEvent"/>、输出日志并写入数据库。</summary>
     private void OnForageCollected(object? sender, ForageCollectedEventArgs e)
     {
+        if (Context.IsMultiplayer)
+        {
+            return;
+        }
+
         GameEvent gameEvent = CreateGameEvent(e);
 
         Monitor.Log(

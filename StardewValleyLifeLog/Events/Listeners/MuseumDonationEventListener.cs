@@ -67,6 +67,11 @@ internal sealed class MuseumDonationEventListener
     /// <summary>捐赠完成时映射为 <see cref="GameEvent"/>、输出日志并写入数据库。</summary>
     private void OnMuseumDonated(object? sender, MuseumDonationEventArgs e)
     {
+        if (Context.IsMultiplayer)
+        {
+            return;
+        }
+
         GameEvent gameEvent = CreateGameEvent(e);
 
         Monitor.Log(

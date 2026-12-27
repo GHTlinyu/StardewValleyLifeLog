@@ -5,6 +5,7 @@
 ## 项目概览
 
 - **StardewValleyLifeLog**：基于 SMAPI 的《星露谷物语》（Stardew Valley）Mod，用于记录玩家在游戏中的生活日志和事件数据；数据存放进 SQLite；Mod 支持多平台。
+- 所有事件仅在单人游戏中记录：多人联机（`Context.IsMultiplayer` 为 `true`）时不记录任何事件数据。
 - **技术栈**：C#、.NET 6（`net6.0`）、SMAPI 4+（`manifest.json` 中 `MinimumApiVersion` 为 `4.0.0`）。
 - **依赖**：
   - `Pathoschild.Stardew.ModBuildConfig` 4.4.0 —— 自动引用游戏与 SMAPI 程序集，构建后部署到游戏并生成发布 zip。

@@ -76,6 +76,11 @@ internal sealed class TreeChoppedEventListener
     /// <summary>砍伐完成时映射为 <see cref="GameEvent"/>、输出日志并写入数据库。</summary>
     private void OnTreeChopped(object? sender, TreeChoppedEventArgs e)
     {
+        if (Context.IsMultiplayer)
+        {
+            return;
+        }
+
         GameEvent gameEvent = CreateGameEvent(e);
 
         Monitor.Log(

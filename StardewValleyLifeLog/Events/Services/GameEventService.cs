@@ -110,6 +110,11 @@ internal sealed class GameEventService
     /// <summary>将事件写入任务加入队列。</summary>
     private bool EnqueueWrite(string eventType, Action writeAction)
     {
+        if (Context.IsMultiplayer)
+        {
+            return false;
+        }
+
         PendingEventWrite pending = new(eventType, writeAction);
         Interlocked.Increment(ref _pendingWriteCount);
         if (_queue.Enqueue(pending))

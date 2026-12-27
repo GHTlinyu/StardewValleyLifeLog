@@ -74,6 +74,11 @@ internal sealed class CropHarvestEventListener
     /// <summary>收获完成时映射为 <see cref="GameEvent"/>、输出日志并写入数据库。</summary>
     private void OnCropHarvested(object? sender, CropHarvestEventArgs e)
     {
+        if (Context.IsMultiplayer)
+        {
+            return;
+        }
+
         GameEvent gameEvent = CreateGameEvent(e);
 
         Monitor.Log(

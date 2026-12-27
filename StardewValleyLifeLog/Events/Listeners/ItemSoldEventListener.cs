@@ -69,6 +69,11 @@ internal sealed class ItemSoldEventListener
     /// <summary>物品出售完成时映射为 <see cref="GameEvent"/>、输出日志并写入数据库。</summary>
     private void OnItemSold(object? sender, ItemSoldEventArgs e)
     {
+        if (Context.IsMultiplayer)
+        {
+            return;
+        }
+
         GameEvent gameEvent = CreateGameEvent();
 
         Monitor.Log(

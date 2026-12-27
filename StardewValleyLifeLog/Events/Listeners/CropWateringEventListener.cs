@@ -67,6 +67,11 @@ internal sealed class CropWateringEventListener
     /// <summary>浇水完成时映射为 <see cref="GameEvent"/>、输出日志并写入数据库。</summary>
     private void OnCropWatered(object? sender, CropWateringEventArgs e)
     {
+        if (Context.IsMultiplayer)
+        {
+            return;
+        }
+
         GameEvent gameEvent = CreateGameEvent(e);
 
         Monitor.Log(
