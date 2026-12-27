@@ -56,8 +56,8 @@
 
 ### `CropHarvestEventListener.cs`
 
-- **监听事件源**：`CropHarvestPatches.CropHarvested`、`GiantCropHarvestPatches.CropHarvested`、`FruitTreeHarvestPatches.CropHarvested`、`TeaBushHarvestPatches.CropHarvested`、`GrassHayHarvestPatches.CropHarvested`、`WeedFiberHarvestPatches.CropHarvested`、`MushroomHarvestPatches.CropHarvested`
-- **概要**：监听农作物收获事件，记录农作物、果树、茶树、蘑菇、干草与纤维的收获产物、数量、品质与收获瓦片坐标。
+- **监听事件源**：`CropHarvestPatches.CropHarvested`、`GiantCropHarvestPatches.CropHarvested`、`FruitTreeHarvestPatches.CropHarvested`、`TeaBushHarvestPatches.CropHarvested`、`MushroomHarvestPatches.CropHarvested`
+- **概要**：监听农作物收获事件，记录农作物、果树、茶树与蘑菇的收获产物、数量、品质与收获瓦片坐标。
 
 ### `FishCaughtEventListener.cs`
 
@@ -66,8 +66,8 @@
 
 ### `ForageCollectedEventListener.cs`
 
-- **监听事件源**：`ForagePickupPatches.ForageCollected`、`WildBushForagePatches.ForageCollected`
-- **概要**：监听采集事件，记录采集获得的物品、数量与品质。
+- **监听事件源**：`ForagePickupPatches.ForageCollected`、`WildBushForagePatches.ForageCollected`、`GrassHayHarvestPatches.ForageCollected`、`WeedFiberHarvestPatches.ForageCollected`
+- **概要**：监听采集事件，记录采集获得的物品、数量与品质（来源含地面采集物、野生灌木野果、干草与纤维）。
 
 ### `TreeChoppedEventListener.cs`
 
@@ -127,7 +127,7 @@
 ### `AnimalProduceCollectedEventListener.cs`
 
 - **监听事件源**：`MilkPailHarvestPatches.AnimalProduceCollected`、`ShearsHarvestPatches.AnimalProduceCollected`、`AnimalProduceGroundPatches.AnimalProduceCollected`、`AutoGrabberHarvestPatches.AnimalProduceCollected`
-- **概要**：监听单人游戏中的家畜产物收集事件，记录本地玩家通过工具收取、拾取地面过夜产物或从自动采集器箱子取出物品所获得的产物。
+- **概要**：监听单人游戏中的家畜产物收集事件，记录本地玩家通过工具收取、拾取地面过夜产物或松露、或从自动采集器箱子取出物品所获得的产物。
 
 ### `SkillLevelUpEventListener.cs`
 

@@ -50,6 +50,8 @@ internal sealed class ForageCollectedEventListener
 
         ForagePickupPatches.ForageCollected += OnForageCollected;
         WildBushForagePatches.ForageCollected += OnForageCollected;
+        GrassHayHarvestPatches.ForageCollected += OnForageCollected;
+        WeedFiberHarvestPatches.ForageCollected += OnForageCollected;
         _isRegistered = true;
     }
 
@@ -63,6 +65,8 @@ internal sealed class ForageCollectedEventListener
 
         ForagePickupPatches.ForageCollected -= OnForageCollected;
         WildBushForagePatches.ForageCollected -= OnForageCollected;
+        GrassHayHarvestPatches.ForageCollected -= OnForageCollected;
+        WeedFiberHarvestPatches.ForageCollected -= OnForageCollected;
         _isRegistered = false;
     }
 

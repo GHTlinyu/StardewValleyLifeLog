@@ -8,7 +8,7 @@
   - 字段：
     - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：事件唯一 ID
     - `event_type`（`TEXT NOT NULL`）：事件类型，如 `item_purchased`
-    - `category`（`TEXT NOT NULL`）：行为分类，如 `economy`、`combat`，或锄头挖掘事件的 `tillage`、`artifact_spot`、`wild_digging`、`empty_dig`
+    - `category`（`TEXT NOT NULL`）：行为分类，如 `economy`、`combat`
     - `save_id`（`TEXT NOT NULL`）：所属存档
     - `game_day`（`TEXT NOT NULL`）：所属游戏日期
     - `game_time`（`TEXT NOT NULL`）：游戏内时间
@@ -135,8 +135,7 @@
   - 字段：
     - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
     - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
-    - `harvest_type`（`TEXT NOT NULL`）：收获类型（`crop`、`fruit`、`mushroom`、`hay`、`fiber`）
-    - `item_id`（`TEXT NOT NULL`）：实际获得物品的 `QualifiedItemId`；干草为 `(O)178`，纤维为 `(O)771`
+    - `item_id`（`TEXT NOT NULL`）：实际获得物品的 `QualifiedItemId`
     - `item_name`（`TEXT NOT NULL`）：物品显示名称
     - `quantity`（`INTEGER NOT NULL`）：本次成功操作实际获得数量
     - `quality`（`INTEGER NOT NULL`）：游戏原始品质整数；没有品质时为 0
@@ -167,7 +166,7 @@
   - 字段：
     - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
     - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
-    - `item_id`（`TEXT NOT NULL`）：实际获得物品的 `QualifiedItemId`
+    - `item_id`（`TEXT NOT NULL`）：实际获得物品的 `QualifiedItemId`；干草为 `(O)178`，纤维为 `(O)771`
     - `item_name`（`TEXT NOT NULL`）：物品显示名称
     - `quantity`（`INTEGER NOT NULL`）：本次实际获得数量
     - `quality`（`INTEGER NOT NULL`）：游戏原始品质整数；没有品质时为 0

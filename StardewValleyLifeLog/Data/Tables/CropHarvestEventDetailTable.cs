@@ -7,7 +7,6 @@ public static class CropHarvestEventDetailTable
     public const string CreateTableSql = @"CREATE TABLE IF NOT EXISTS crop_harvest_event_details (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         game_event_id INTEGER NOT NULL,
-        harvest_type TEXT NOT NULL,
         item_id TEXT NOT NULL,
         item_name TEXT NOT NULL,
         quantity INTEGER NOT NULL,

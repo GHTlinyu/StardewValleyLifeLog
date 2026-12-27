@@ -3,6 +3,7 @@ using StardewModdingAPI;
 using StardewValley;
 using StardewValley.Tools;
 using StardewValleyLifeLog.Events.Models;
+using StardewValleyLifeLog.Events.Utils;
 
 namespace StardewValleyLifeLog.Events.HarmonyPatches;
 
@@ -20,7 +21,7 @@ internal static class ShearsHarvestPatches
     private static void Prefix(
         Shears __instance,
         Farmer? who,
-        out MilkPailHarvestPatches.ToolHarvestState? __state
+        out ShearsHarvestState? __state
     )
     {
         __state = null;
@@ -40,15 +41,15 @@ internal static class ShearsHarvestPatches
             return;
         }
 
-        __state = new MilkPailHarvestPatches.ToolHarvestState(
+        __state = new ShearsHarvestState(
             animal,
-            CropHarvestPatches.SnapshotInventory()
+            ItemProductCollector.SnapshotInventory()
         );
     }
 
     /// <summary>在剪刀处理后收集实际收入背包的产物并触发事件。</summary>
     [HarmonyPostfix]
-    private static void Postfix(MilkPailHarvestPatches.ToolHarvestState? __state)
+    private static void Postfix(ShearsHarvestState? __state)
     {
         if (__state is null || Context.IsMultiplayer)
         {
@@ -56,7 +57,7 @@ internal static class ShearsHarvestPatches
         }
 
         foreach (
-            AnimalProduceCollectedEventArgs eventArgs in MilkPailHarvestPatches.CreateInventoryGainEvents(
+            AnimalProduceCollectedEventArgs eventArgs in CreateInventoryGainEvents(
                 __state.Animal,
                 __state.InventoryBefore
             )
@@ -64,5 +65,70 @@ internal static class ShearsHarvestPatches
         {
             AnimalProduceCollected?.Invoke(null, eventArgs);
         }
+    }
+
+    /// <summary>根据动物信息与交互前后的背包快照创建实际获得产物的事件数据。</summary>
+    private static List<AnimalProduceCollectedEventArgs> CreateInventoryGainEvents(
+        FarmAnimal animal,
+        Dictionary<(string ItemId, int Quality), ItemProductCollector.InventoryEntry> inventoryBefore
+    )
+    {
+        List<AnimalProduceCollectedEventArgs> results = new();
+        Dictionary<(string ItemId, int Quality), ItemProductCollector.HarvestProduct> products =
+            new();
+        ItemProductCollector.AddInventoryGains(inventoryBefore, products);
+        if (products.Count == 0)
+        {
+            return results;
+        }
+
+        string animalTypeId = animal.type.Value;
+        string animalTypeName = animal.displayType;
+        if (string.IsNullOrWhiteSpace(animalTypeName))
+        {
+            animalTypeName = animalTypeId;
+        }
+
+        string animalName = animal.Name ?? string.Empty;
+        string animalUniqueId = animal.myID.Value.ToString();
+        foreach (ItemProductCollector.HarvestProduct product in products.Values)
+        {
+            if (product.Quantity <= 0)
+            {
+                continue;
+            }
+
+            results.Add(
+                new AnimalProduceCollectedEventArgs(
+                    product.ItemId,
+                    product.ItemName,
+                    product.Quantity,
+                    product.Quality,
+                    animalTypeId,
+                    animalTypeName,
+                    animalName,
+                    animalUniqueId
+                )
+            );
+        }
+
+        return results;
+    }
+
+    /// <summary>一次剪刀收取处理前的动物与背包快照。</summary>
+    private sealed class ShearsHarvestState
+    {
+        public ShearsHarvestState(
+            FarmAnimal animal,
+            Dictionary<(string ItemId, int Quality), ItemProductCollector.InventoryEntry> inventoryBefore
+        )
+        {
+            Animal = animal;
+            InventoryBefore = inventoryBefore;
+        }
+
+        public FarmAnimal Animal { get; }
+
+        public Dictionary<(string ItemId, int Quality), ItemProductCollector.InventoryEntry> InventoryBefore { get; }
     }
 }

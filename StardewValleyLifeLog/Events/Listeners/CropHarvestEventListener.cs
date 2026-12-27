@@ -13,7 +13,6 @@ namespace StardewValleyLifeLog.Events.Listeners;
 internal sealed class CropHarvestEventListener
 {
     private const string CropHarvestEventType = "crop_harvest";
-    private const string FarmingCategory = "farming";
 
     private readonly GameEventService _gameEventService;
 
@@ -52,8 +51,6 @@ internal sealed class CropHarvestEventListener
         GiantCropHarvestPatches.CropHarvested += OnCropHarvested;
         FruitTreeHarvestPatches.CropHarvested += OnCropHarvested;
         TeaBushHarvestPatches.CropHarvested += OnCropHarvested;
-        GrassHayHarvestPatches.CropHarvested += OnCropHarvested;
-        WeedFiberHarvestPatches.CropHarvested += OnCropHarvested;
         MushroomHarvestPatches.CropHarvested += OnCropHarvested;
         _isRegistered = true;
     }
@@ -70,8 +67,6 @@ internal sealed class CropHarvestEventListener
         GiantCropHarvestPatches.CropHarvested -= OnCropHarvested;
         FruitTreeHarvestPatches.CropHarvested -= OnCropHarvested;
         TeaBushHarvestPatches.CropHarvested -= OnCropHarvested;
-        GrassHayHarvestPatches.CropHarvested -= OnCropHarvested;
-        WeedFiberHarvestPatches.CropHarvested -= OnCropHarvested;
         MushroomHarvestPatches.CropHarvested -= OnCropHarvested;
         _isRegistered = false;
     }
@@ -87,7 +82,7 @@ internal sealed class CropHarvestEventListener
                 + $"GameDay={gameEvent.GameDay}，GameTime={gameEvent.GameTime}，OccurredAt={gameEvent.OccurredAt:O}，"
                 + $"WhichFarm={gameEvent.WhichFarm}，LocationName={gameEvent.LocationName ?? "(null)"}，"
                 + $"TileX={gameEvent.TileX?.ToString() ?? "(null)"}，TileY={gameEvent.TileY?.ToString() ?? "(null)"}；"
-                + $"HarvestType={e.HarvestType}，ItemId={e.ItemId}，ItemName={e.ItemName}，Quantity={e.Quantity}，Quality={e.Quality}",
+                + $"ItemId={e.ItemId}，ItemName={e.ItemName}，Quantity={e.Quantity}，Quality={e.Quality}",
             LogLevel.Info
         );
 
@@ -100,7 +95,7 @@ internal sealed class CropHarvestEventListener
         return new GameEvent
         {
             EventType = CropHarvestEventType,
-            Category = FarmingCategory,
+            Category = eventArgs.Category,
             SaveId = GameEventContextHandler.GetSaveId(),
             GameDay = GameEventContextHandler.GetGameDay(),
             GameTime = GameEventContextHandler.GetGameTime(),

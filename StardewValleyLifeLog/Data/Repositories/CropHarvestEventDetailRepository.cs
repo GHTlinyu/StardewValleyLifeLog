@@ -21,12 +21,11 @@ internal static class CropHarvestEventDetailRepository
             {
                 using SqliteCommand command = connection.CreateCommand();
                 command.CommandText = @"INSERT INTO crop_harvest_event_details (
-                    game_event_id, harvest_type, item_id, item_name, quantity, quality
+                    game_event_id, item_id, item_name, quantity, quality
                 ) VALUES (
-                    $gameEventId, $harvestType, $itemId, $itemName, $quantity, $quality
+                    $gameEventId, $itemId, $itemName, $quantity, $quality
                 );";
                 command.Parameters.AddWithValue("$gameEventId", detail.GameEventId);
-                command.Parameters.AddWithValue("$harvestType", detail.HarvestType);
                 command.Parameters.AddWithValue("$itemId", detail.ItemId);
                 command.Parameters.AddWithValue("$itemName", detail.ItemName);
                 command.Parameters.AddWithValue("$quantity", detail.Quantity);
@@ -44,7 +43,7 @@ internal static class CropHarvestEventDetailRepository
         catch (Exception ex)
         {
             monitor.Log(
-                $"CropHarvestEventDetailRepository：写入 crop_harvest_event_details 失败（GameEventId={detail.GameEventId}，HarvestType={detail.HarvestType}，ItemId={detail.ItemId}）：{ex}",
+                $"CropHarvestEventDetailRepository：写入 crop_harvest_event_details 失败（GameEventId={detail.GameEventId}，ItemId={detail.ItemId}）：{ex}",
                 LogLevel.Error
             );
             return 0;

@@ -2,22 +2,22 @@ using HarmonyLib;
 using Microsoft.Xna.Framework;
 using StardewModdingAPI;
 using StardewValley;
-using StardewValley.GameData.FarmAnimals;
 using StardewValleyLifeLog.Events.Models;
+using StardewValleyLifeLog.Events.Utils;
 using SObject = StardewValley.Object;
 
 namespace StardewValleyLifeLog.Events.HarmonyPatches;
 
 /// <summary>
-/// 家畜产物收集事件补丁（地面过夜产物）。SMAPI 未提供地面动物产物拾取事件，因此通过 Harmony 在 <see cref="GameLocation.checkAction"/> 执行前后对比目标瓦片物体与背包变化，获取本地玩家实际拾取的过夜家畜产物。
+/// 家畜产物收集事件补丁（地面过夜产物与松露）。SMAPI 未提供地面家畜产物拾取事件，因此通过 Harmony 在 <see cref="GameLocation.checkAction"/> 执行前后对比目标瓦片物体与背包变化，获取本地玩家实际拾取的过夜家畜产物与松露。
 /// </summary>
 [HarmonyPatch(typeof(GameLocation), nameof(GameLocation.checkAction))]
 internal static class AnimalProduceGroundPatches
 {
-    /// <summary>单人游戏中本地玩家拾取地面过夜家畜产物后触发。</summary>
+    /// <summary>单人游戏中本地玩家拾取地面过夜家畜产物或松露后触发。</summary>
     public static event EventHandler<AnimalProduceCollectedEventArgs>? AnimalProduceCollected;
 
-    /// <summary>在交互前记录目标瓦片上的过夜家畜产物与玩家背包快照。</summary>
+    /// <summary>在交互前记录目标瓦片上的家畜地面产物与玩家背包快照。</summary>
     [HarmonyPrefix]
     private static void Prefix(
         GameLocation __instance,
@@ -52,7 +52,7 @@ internal static class AnimalProduceGroundPatches
         if (
             string.IsNullOrEmpty(itemId)
             || ItemRegistry.GetDataOrErrorItem(itemId).IsErrorItem
-            || !IsDropOvernightProduct(itemId)
+            || !FarmAnimalProduceHelper.IsGroundAnimalProduce(itemId)
         )
         {
             return;
@@ -63,7 +63,7 @@ internal static class AnimalProduceGroundPatches
             tile,
             obj,
             itemId,
-            CropHarvestPatches.SnapshotInventory()
+            ItemProductCollector.SnapshotInventory()
         );
     }
 
@@ -84,11 +84,14 @@ internal static class AnimalProduceGroundPatches
             return;
         }
 
-        Dictionary<(string ItemId, int Quality), CropHarvestPatches.HarvestProduct> products =
+        Dictionary<(string ItemId, int Quality), ItemProductCollector.HarvestProduct> products =
             new();
-        CropHarvestPatches.AddInventoryGains(__state.InventoryBefore, products);
+        ItemProductCollector.AddInventoryGains(__state.InventoryBefore, products);
         foreach (
-            KeyValuePair<(string ItemId, int Quality), CropHarvestPatches.HarvestProduct> pair in products
+            KeyValuePair<
+                (string ItemId, int Quality),
+                ItemProductCollector.HarvestProduct
+            > pair in products
         )
         {
             if (!string.Equals(pair.Key.ItemId, __state.ItemId, StringComparison.Ordinal))
@@ -112,62 +115,6 @@ internal static class AnimalProduceGroundPatches
         }
     }
 
-    /// <summary>判断物品 ID 是否为家畜过夜产出（DropOvernight）的产物。</summary>
-    internal static bool IsDropOvernightProduct(string qualifiedItemId)
-    {
-        if (string.IsNullOrEmpty(qualifiedItemId) || Game1.farmAnimalData is null)
-        {
-            return false;
-        }
-
-        foreach (FarmAnimalData data in Game1.farmAnimalData.Values)
-        {
-            if (data is null || data.HarvestType != FarmAnimalHarvestType.DropOvernight)
-            {
-                continue;
-            }
-
-            if (
-                MatchesProduceList(data.ProduceItemIds, qualifiedItemId)
-                || MatchesProduceList(data.DeluxeProduceItemIds, qualifiedItemId)
-            )
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /// <summary>判断产物列表是否包含指定物品 ID。</summary>
-    private static bool MatchesProduceList(
-        List<FarmAnimalProduce>? produceList,
-        string qualifiedItemId
-    )
-    {
-        if (produceList is null)
-        {
-            return false;
-        }
-
-        foreach (FarmAnimalProduce produce in produceList)
-        {
-            if (produce is null || string.IsNullOrWhiteSpace(produce.ItemId))
-            {
-                continue;
-            }
-
-            string produceQualifiedId =
-                ItemRegistry.QualifyItemId(produce.ItemId) ?? ("(O)" + produce.ItemId);
-            if (string.Equals(produceQualifiedId, qualifiedItemId, StringComparison.Ordinal))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     /// <summary>判断对象是否为任务物品。</summary>
     private static bool IsQuestItem(SObject obj)
     {
@@ -180,7 +127,7 @@ internal static class AnimalProduceGroundPatches
         return !string.IsNullOrEmpty(questId) && questId != "0";
     }
 
-    /// <summary>一次地面过夜产物拾取执行前的快照数据。</summary>
+    /// <summary>一次地面家畜产物拾取执行前的快照数据。</summary>
     private sealed class GroundProduceState
     {
         public GroundProduceState(
@@ -190,7 +137,7 @@ internal static class AnimalProduceGroundPatches
             string itemId,
             Dictionary<
                 (string ItemId, int Quality),
-                CropHarvestPatches.InventoryEntry
+                ItemProductCollector.InventoryEntry
             > inventoryBefore
         )
         {
@@ -211,7 +158,7 @@ internal static class AnimalProduceGroundPatches
 
         public Dictionary<
             (string ItemId, int Quality),
-            CropHarvestPatches.InventoryEntry
+            ItemProductCollector.InventoryEntry
         > InventoryBefore { get; }
     }
 }

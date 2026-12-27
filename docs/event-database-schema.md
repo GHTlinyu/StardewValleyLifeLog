@@ -24,9 +24,9 @@
 | `crop_fertilizing` | 农作物施肥 | `farming` | `crop_fertilizing_event_details` | 无 |
 | `tree_planting` | 树苗种植 | `farming` | `tree_planting_event_details` | 无 |
 | `grass_planting` | 草籽种植 | `farming` | `grass_planting_event_details` | 无 |
-| `crop_harvest` | 农作物收获（含果树、蘑菇、干草、纤维） | `farming` | `crop_harvest_event_details` | 无 |
+| `crop_harvest` | 农作物收获（含巨型作物、果树、茶树、蘑菇） | `crop`、`fruit`、`mushroom` | `crop_harvest_event_details` | 无 |
 | `fish_caught` | 钓鱼 | `success`、`escaped`、`failed` | `fish_caught_event_details` | `fish_caught_event_treasures` |
-| `forage_collected` | 采集 | `foraging` | `forage_collected_event_details` | 无 |
+| `forage_collected` | 采集（含地面采集物、野生灌木、干草、纤维） | `foraging` | `forage_collected_event_details` | 无 |
 | `tree_chopped` | 伐木 | `tree`、`stump`、`sapling`、`fruit_tree`、`log`、`moss`、`twig` | `tree_chopped_event_details` | `tree_chopped_event_drops` |
 | `ore_mined` | 挖矿 | `stone`、`ore`、`coal`、`gem`、`geode`、`mystic`、`boulder` | `ore_mined_event_details` | `ore_mined_event_drops` |
 | `museum_donation_event` | 博物馆捐赠 | `donation` | `museum_donation_event_details` | `museum_donation_event_reward` |
@@ -38,7 +38,7 @@
 | `milestone_event` | 里程碑事件（社区中心/Joja） | `community_center`、`joja` | `milestone_event_details` | `milestone_event_rewards` |
 | `artisan_goods_harvest` | 手工制品收获（机器、蟹笼、碎木机、鱼塘等） | `artisan_goods` | `artisan_goods_harvest_event_details` | 无 |
 | `animal_petted` | 家畜/宠物摸摸 | `farm_animal` | `animal_petted_event_details` | 无 |
-| `animal_produce_collected` | 家畜产物收集 | `farm_animal` | `animal_produce_collected_event_details` | 无 |
+| `animal_produce_collected` | 家畜产物收集（含地面过夜产物、松露） | `farm_animal` | `animal_produce_collected_event_details` | 无 |
 | `skill_level_up` | 玩家技能升级 | `farming`、`fishing`、`foraging`、`mining`、`combat` | `skill_level_up_event_details` | 无 |
 | `bomb_exploded` | 炸弹爆炸 | `cherry_bomb`、`bomb`、`mega_bomb` | `bomb_explosion_event_details` | `bomb_explosion_event_destroyed_objects`、`bomb_explosion_event_drops` |
 | `npc_gift` | NPC 送礼 | `social` | `npc_gift_event_details` | 无 |
@@ -47,7 +47,7 @@
 命名注意：
 
 - `event_type` 与详情表名前缀并非总是完全一致：`museum_donation_event` 对应 `museum_donation_event_details`；`bomb_exploded` 对应 `bomb_explosion_event_details` 等 `bomb_explosion_event_*` 表；子表 `museum_donation_event_reward` 为单数。
-- `category` 是行为分类，部分事件的更细分类在同事件详情表中（例如 `crop_harvest` 的 `harvest_type`、`quest_event` 的 `status`、`ore_mined` 的 `stone_type` 等）。
+- `category` 是行为分类，部分事件的更细分类在同事件详情表中（例如 `quest_event` 的 `status`、`ore_mined` 的 `stone_type` 等）。
 
 ## 2. 公共事件表 `game_events`
 
@@ -286,7 +286,7 @@ game_events (1)
 
 - 关系：`game_events` 1:1 `crop_harvest_event_details`；无子表。
 - `game_events.tile_x` / `tile_y` 为收获目标瓦片。
-- `harvest_type` 可为 `crop`、`fruit`、`mushroom`、`hay`、`fiber`；干草的 `item_id` 为 `(O)178`，纤维为 `(O)771`。
+- `game_events.category` 记录收获类型：`crop`、`fruit`、`mushroom`。
 
 #### `crop_harvest_event_details`
 
@@ -294,7 +294,6 @@ game_events (1)
 | --- | --- | --- | --- |
 | `id` | INTEGER | PRIMARY KEY AUTOINCREMENT | 详情唯一 ID |
 | `game_event_id` | INTEGER | NOT NULL | 逻辑关联 `game_events.id` |
-| `harvest_type` | TEXT | NOT NULL | 收获类型（`crop`、`fruit`、`mushroom`、`hay`、`fiber`） |
 | `item_id` | TEXT | NOT NULL | 实际获得物品的 `QualifiedItemId` |
 | `item_name` | TEXT | NOT NULL | 物品显示名称 |
 | `quantity` | INTEGER | NOT NULL | 本次成功操作实际获得数量 |
@@ -334,6 +333,9 @@ game_events (1)
 ### 4.11 `forage_collected` — 采集
 
 - 关系：`game_events` 1:1 `forage_collected_event_details`；无子表。
+- 采集来源包含地面生成采集物、野生灌木野果、干草与纤维；`game_events.tile_x` / `tile_y` 取玩家所在瓦片。
+- 家畜过夜产物与松露在单人游戏记入 `animal_produce_collected`，不写入本事件；多人联机中过夜产物仍记入本事件，松露不记录。
+- 干草的 `item_id` 为 `(O)178`，纤维为 `(O)771`。
 
 #### `forage_collected_event_details`
 
@@ -606,6 +608,7 @@ game_events (1)
 ### 4.23 `animal_produce_collected` — 家畜产物收集
 
 - 关系：`game_events` 1:1 `animal_produce_collected_event_details`；无子表。
+- 仅单人游戏记录；来源包含挤奶桶/剪刀收取、地面过夜产物与松露 `(O)430` 拾取、自动采集器箱子取物；`game_events.tile_x` / `tile_y` 取玩家所在瓦片。
 
 #### `animal_produce_collected_event_details`
 
@@ -780,7 +783,7 @@ game_events (1)
 | --- | --- | --- |
 | `npc_gift_event_details.reaction` | `love`、`like`、`neutral`、`dislike`、`hate`、`special` | NPC 喜好反应；星之果实茶、接受花束/吊坠为 `special` |
 | `item_sold_event_details.channel` | `shop`、`shipping_bin` | 商店出售 / 出货箱出售 |
-| `crop_harvest_event_details.harvest_type` | `crop`、`fruit`、`mushroom`、`hay`、`fiber` | 农作物 / 果树 / 蘑菇 / 干草 / 纤维 |
+| `game_events.category`（`crop_harvest`） | `crop`、`fruit`、`mushroom` | 农作物收获事件的收获类型：农作物（含巨型作物）/ 果树与茶树 / 蘑菇 |
 | `quest_event_details.status` | `completed`、`failed` | 任务完成 / 任务失败 |
 | `quest_event_rewards.reward_type` | `money`、`item`、`friendship`、`gems`、`mail`、`reset_event` | 金币 / 物品 / 好感度 / 宝石 / 邮件 / 重置事件 |
 | `milestone_event_rewards.reward_type` | `item`、`unlock` | 物品奖励 / 解锁类奖励 |

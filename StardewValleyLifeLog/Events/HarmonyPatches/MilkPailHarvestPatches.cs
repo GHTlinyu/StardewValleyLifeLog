@@ -3,6 +3,7 @@ using StardewModdingAPI;
 using StardewValley;
 using StardewValley.Tools;
 using StardewValleyLifeLog.Events.Models;
+using StardewValleyLifeLog.Events.Utils;
 
 namespace StardewValleyLifeLog.Events.HarmonyPatches;
 
@@ -40,7 +41,7 @@ internal static class MilkPailHarvestPatches
             return;
         }
 
-        __state = new ToolHarvestState(animal, CropHarvestPatches.SnapshotInventory());
+        __state = new ToolHarvestState(animal, ItemProductCollector.SnapshotInventory());
     }
 
     /// <summary>在挤奶桶处理后收集实际收入背包的产物并触发事件。</summary>
@@ -64,15 +65,15 @@ internal static class MilkPailHarvestPatches
     }
 
     /// <summary>根据动物信息与交互前后的背包快照创建实际获得产物的事件数据。</summary>
-    internal static List<AnimalProduceCollectedEventArgs> CreateInventoryGainEvents(
+    private static List<AnimalProduceCollectedEventArgs> CreateInventoryGainEvents(
         FarmAnimal animal,
-        Dictionary<(string ItemId, int Quality), CropHarvestPatches.InventoryEntry> inventoryBefore
+        Dictionary<(string ItemId, int Quality), ItemProductCollector.InventoryEntry> inventoryBefore
     )
     {
         List<AnimalProduceCollectedEventArgs> results = new();
-        Dictionary<(string ItemId, int Quality), CropHarvestPatches.HarvestProduct> products =
+        Dictionary<(string ItemId, int Quality), ItemProductCollector.HarvestProduct> products =
             new();
-        CropHarvestPatches.AddInventoryGains(inventoryBefore, products);
+        ItemProductCollector.AddInventoryGains(inventoryBefore, products);
         if (products.Count == 0)
         {
             return results;
@@ -87,7 +88,7 @@ internal static class MilkPailHarvestPatches
 
         string animalName = animal.Name ?? string.Empty;
         string animalUniqueId = animal.myID.Value.ToString();
-        foreach (CropHarvestPatches.HarvestProduct product in products.Values)
+        foreach (ItemProductCollector.HarvestProduct product in products.Values)
         {
             if (product.Quantity <= 0)
             {
@@ -111,12 +112,12 @@ internal static class MilkPailHarvestPatches
         return results;
     }
 
-    /// <summary>一次工具收取处理前的动物与背包快照。</summary>
-    internal sealed class ToolHarvestState
+    /// <summary>一次挤奶桶收取处理前的动物与背包快照。</summary>
+    private sealed class ToolHarvestState
     {
         public ToolHarvestState(
             FarmAnimal animal,
-            Dictionary<(string ItemId, int Quality), CropHarvestPatches.InventoryEntry> inventoryBefore
+            Dictionary<(string ItemId, int Quality), ItemProductCollector.InventoryEntry> inventoryBefore
         )
         {
             Animal = animal;
@@ -125,6 +126,6 @@ internal static class MilkPailHarvestPatches
 
         public FarmAnimal Animal { get; }
 
-        public Dictionary<(string ItemId, int Quality), CropHarvestPatches.InventoryEntry> InventoryBefore { get; }
+        public Dictionary<(string ItemId, int Quality), ItemProductCollector.InventoryEntry> InventoryBefore { get; }
     }
 }

@@ -2,6 +2,7 @@ using HarmonyLib;
 using StardewModdingAPI;
 using StardewValley;
 using StardewValleyLifeLog.Events.Models;
+using StardewValleyLifeLog.Events.Utils;
 using SObject = StardewValley.Object;
 
 namespace StardewValleyLifeLog.Events.HarmonyPatches;
@@ -23,7 +24,7 @@ internal static class MachineHarvestPatches
         bool justCheckingForActivity,
         out Dictionary<
             (string ItemId, int Quality),
-            CropHarvestPatches.InventoryEntry
+            ItemProductCollector.InventoryEntry
         >? __state
     )
     {
@@ -37,14 +38,14 @@ internal static class MachineHarvestPatches
             return;
         }
 
-        __state = CropHarvestPatches.SnapshotInventory();
+        __state = ItemProductCollector.SnapshotInventory();
     }
 
     /// <summary>在机器交互处理后收集实际收入背包的产物并触发事件。</summary>
     [HarmonyPostfix]
     private static void Postfix(
         SObject __instance,
-        Dictionary<(string ItemId, int Quality), CropHarvestPatches.InventoryEntry>? __state
+        Dictionary<(string ItemId, int Quality), ItemProductCollector.InventoryEntry>? __state
     )
     {
         if (__state is null)
@@ -105,7 +106,7 @@ internal static class MachineHarvestPatches
 
     /// <summary>根据交互前后的背包快照收集实际收入背包的产物事件数据。</summary>
     internal static List<ArtisanGoodsHarvestEventArgs> CollectInventoryGains(
-        Dictionary<(string ItemId, int Quality), CropHarvestPatches.InventoryEntry>? inventoryBefore,
+        Dictionary<(string ItemId, int Quality), ItemProductCollector.InventoryEntry>? inventoryBefore,
         string machineId,
         string machineName
     )
@@ -116,15 +117,15 @@ internal static class MachineHarvestPatches
             return results;
         }
 
-        Dictionary<(string ItemId, int Quality), CropHarvestPatches.HarvestProduct> products =
+        Dictionary<(string ItemId, int Quality), ItemProductCollector.HarvestProduct> products =
             new();
-        CropHarvestPatches.AddInventoryGains(inventoryBefore, products);
+        ItemProductCollector.AddInventoryGains(inventoryBefore, products);
         if (string.IsNullOrWhiteSpace(machineName))
         {
             machineName = machineId;
         }
 
-        foreach (CropHarvestPatches.HarvestProduct product in products.Values)
+        foreach (ItemProductCollector.HarvestProduct product in products.Values)
         {
             if (product.Quantity <= 0)
             {

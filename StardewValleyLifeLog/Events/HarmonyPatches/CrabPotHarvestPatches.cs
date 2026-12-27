@@ -3,6 +3,7 @@ using StardewModdingAPI;
 using StardewValley;
 using StardewValley.Objects;
 using StardewValleyLifeLog.Events.Models;
+using StardewValleyLifeLog.Events.Utils;
 
 namespace StardewValleyLifeLog.Events.HarmonyPatches;
 
@@ -23,7 +24,7 @@ internal static class CrabPotHarvestPatches
         bool justCheckingForActivity,
         out Dictionary<
             (string ItemId, int Quality),
-            CropHarvestPatches.InventoryEntry
+            ItemProductCollector.InventoryEntry
         >? __state
     )
     {
@@ -38,14 +39,14 @@ internal static class CrabPotHarvestPatches
             return;
         }
 
-        __state = CropHarvestPatches.SnapshotInventory();
+        __state = ItemProductCollector.SnapshotInventory();
     }
 
     /// <summary>在蟹笼交互处理后收集实际收入背包的产物并触发事件。</summary>
     [HarmonyPostfix]
     private static void Postfix(
         CrabPot __instance,
-        Dictionary<(string ItemId, int Quality), CropHarvestPatches.InventoryEntry>? __state
+        Dictionary<(string ItemId, int Quality), ItemProductCollector.InventoryEntry>? __state
     )
     {
         if (__state is null)

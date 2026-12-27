@@ -163,7 +163,7 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
 
 ### `CropHarvestPatches.cs`
 
-- **所属事件**：农作物收获事件（`crop_harvest`，`harvest_type = crop`，农作物）
+- **所属事件**：农作物收获事件（`crop_harvest`，`category = crop`，农作物）
 - **概要**：在 `Crop.harvest(int, int, HoeDirt, JunimoHarvester, bool)` 执行前后对比掉落物与背包变化，收集本次作物收获实际获得的产物。
 - **对外暴露的事件方法**：`CropHarvested`（`EventHandler<CropHarvestEventArgs>`），由 `CropHarvestEventListener` 订阅。
 - **需要注意的事项**：
@@ -174,64 +174,64 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
 
 ### `GiantCropHarvestPatches.cs`
 
-- **所属事件**：农作物收获事件（`crop_harvest`，`harvest_type = crop`，巨型作物）
+- **所属事件**：农作物收获事件（`crop_harvest`，`category = crop`，巨型作物）
 - **概要**：在 `GiantCrop.performToolAction(Tool, int, Vector2)` 执行前后收集巨型作物被破坏后掉落的物品。
 - **对外暴露的事件方法**：`CropHarvested`（`EventHandler<CropHarvestEventArgs>`），由 `CropHarvestEventListener` 订阅。
 - **需要注意的事项**：
   - 仅处理本地玩家用斧头成功破坏巨型作物（`performToolAction` 返回 `true`）的情况；未破坏、非本地玩家不触发。
   - Prefix 记录地图现有掉落数量与目标瓦片；Postfix 收集新增物品掉落，按物品 ID 与品质合并数量；同一物品多件合并为一条，不同物品或品质分别触发多次事件。
-  - 瓦片坐标取 `performToolAction` 的 `tileLocation`，`harvest_type` 为 `crop`。
+  - 瓦片坐标取 `performToolAction` 的 `tileLocation`，`category` 为 `crop`。
 
 ### `FruitTreeHarvestPatches.cs`
 
-- **所属事件**：农作物收获事件（`crop_harvest`，`harvest_type = fruit`，果树）
+- **所属事件**：农作物收获事件（`crop_harvest`，`category = fruit`，果树）
 - **概要**：在 `FruitTree.shake(Vector2, bool)` 执行前后记录树上果实并在摇晃成功后收集实际掉落的果实。
 - **对外暴露的事件方法**：`CropHarvested`（`EventHandler<CropHarvestEventArgs>`），由 `CropHarvestEventListener` 订阅。
 - **需要注意的事项**：
   - 仅处理本地玩家触发的成熟果树（`growthStage >= 4`、非树桩）果实掉落；未掉落或果实未被清空时不触发。
   - Prefix 记录 `fruit` 列表中的果实；Postfix 在 `fruit` 已清空时触发，按物品 ID 与品质分组，同一物品多颗合并数量，不同物品或品质分别触发事件。
   - 被闪电击中的果树按游戏实际掉落的 `(O)382` 记录，品质为 0；其余果实品质取果实物品实际品质。
-  - 瓦片坐标取 `shake` 的 `tileLocation`，`harvest_type` 为 `fruit`。
+  - 瓦片坐标取 `shake` 的 `tileLocation`，`category` 为 `fruit`。
 
 ### `TeaBushHarvestPatches.cs`
 
-- **所属事件**：农作物收获事件（`crop_harvest`，`harvest_type = fruit`，茶树）
+- **所属事件**：农作物收获事件（`crop_harvest`，`category = fruit`，茶树）
 - **概要**：在 `Bush.shake(Vector2, bool)` 执行前后获取茶树茶叶的收获结果。
 - **对外暴露的事件方法**：`CropHarvested`（`EventHandler<CropHarvestEventArgs>`），由 `CropHarvestEventListener` 订阅。
 - **需要注意的事项**：
   - 仅处理 `Bush.size` 为绿色茶树（`Bush.greenTeaBush`）、非城镇灌木、可收获且处于产叶期的情况；野生浆果丛与其他灌木不触发。
-  - Prefix 记录 `GetShakeOffItem()` 对应物品与瓦片坐标；Postfix 仅在收获后不再可收获时触发，`item_id` 为 `(O)815`，数量为 1，品质为 0，`harvest_type` 为 `fruit`。
+  - Prefix 记录 `GetShakeOffItem()` 对应物品与瓦片坐标；Postfix 仅在收获后不再可收获时触发，`item_id` 为 `(O)815`，数量为 1，品质为 0，`category` 为 `fruit`。
   - 覆盖手动使用与工具摇晃茶树触发 `Bush.shake` 的本地收获路径。
 
 ### `GrassHayHarvestPatches.cs`
 
-- **所属事件**：农作物收获事件（`crop_harvest`，`harvest_type = hay`，干草）
-- **概要**：在 `Grass.TryDropItemsOnCut(Tool, bool)` 执行前后对比农场筒仓干草数量，获取实际获得的干草。
-- **对外暴露的事件方法**：`CropHarvested`（`EventHandler<CropHarvestEventArgs>`），由 `CropHarvestEventListener` 订阅。
+- **所属事件**：采集事件（`forage_collected`，干草）
+- **概要**：在 `Grass.TryDropItemsOnCut(Tool, bool)` 执行前后对比农场筒仓干草数量，获取本地玩家用镰刀割草实际获得的干草。
+- **对外暴露的事件方法**：`ForageCollected`（`EventHandler<ForageCollectedEventArgs>`），由 `ForageCollectedEventListener` 订阅。
 - **需要注意的事项**：
   - 仅处理本地玩家使用镰刀割 `grassType` 为 1（普通草）或 7（蓝草）且草已割完（`numberOfWeeds <= 0`）的情况；其他工具或草类型不触发。
   - Prefix 记录农场 `piecesOfHay` 数量；Postfix 仅在数值增加时触发，`quantity` 为实际增加数量；无筒仓、筒仓已满或未实际获得干草时不触发。
-  - 固定记录 `item_id = (O)178`、`item_name` 取干草显示名称、`quality = 0`，瓦片坐标取被割草所在瓦片，`harvest_type` 为 `hay`。
+  - 固定记录 `item_id = (O)178`、`item_name` 取干草显示名称、`quality = 0`；事件不携带瓦片坐标，`GameEvent.TileX` / `TileY` 由监听器取玩家所在瓦片。
 
 ### `WeedFiberHarvestPatches.cs`
 
-- **所属事件**：农作物收获事件（`crop_harvest`，`harvest_type = fiber`，纤维）
+- **所属事件**：采集事件（`forage_collected`，纤维）
 - **概要**：在 `Object.performToolAction(Tool)` 执行前后收集本地玩家用镰刀割杂草时实际掉落的纤维。
-- **对外暴露的事件方法**：`CropHarvested`（`EventHandler<CropHarvestEventArgs>`），由 `CropHarvestEventListener` 订阅。
+- **对外暴露的事件方法**：`ForageCollected`（`EventHandler<ForageCollectedEventArgs>`），由 `ForageCollectedEventListener` 订阅。
 - **需要注意的事项**：
   - 仅处理本地玩家 `Game1.player` 用镰刀（`t.isScythe()`）割除杂草（`IsWeeds()`）且 `performToolAction` 返回 `true` 的情况；非本地玩家、其他工具（包括除草以外的攻击方式）与未割除成功时不触发。
-  - Prefix 记录杂草瓦片坐标与割草前掉落数量；Postfix 收集新增掉落并仅筛选实际的纤维 `(O)771`，按实际数量与品质记录；未掉落纤维时不触发。
-  - 固定 `item_id = (O)771`、`item_name` 取纤维显示名称、`quality = 0`，瓦片坐标取杂草所在瓦片，`harvest_type` 为 `fiber`。
+  - Prefix 记录割草前掉落数量；Postfix 收集新增掉落并仅筛选实际的纤维 `(O)771`，按实际数量与品质记录；未掉落纤维时不触发。
+  - 固定 `item_id = (O)771`、`item_name` 取纤维显示名称、`quality = 0`；事件不携带瓦片坐标，`GameEvent.TileX` / `TileY` 由监听器取玩家所在瓦片。
 
 ### `MushroomHarvestPatches.cs`
 
-- **所属事件**：农作物收获事件（`crop_harvest`，`harvest_type = mushroom`，蘑菇）
+- **所属事件**：农作物收获事件（`crop_harvest`，`category = mushroom`，蘑菇）
 - **概要**：在 `Object.checkForAction(Farmer, bool)` 执行前后获取蘑菇原木、农场洞穴蘑菇箱与蘑菇树 Tapper 等机器的蘑菇收获结果。
 - **对外暴露的事件方法**：`CropHarvested`（`EventHandler<CropHarvestEventArgs>`），由 `CropHarvestEventListener` 订阅。
 - **需要注意的事项**：
   - 仅处理本地玩家实际收集且 `checkForAction` 返回 `true` 的机器产出；探测调用、失败（如背包已满）与非蘑菇物品不触发。
   - 蘑菇判断优先使用 `mushroom_item` 上下文标签，并兼容原版蘑菇物品 ID `(O)257`、`(O)281`、`(O)404`、`(O)420`、`(O)422`、`(O)851`。
-  - Prefix 检查 `readyForHarvest` 时的 `heldObject` 是否为蘑菇并记录玩家背包快照与机器瓦片；Postfix 根据实际获得的物品记录数量与品质，`harvest_type` 为 `mushroom`。
+  - Prefix 检查 `readyForHarvest` 时的 `heldObject` 是否为蘑菇并记录玩家背包快照与机器瓦片；Postfix 根据实际获得的物品记录数量与品质，`category` 为 `mushroom`。
   - 不区分蘑菇具体来源。
 
 ### `FishingRodTickPatches.cs`
@@ -287,8 +287,8 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
 - **对外暴露的事件方法**：`ForageCollected`（`EventHandler<ForageCollectedEventArgs>`），由 `ForageCollectedEventListener` 订阅。
 - **需要注意的事项**：
   - 仅处理本地玩家 `Game1.player` 成功拾取的情况；背包已满、无法拾取、交互失败（`checkAction` 返回 `false` 或目标物体未被移除）不触发。
-  - 目标必须为 `IsSpawnedObject` 的物体，不按 `isForage()` 过滤，覆盖普通野外采集物、海滩珊瑚/海草/贝壳、农场洞穴地面生成物与猪拱松露 `(O)430` 等；排除任务物品（`questItem` 或带 `questId`）、已进入过背包的物品（`HasBeenInInventory`，用于排除玩家丢出/放置的物品）与无效物品。
-  - 单人游戏中会排除家畜过夜产出（`FarmAnimalHarvestType.DropOvernight` 的产物，如鸡蛋、鸭蛋、兔毛等），这些物品改由 `AnimalProduceGroundPatches` 记录到 `animal_produce_collected`；猪的松露属于 `DigUp` 不排除，仍记录在 `forage_collected`；多人联机保持原有记录行为。
+  - 目标必须为 `IsSpawnedObject` 的物体，不按 `isForage()` 过滤，覆盖普通野外采集物、海滩珊瑚/海草/贝壳、农场洞穴地面生成物等；排除任务物品（`questItem` 或带 `questId`）、已进入过背包的物品（`HasBeenInInventory`，用于排除玩家丢出/放置的物品）与无效物品。
+  - 猪的松露 `(O)430` 始终排除（单人游戏由 `AnimalProduceGroundPatches` 记录到 `animal_produce_collected`，多人联机不记录）；单人游戏中还会排除家畜过夜产出（`FarmAnimalHarvestType.DropOvernight` 的产物，如鸡蛋、鸭蛋、兔毛等），这些物品同样由 `AnimalProduceGroundPatches` 记录到 `animal_produce_collected`，多人联机保持原有记录行为。
   - 不处理机器产出、蟹笼、鱼塘等直接通过其他交互路径获得的物品。
   - Prefix 记录目标瓦片、目标物体引用与玩家背包快照；Postfix 在目标物体已从 `objects` 移除后，按背包物品实际增量收集目标物品的产物（按物品 ID 与品质分组），包含采集职业额外获得的物品。
   - 事件不携带瓦片坐标；`GameEvent.TileX` / `TileY` 由监听器取玩家所在瓦片 `Game1.player.TilePoint`，`LocationName` 取当前地图。
@@ -683,7 +683,6 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
   - 仅在单人游戏、本地玩家 `Game1.player` 使用挤奶桶且存在可收取产物`currentProduce` 时记录；背包已满导致 `addItemToInventoryBool` 失败时不记录。
   - Prefix 记录 `MilkPail.animal` 与交互前背包快照；Postfix 按背包实际增量取产物的 `QualifiedItemId`、显示名称、数量与品质（黄金动物饼干双倍数量按实际获得记录）。
   - 来源动物信息取 `type.Value`、`displayType`、`Name` 与 `myID.Value` 文本；不记录工具、来源方式与好感度变化。
-  - 内部共享动物信息与背包增量事件构建方法供 `ShearsHarvestPatches` 复用。
 
 ### `ShearsHarvestPatches.cs`
 
@@ -692,17 +691,17 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
 - **对外暴露的事件方法**：`AnimalProduceCollected`（`EventHandler<AnimalProduceCollectedEventArgs>`），由 `AnimalProduceCollectedEventListener` 订阅。
 - **需要注意的事项**：
   - 仅在单人游戏、本地玩家使用剪刀且存在可收取产物时记录；背包已满等收取失败不记录。
-  - 复用 `MilkPailHarvestPatches` 的 `ToolHarvestState` 与 `CreateInventoryGainEvents`，按交互前后背包实际增量与来源动物信息创建事件数据。
+  - 按交互前后背包实际增量与来源动物信息创建事件数据；来源动物信息取 `type.Value`、`displayType`、`Name` 与 `myID.Value` 文本。
 
 ### `AnimalProduceGroundPatches.cs`
 
-- **所属事件**：家畜产物收集事件（`animal_produce_collected`，`category = farm_animal`，地面过夜产物）
-- **概要**：在 `GameLocation.checkAction(...)` 执行前后对比目标瓦片物体与玩家背包变化，获取本地玩家实际拾取的地面过夜家畜产物。
+- **所属事件**：家畜产物收集事件（`animal_produce_collected`，`category = farm_animal`，地面过夜产物与松露）
+- **概要**：在 `GameLocation.checkAction(...)` 执行前后对比目标瓦片物体与玩家背包变化，获取本地玩家实际拾取的地面过夜家畜产物与松露。
 - **对外暴露的事件方法**：`AnimalProduceCollected`（`EventHandler<AnimalProduceCollectedEventArgs>`），由 `AnimalProduceCollectedEventListener` 订阅。
 - **需要注意的事项**：
-  - 仅在单人游戏、本地玩家成功拾取 `IsSpawnedObject` 且属于 `FarmAnimalHarvestType.DropOvernight` 产物列表（`ProduceItemIds` / `DeluxeProduceItemIds`）的物品时记录；排除任务物品、`HasBeenInInventory` 物品与无效物品。
-  - 猪的松露属于 `DigUp`，不在此事件列表中；地面/自动采集器无法关联具体动物，`animal_type_id`、`animal_type_name`、`animal_name`、`animal_unique_id` 均写入 `NULL`。
-  - 与 `ForagePickupPatches` 配合：单人游戏中过夜产物不再写入 `forage_collected`，由本补丁记录到 `animal_produce_collected`；内部共享 `IsDropOvernightProduct(string)` 供采集补丁使用。
+  - 仅在单人游戏、本地玩家成功拾取 `IsSpawnedObject` 且属于 `FarmAnimalHarvestType.DropOvernight` 产物列表（`ProduceItemIds` / `DeluxeProduceItemIds`）的物品或松露 `(O)430` 时记录；排除任务物品、`HasBeenInInventory` 物品与无效物品。
+  - 地面/自动采集器无法关联具体动物，`animal_type_id`、`animal_type_name`、`animal_name`、`animal_unique_id` 均写入 `NULL`。
+  - 与 `ForagePickupPatches` 配合：单人游戏中过夜产物与松露不再写入 `forage_collected`，由本补丁记录到 `animal_produce_collected`；多人联机中松露不记录。
 
 ### `AutoGrabberHarvestPatches.cs`
 

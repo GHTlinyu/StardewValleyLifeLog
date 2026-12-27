@@ -4,6 +4,7 @@ using StardewValley;
 using StardewValley.Buildings;
 using StardewValley.TokenizableStrings;
 using StardewValleyLifeLog.Events.Models;
+using StardewValleyLifeLog.Events.Utils;
 
 namespace StardewValleyLifeLog.Events.HarmonyPatches;
 
@@ -23,7 +24,7 @@ internal static class FishPondHarvestPatches
         Farmer? who,
         out Dictionary<
             (string ItemId, int Quality),
-            CropHarvestPatches.InventoryEntry
+            ItemProductCollector.InventoryEntry
         >? __state
     )
     {
@@ -37,14 +38,14 @@ internal static class FishPondHarvestPatches
             return;
         }
 
-        __state = CropHarvestPatches.SnapshotInventory();
+        __state = ItemProductCollector.SnapshotInventory();
     }
 
     /// <summary>在鱼塘交互处理后收集实际收入背包的产物并触发事件。</summary>
     [HarmonyPostfix]
     private static void Postfix(
         FishPond __instance,
-        Dictionary<(string ItemId, int Quality), CropHarvestPatches.InventoryEntry>? __state
+        Dictionary<(string ItemId, int Quality), ItemProductCollector.InventoryEntry>? __state
     )
     {
         if (__state is null)

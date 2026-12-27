@@ -4,6 +4,7 @@ using StardewValley;
 using StardewValley.TerrainFeatures;
 using StardewValley.Tools;
 using StardewValleyLifeLog.Events.Models;
+using StardewValleyLifeLog.Events.Utils;
 
 namespace StardewValleyLifeLog.Events.HarmonyPatches;
 
@@ -13,6 +14,8 @@ namespace StardewValleyLifeLog.Events.HarmonyPatches;
 [HarmonyPatch(typeof(GiantCrop), nameof(GiantCrop.performToolAction))]
 internal static class GiantCropHarvestPatches
 {
+    private const string CategoryCrop = "crop";
+
     /// <summary>本地玩家收获巨型作物后触发。</summary>
     public static event EventHandler<CropHarvestEventArgs>? CropHarvested;
 
@@ -60,23 +63,27 @@ internal static class GiantCropHarvestPatches
             return;
         }
 
-        Dictionary<(string ItemId, int Quality), CropHarvestPatches.HarvestProduct> products =
+        Dictionary<(string ItemId, int Quality), ItemProductCollector.HarvestProduct> products =
             new();
-        CropHarvestPatches.AddDebrisProducts(
+        ItemProductCollector.AddDebrisProducts(
             __state.Location,
             __state.DebrisCountBefore,
             products
         );
-        foreach (
-            CropHarvestEventArgs eventArgs in CropHarvestPatches.CreateEventArgs(
-                products,
-                CropHarvestPatches.HarvestTypeCrop,
-                __state.TileX,
-                __state.TileY
-            )
-        )
+        foreach (ItemProductCollector.HarvestProduct product in products.Values)
         {
-            CropHarvested?.Invoke(null, eventArgs);
+            CropHarvested?.Invoke(
+                null,
+                new CropHarvestEventArgs(
+                    CategoryCrop,
+                    product.ItemId,
+                    product.ItemName,
+                    product.Quantity,
+                    product.Quality,
+                    __state.TileX,
+                    __state.TileY
+                )
+            );
         }
     }
 

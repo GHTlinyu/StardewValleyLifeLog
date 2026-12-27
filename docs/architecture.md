@@ -36,7 +36,7 @@
 | Harmony 补丁 | `StardewValleyLifeLog/Events/HarmonyPatches/` | 仅在 SMAPI 未提供所需 API 时通过 Harmony 补充事件，详见 `StardewValleyLifeLog/Events/HarmonyPatches/README.md` |
 | 事件服务 | `StardewValleyLifeLog/Events/Services/` | 事件异步队列等服务，详见 `StardewValleyLifeLog/Events/Services/README.md` |
 | 事件模型 | `StardewValleyLifeLog/Events/Models/` | 事件数据结构：共用事件模型 `GameEvent`（映射 `game_events` 表）与各事件详细数据模型，详见 `StardewValleyLifeLog/Events/Models/README.md` |
-| 事件工具 | `StardewValleyLifeLog/Events/Utils/` | 事件固定上下文、天气、运势与坐标读取工具，详见 `StardewValleyLifeLog/Events/Utils/README.md` |
+| 事件工具 | `StardewValleyLifeLog/Events/Utils/` | 详见 `StardewValleyLifeLog/Events/Utils/README.md` |
 | 数据 | `StardewValleyLifeLog/Data/` | 数据库访问入口，详见 `StardewValleyLifeLog/Data/README.md` |
 | 数据实体 | `StardewValleyLifeLog/Data/Entity/` | 数据库表对应的持久化实体模型，详见 `StardewValleyLifeLog/Data/Entity/README.md` |
 | 数据仓储 | `StardewValleyLifeLog/Data/Repositories/` | 数据读写，详见 `StardewValleyLifeLog/Data/Repositories/README.md` |

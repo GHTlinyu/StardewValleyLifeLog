@@ -3,6 +3,7 @@ using StardewModdingAPI;
 using StardewValley;
 using StardewValley.Menus;
 using StardewValleyLifeLog.Events.Models;
+using StardewValleyLifeLog.Events.Utils;
 
 namespace StardewValleyLifeLog.Events.HarmonyPatches;
 
@@ -80,7 +81,7 @@ internal static class CraftingPageLeftClickPatches
             heldItemName,
             heldStack,
             recipeCountsBefore,
-            CropHarvestPatches.SnapshotInventory()
+            ItemProductCollector.SnapshotInventory()
         );
     }
 
@@ -134,10 +135,10 @@ internal static class CraftingPageLeftClickPatches
         {
             Dictionary<
                 (string ItemId, int Quality),
-                CropHarvestPatches.HarvestProduct
+                ItemProductCollector.HarvestProduct
             > gains = new();
-            CropHarvestPatches.AddInventoryGains(state.InventoryBefore, gains);
-            foreach (CropHarvestPatches.HarvestProduct gain in gains.Values)
+            ItemProductCollector.AddInventoryGains(state.InventoryBefore, gains);
+            foreach (ItemProductCollector.HarvestProduct gain in gains.Values)
             {
                 AddProduct(products, gain.ItemId, gain.ItemName, gain.Quantity);
             }
@@ -226,7 +227,7 @@ internal static class CraftingPageLeftClickPatches
             Dictionary<string, int> recipeCountsBefore,
             Dictionary<
                 (string ItemId, int Quality),
-                CropHarvestPatches.InventoryEntry
+                ItemProductCollector.InventoryEntry
             > inventoryBefore
         )
         {
@@ -250,7 +251,7 @@ internal static class CraftingPageLeftClickPatches
 
         public Dictionary<
             (string ItemId, int Quality),
-            CropHarvestPatches.InventoryEntry
+            ItemProductCollector.InventoryEntry
         > InventoryBefore { get; }
     }
 

@@ -537,7 +537,7 @@ internal sealed class GameEventService
         if (gameEventId == 0)
         {
             Monitor.Log(
-                $"GameEventService：game_events 写入失败，跳过 crop_harvest_event_details 写入（EventType={gameEvent.EventType}，HarvestType={eventArgs.HarvestType}，ItemId={eventArgs.ItemId}）。",
+                $"GameEventService：game_events 写入失败，跳过 crop_harvest_event_details 写入（EventType={gameEvent.EventType}，Category={gameEvent.Category}，ItemId={eventArgs.ItemId}）。",
                 LogLevel.Warn
             );
             return false;
@@ -546,7 +546,6 @@ internal sealed class GameEventService
         CropHarvestEventDetail detail = new()
         {
             GameEventId = gameEventId,
-            HarvestType = eventArgs.HarvestType,
             ItemId = eventArgs.ItemId,
             ItemName = eventArgs.ItemName,
             Quantity = eventArgs.Quantity,

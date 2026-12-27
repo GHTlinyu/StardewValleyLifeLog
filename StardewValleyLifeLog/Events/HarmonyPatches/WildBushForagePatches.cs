@@ -2,6 +2,7 @@ using HarmonyLib;
 using StardewValley;
 using StardewValley.TerrainFeatures;
 using StardewValleyLifeLog.Events.Models;
+using StardewValleyLifeLog.Events.Utils;
 
 namespace StardewValleyLifeLog.Events.HarmonyPatches;
 
@@ -70,11 +71,11 @@ internal static class WildBushForagePatches
             return;
         }
 
-        Dictionary<(string ItemId, int Quality), CropHarvestPatches.HarvestProduct> products =
+        Dictionary<(string ItemId, int Quality), ItemProductCollector.HarvestProduct> products =
             new();
         if (__state.Location is not null)
         {
-            CropHarvestPatches.AddDebrisProducts(
+            ItemProductCollector.AddDebrisProducts(
                 __state.Location,
                 __state.DebrisCountBefore,
                 products
@@ -83,7 +84,7 @@ internal static class WildBushForagePatches
 
         if (__state.CurrentLocation is not null)
         {
-            CropHarvestPatches.AddDebrisProducts(
+            ItemProductCollector.AddDebrisProducts(
                 __state.CurrentLocation,
                 __state.CurrentDebrisCountBefore,
                 products
@@ -106,12 +107,12 @@ internal static class WildBushForagePatches
                 string itemName = string.IsNullOrEmpty(item.DisplayName)
                     ? itemId
                     : item.DisplayName;
-                CropHarvestPatches.AddProduct(products, itemId, itemName, 1, 0);
+                ItemProductCollector.AddProduct(products, itemId, itemName, 1, 0);
             }
         }
 
         foreach (
-            KeyValuePair<(string ItemId, int Quality), CropHarvestPatches.HarvestProduct> pair in products
+            KeyValuePair<(string ItemId, int Quality), ItemProductCollector.HarvestProduct> pair in products
         )
         {
             ForageCollected?.Invoke(
