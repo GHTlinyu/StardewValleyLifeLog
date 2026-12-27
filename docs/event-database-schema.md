@@ -45,6 +45,7 @@
 | `npc_friendship_changed` | NPC 好感度变化 | `social` | `npc_friendship_changed_event_details` | 无 |
 | `npc_heart_event` | NPC 红心事件 | `social` | `npc_heart_event_details` | 无 |
 | `player_outfit_changed` | 玩家穿搭 | `hat`、`ring`、`clothes`、`shoes` | `player_outfit_changed_event_details` | 无 |
+| `tv_watched` | 看电视 | `entertainment` | `tv_watched_event_details` | 无 |
 
 除 `npc_heart_event_details` 为 1:N（多 NPC 事件写入多条）外，其余详情表均为 1:1（`game_event_id` 唯一索引）。
 
@@ -135,7 +136,7 @@ game_events (1)
 | 类别 | 表名 | 与 `game_events` 关系 |
 | --- | --- | --- |
 | 公共事件表 | `game_events` | 主表 |
-| 1:1 详情表 | 第 4 节每个事件列出的详情表（共 30 张） | `game_event_id` 唯一索引关联 `game_events.id` |
+| 1:1 详情表 | 第 4 节每个事件列出的详情表（共 31 张） | `game_event_id` 唯一索引关联 `game_events.id` |
 | 1:N 详情表 | `npc_heart_event_details`（多 NPC 群组红心事件一条事件对应多条详情） | `game_event_id` 非唯一索引关联 `game_events.id` |
 | 1:N 子表 | `hoe_digging_event_drops`、`fish_caught_event_treasures`、`tree_chopped_event_drops`、`ore_mined_event_drops`、`museum_donation_event_reward`、`quest_event_rewards`、`monster_defeated_event_drops`、`player_fainted_event_lost_items`、`milestone_event_rewards`、`bomb_explosion_event_destroyed_objects`、`bomb_explosion_event_drops`（共 11 张） | `game_event_id` 非唯一索引关联 `game_events.id` |
 
@@ -788,6 +789,22 @@ game_events (1)
 | `previous_item_id` | TEXT | 可空 | 被替换或脱下的旧物品 `QualifiedItemId`；原槽位为空时为 `NULL` |
 | `previous_item_name` | TEXT | 可空 | 旧物品显示名称；原槽位为空时为 `NULL` |
 
+### 4.32 `tv_watched` — 看电视
+
+- 关系：`game_events` 1:1 `tv_watched_event_details`；无子表。
+- 观看时间使用公共表 `game_events.game_time`（如 `14:20`），详情表不重复存时间。
+- `program_id` 为节目英文标识，`program_name` 为固定中文显示名称，对应关系见第 5 节。
+- 同一天重复观看同一频道每次记录一条；选择 `(Leave)` 离开电视不记录；绿雨天选择非 `(Leave)` 频道选项时实际播放绿雨雪花屏，记录 `green_rain`。
+
+#### `tv_watched_event_details`
+
+| 字段 | 类型 | 约束/可空 | 说明 |
+| --- | --- | --- | --- |
+| `id` | INTEGER | PRIMARY KEY AUTOINCREMENT | 详情唯一 ID |
+| `game_event_id` | INTEGER | NOT NULL | 逻辑关联 `game_events.id` |
+| `program_id` | TEXT | NOT NULL | 节目英文标识（`weather`、`fortune`、`livin_off_the_land`、`queen_of_sauce`、`fishing`、`cursed_doll`、`green_rain`） |
+| `program_name` | TEXT | NOT NULL | 节目固定中文显示名称（`天气预报`、`运势占卜`、`离地生活`、`酱料女皇`、`钓鱼频道`、`???`、`绿雨雪花屏`） |
+
 ## 5. 枚举与取值汇总
 
 ### 5.1 `npc_friendship_changed_event_details.change_reason`
@@ -825,6 +842,7 @@ game_events (1)
 | `item_sold_event_details.channel` | `shop`、`shipping_bin` | 商店出售 / 出货箱出售 |
 | `game_events.category`（`crop_harvest`） | `crop`、`fruit`、`mushroom` | 农作物收获事件的收获类型：农作物（含巨型作物）/ 果树与茶树 / 蘑菇 |
 | `game_events.category`（`player_outfit_changed`） | `hat`、`ring`、`clothes`、`shoes` | 头饰 / 戒指 / 衣服 / 鞋子 |
+| `tv_watched_event_details.program_id` | `weather`、`fortune`、`livin_off_the_land`、`queen_of_sauce`、`fishing`、`cursed_doll`、`green_rain` | 天气预报 / 运势占卜 / 离地生活 / 酱料女皇 / 钓鱼频道 / `???` 诅咒娃娃频道 / 绿雨雪花屏；`program_name` 对应 `天气预报`、`运势占卜`、`离地生活`、`酱料女皇`、`钓鱼频道`、`???`、`绿雨雪花屏` |
 | `quest_event_details.status` | `completed`、`failed` | 任务完成 / 任务失败 |
 | `quest_event_rewards.reward_type` | `money`、`item`、`friendship`、`gems`、`mail`、`reset_event` | 金币 / 物品 / 好感度 / 宝石 / 邮件 / 重置事件 |
 | `milestone_event_rewards.reward_type` | `item`、`unlock` | 物品奖励 / 解锁类奖励 |

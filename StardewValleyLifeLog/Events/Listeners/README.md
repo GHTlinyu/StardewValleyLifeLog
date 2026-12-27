@@ -160,3 +160,8 @@
 
 - **监听事件源**：`PlayerOutfitChangedPatches.PlayerOutfitChanged`
 - **概要**：监听单人游戏中本地玩家的装备槽变化，记录穿搭部位分类以及新装备物品与被替换或脱下的旧物品。
+
+### `TvWatchedEventListener.cs`
+
+- **监听事件源**：`TvWatchedPatches.TvWatched`
+- **概要**：监听单人游戏中本地玩家选择电视节目的事件，记录观看的电视节目。

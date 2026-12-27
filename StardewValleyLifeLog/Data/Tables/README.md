@@ -428,3 +428,10 @@
     - `previous_item_id`（`TEXT`，可空）：被替换或脱下的旧物品 `QualifiedItemId`；原槽位为空时为 `NULL`
     - `previous_item_name`（`TEXT`，可空）：旧物品显示名称；原槽位为空时为 `NULL`
   - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `TvWatchedEventDetailTable.cs`：`tv_watched_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `program_id`（`TEXT NOT NULL`）：节目英文标识（`weather`、`fortune`、`livin_off_the_land`、`queen_of_sauce`、`fishing`、`cursed_doll`、`green_rain`）
+    - `program_name`（`TEXT NOT NULL`）：节目固定中文显示名称（`天气预报`、`运势占卜`、`离地生活`、`酱料女皇`、`钓鱼频道`、`???`、`绿雨雪花屏`）
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。

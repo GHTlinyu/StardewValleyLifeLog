@@ -246,6 +246,13 @@ public class ModEntry : Mod
         );
         playerOutfitChangedEventListener.Register();
 
+        var tvWatchedEventListener = new TvWatchedEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        tvWatchedEventListener.Register();
+
         Monitor.Log(
             "我的第一个 SMAPI MOD 加载成功！",
             LogLevel.Info

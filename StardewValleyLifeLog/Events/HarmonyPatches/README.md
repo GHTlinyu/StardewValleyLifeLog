@@ -795,3 +795,14 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
   - `category` 按槽位映射：帽子为 `hat`；左/右戒指为 `ring`；上衣/裤子为 `clothes`；鞋子为 `shoes`；不记录具体槽位，`item_id` 的 `QualifiedItemId` 前缀（`(H)`、`(R)`、`(S)`、`(P)`、`(B)`）可区分具体物品类别。
   - 一个入口同时改变多个槽位时为每个变化槽位各触发一条事件（如沙漠节化妆、与人体模型互换）；穿戴、替换、脱下均记录，脱下时 `item_id` / `item_name` 为 `null`，原槽位为空时 `previous_item_id` / `previous_item_name` 为 `null`。
   - 不记录染色/颜色变化、物品品质与合成戒指组件。
+
+### `TvWatchedPatches.cs`
+
+- **所属事件**：看电视事件（`tv_watched`，`category = entertainment`）
+- **概要**：在 `TV.selectChannel(Farmer, string)` 执行前后根据玩家选择的频道回答与绿雨状态解析实际播放的电视节目并触发事件。
+- **对外暴露的事件方法**：`TvWatched`（`EventHandler<TvWatchedEventArgs>`），由 `TvWatchedEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏、本地玩家 `Game1.player` 选择频道时记录；`(Leave)` 离开电视不记录；无法识别的频道回答不记录。
+  - 频道回答映射：`Weather` → `weather`（天气预报）、`Fortune` → `fortune`（运势占卜）、`Livin'` → `livin_off_the_land`（离地生活）、`The` → `queen_of_sauce`（酱料女皇，周日新菜谱与周三重播合并）、`Fishing` → `fishing`（钓鱼频道）、`???` → `cursed_doll`（`???`）。
+  - 绿雨天 `Game1.IsGreenRainingHere()` 为 `true` 时，除 `(Leave)` 外选择任意频道选项都按实际播放的绿雨雪花屏记录：`program_id = green_rain`、`program_name = 绿雨雪花屏`；绿雨天选择 `(Leave)` 仍不记录。
+  - 同一天重复观看同一频道每次记录一条；不记录节目内容文本，仅通过通用事件 `game_time` 记录观看时间。
