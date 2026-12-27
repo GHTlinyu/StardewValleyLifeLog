@@ -239,6 +239,13 @@ public class ModEntry : Mod
         );
         npcHeartEventEventListener.Register();
 
+        var playerOutfitChangedEventListener = new PlayerOutfitChangedEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        playerOutfitChangedEventListener.Register();
+
         Monitor.Log(
             "我的第一个 SMAPI MOD 加载成功！",
             LogLevel.Info

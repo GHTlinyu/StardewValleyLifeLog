@@ -783,3 +783,15 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
   - 支持多个 `f` 条件的事件（含 10 心群组事件与不同门槛的多 NPC 事件），每个 NPC 生成一条详情；`heart_level_event` 按 `heart_points / 250` 向下取整（如 Linus 50 → 0、Shane 1700 → 6）。
   - NPC 显示名称通过 `NPC.GetDisplayName` 获取，无法获取时回退为内部名。
   - 事件开始播放即触发（跳过或中途退出也算触发过）。
+
+### `PlayerOutfitChangedPatches.cs`
+
+- **所属事件**：玩家穿搭事件（`player_outfit_changed`，`category = hat / ring / clothes / shoes`）
+- **概要**：在会修改玩家装备槽的界面与操作入口执行前后对比本地玩家 6 个装备槽（帽子、左右戒指、上衣、裤子、鞋子）的物品引用，检测实际变化并触发事件。
+- **对外暴露的事件方法**：`PlayerOutfitChanged`（`EventHandler<PlayerOutfitChangedEventArgs>`），由 `PlayerOutfitChangedEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏、本地玩家 `Game1.player` 存在时记录；通过操作前后 `Item` 引用对比识别变化，引用未变化不触发。
+  - 覆盖入口：`InventoryPage.receiveLeftClick`、`TailoringMenu.receiveLeftClick`、`ForgeMenu.receiveLeftClick`、`DesertFestival.ReceiveMakeOver(int)`、`Farmer.dayupdate`（被诅咒假人夜间互换）、`Farmer.changeHat(int)`、`Mannequin.updateWhenCurrentLocation`（与普通人体模型互换，仅在 `changeMutex.IsLockHeld()` 时记录）与 `DebugCommands.DefaultHandlers.SkullGear`；读档/新游戏时旧服装字段迁移与角色创建初始化不经过上述入口，不记录。
+  - `category` 按槽位映射：帽子为 `hat`；左/右戒指为 `ring`；上衣/裤子为 `clothes`；鞋子为 `shoes`；不记录具体槽位，`item_id` 的 `QualifiedItemId` 前缀（`(H)`、`(R)`、`(S)`、`(P)`、`(B)`）可区分具体物品类别。
+  - 一个入口同时改变多个槽位时为每个变化槽位各触发一条事件（如沙漠节化妆、与人体模型互换）；穿戴、替换、脱下均记录，脱下时 `item_id` / `item_name` 为 `null`，原槽位为空时 `previous_item_id` / `previous_item_name` 为 `null`。
+  - 不记录染色/颜色变化、物品品质与合成戒指组件。

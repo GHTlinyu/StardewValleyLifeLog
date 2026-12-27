@@ -1657,4 +1657,46 @@ internal sealed class GameEventService
 
         return allNpcsSaved;
     }
+
+    /// <summary>将事件数据加入异步写入队列，由后台写入线程写入数据库。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">事件明细数据。</param>
+    /// <returns>入队成功返回 <c>true</c>；队列已满或已关闭导致事件丢弃时返回 <c>false</c>。</returns>
+    public bool SavePlayerOutfitChangedEvent(
+        GameEvent gameEvent,
+        PlayerOutfitChangedEventArgs eventArgs
+    )
+    {
+        return EnqueueWrite(gameEvent.EventType, () => WritePlayerOutfitChangedEvent(gameEvent, eventArgs));
+    }
+
+    /// <summary>保存一条玩家穿搭事件及其详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">玩家穿搭事件数据。</param>
+    /// <returns>通用事件与穿搭详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    private bool WritePlayerOutfitChangedEvent(
+        GameEvent gameEvent,
+        PlayerOutfitChangedEventArgs eventArgs
+    )
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 player_outfit_changed_event_details 写入（EventType={gameEvent.EventType}，Category={gameEvent.Category}，ItemId={eventArgs.ItemId ?? "(null)"}，PreviousItemId={eventArgs.PreviousItemId ?? "(null)"}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        PlayerOutfitChangedEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            ItemId = eventArgs.ItemId,
+            ItemName = eventArgs.ItemName,
+            PreviousItemId = eventArgs.PreviousItemId,
+            PreviousItemName = eventArgs.PreviousItemName,
+        };
+        return PlayerOutfitChangedEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
 }

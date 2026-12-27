@@ -155,3 +155,8 @@
 
 - **监听事件源**：`NpcHeartEventPatches.NpcHeartEventStarted`
 - **概要**：监听单人游戏中本地玩家触发的 NPC 红心事件，记录参与 NPC 及其好感度门槛点数与对应心级。
+
+### `PlayerOutfitChangedEventListener.cs`
+
+- **监听事件源**：`PlayerOutfitChangedPatches.PlayerOutfitChanged`
+- **概要**：监听单人游戏中本地玩家的装备槽变化，记录穿搭部位分类以及新装备物品与被替换或脱下的旧物品。

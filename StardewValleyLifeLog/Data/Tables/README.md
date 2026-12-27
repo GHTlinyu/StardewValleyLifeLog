@@ -419,3 +419,12 @@
     - `heart_points`（`INTEGER NOT NULL`）：事件条件要求的好感度点数（`f <NPC> <点数>`）
     - `heart_level_event`（`INTEGER NOT NULL`）：几心事件（`heart_points / 250` 向下取整，1 心 = 250 好感度点数；如 1000 点为 4 心事件）
   - 索引：`game_event_id`（非唯一索引）。
+- `PlayerOutfitChangedEventDetailTable.cs`：`player_outfit_changed_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `item_id`（`TEXT`，可空）：新装备物品 `QualifiedItemId`；脱下装备、槽位变空时为 `NULL`
+    - `item_name`（`TEXT`，可空）：新装备物品显示名称；脱下装备时为 `NULL`
+    - `previous_item_id`（`TEXT`，可空）：被替换或脱下的旧物品 `QualifiedItemId`；原槽位为空时为 `NULL`
+    - `previous_item_name`（`TEXT`，可空）：旧物品显示名称；原槽位为空时为 `NULL`
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。

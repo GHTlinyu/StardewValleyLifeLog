@@ -44,6 +44,7 @@
 | `npc_gift` | NPC 送礼 | `social` | `npc_gift_event_details` | 无 |
 | `npc_friendship_changed` | NPC 好感度变化 | `social` | `npc_friendship_changed_event_details` | 无 |
 | `npc_heart_event` | NPC 红心事件 | `social` | `npc_heart_event_details` | 无 |
+| `player_outfit_changed` | 玩家穿搭 | `hat`、`ring`、`clothes`、`shoes` | `player_outfit_changed_event_details` | 无 |
 
 除 `npc_heart_event_details` 为 1:N（多 NPC 事件写入多条）外，其余详情表均为 1:1（`game_event_id` 唯一索引）。
 
@@ -134,7 +135,7 @@ game_events (1)
 | 类别 | 表名 | 与 `game_events` 关系 |
 | --- | --- | --- |
 | 公共事件表 | `game_events` | 主表 |
-| 1:1 详情表 | 第 4 节每个事件列出的详情表（共 29 张） | `game_event_id` 唯一索引关联 `game_events.id` |
+| 1:1 详情表 | 第 4 节每个事件列出的详情表（共 30 张） | `game_event_id` 唯一索引关联 `game_events.id` |
 | 1:N 详情表 | `npc_heart_event_details`（多 NPC 群组红心事件一条事件对应多条详情） | `game_event_id` 非唯一索引关联 `game_events.id` |
 | 1:N 子表 | `hoe_digging_event_drops`、`fish_caught_event_treasures`、`tree_chopped_event_drops`、`ore_mined_event_drops`、`museum_donation_event_reward`、`quest_event_rewards`、`monster_defeated_event_drops`、`player_fainted_event_lost_items`、`milestone_event_rewards`、`bomb_explosion_event_destroyed_objects`、`bomb_explosion_event_drops`（共 11 张） | `game_event_id` 非唯一索引关联 `game_events.id` |
 
@@ -769,6 +770,24 @@ game_events (1)
 | `heart_points` | INTEGER | NOT NULL | 事件条件要求的好感度点数（`f <NPC> <点数>`） |
 | `heart_level_event` | INTEGER | NOT NULL | 几心事件（`heart_points / 250` 向下取整，1 心 = 250 好感度点数） |
 
+### 4.31 `player_outfit_changed` — 玩家穿搭
+
+- 关系：`game_events` 1:1 `player_outfit_changed_event_details`；无子表。
+- `game_events.category` 取值：`hat`（头饰）、`ring`（戒指）、`clothes`（衣服）、`shoes`（鞋子）；左右戒指都归 `ring`，上衣和裤子都归 `clothes`，不记录具体槽位，可通过 `item_id` / `previous_item_id` 的 `QualifiedItemId` 前缀区分（`(H)` 头饰、`(R)` 戒指、`(S)` 上衣、`(P)` 裤子、`(B)` 鞋子）。
+- 一次操作同时改变多个部位时，为每个变化的槽位各记录一条事件。
+- 穿戴、替换、脱下均记录：脱下时 `item_id` / `item_name` 为 `NULL`；原槽位为空时 `previous_item_id` / `previous_item_name` 为 `NULL`。
+
+#### `player_outfit_changed_event_details`
+
+| 字段 | 类型 | 约束/可空 | 说明 |
+| --- | --- | --- | --- |
+| `id` | INTEGER | PRIMARY KEY AUTOINCREMENT | 详情唯一 ID |
+| `game_event_id` | INTEGER | NOT NULL | 逻辑关联 `game_events.id` |
+| `item_id` | TEXT | 可空 | 新装备物品 `QualifiedItemId`；脱下装备、槽位变空时为 `NULL` |
+| `item_name` | TEXT | 可空 | 新装备物品显示名称；脱下装备时为 `NULL` |
+| `previous_item_id` | TEXT | 可空 | 被替换或脱下的旧物品 `QualifiedItemId`；原槽位为空时为 `NULL` |
+| `previous_item_name` | TEXT | 可空 | 旧物品显示名称；原槽位为空时为 `NULL` |
+
 ## 5. 枚举与取值汇总
 
 ### 5.1 `npc_friendship_changed_event_details.change_reason`
@@ -805,6 +824,7 @@ game_events (1)
 | `npc_gift_event_details.reaction` | `love`、`like`、`neutral`、`dislike`、`hate`、`special` | NPC 喜好反应；星之果实茶、接受花束/吊坠为 `special` |
 | `item_sold_event_details.channel` | `shop`、`shipping_bin` | 商店出售 / 出货箱出售 |
 | `game_events.category`（`crop_harvest`） | `crop`、`fruit`、`mushroom` | 农作物收获事件的收获类型：农作物（含巨型作物）/ 果树与茶树 / 蘑菇 |
+| `game_events.category`（`player_outfit_changed`） | `hat`、`ring`、`clothes`、`shoes` | 头饰 / 戒指 / 衣服 / 鞋子 |
 | `quest_event_details.status` | `completed`、`failed` | 任务完成 / 任务失败 |
 | `quest_event_rewards.reward_type` | `money`、`item`、`friendship`、`gems`、`mail`、`reset_event` | 金币 / 物品 / 好感度 / 宝石 / 邮件 / 重置事件 |
 | `milestone_event_rewards.reward_type` | `item`、`unlock` | 物品奖励 / 解锁类奖励 |
