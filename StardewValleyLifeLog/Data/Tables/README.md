@@ -442,3 +442,12 @@
     - `item_id`（`TEXT NOT NULL`）：放置的装饰品 `QualifiedItemId`（家具为 `(F)` 开头，壁纸为 `(WP)` 开头，地板为 `(FL)` 开头）
     - `item_name`（`TEXT NOT NULL`）：装饰品显示名称
   - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `PhoneCallEventDetailTable.cs`：`phone_call_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `npc_id`（`TEXT`，可空）：电话对象 NPC 内部名；来电无法识别身份时为 `NULL`
+    - `npc_name`（`TEXT`，可空）：电话对象 NPC 显示名；来电无法识别身份时为 `NULL`
+    - `action_id`（`TEXT NOT NULL`）：通话事项原始标识（外拨为游戏选项键或 `Saloon`/`AdventureGuild`，来电为 `Data/IncomingPhoneCalls` 原始键）
+    - `action_name`（`TEXT NOT NULL`）：通话事项固定中文名称
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。

@@ -817,3 +817,15 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
   - 家具（`Furniture` 及其子类）分类为 `furniture`；`Wallpaper` 按 `isFloor` 分为 `wallpaper`（壁纸）与 `flooring`（地板）；`item_id` 取物品 `QualifiedItemId`（前缀 `(F)`、`(WP)`、`(FL)`），`item_name` 取显示名称。
   - 覆盖从背包新放、家具目录购买后放置以及挪动已有家具后重新放下；拿起/移除不记录；房屋升级时的家具移动与新增（`moveObjectsForHouseUpgrade`、`setMapForUpgradeLevel` 等）不经过这两个入口，不记录。
   - 事件不携带瓦片坐标；`GameEvent.TileX` / `TileY` 由监听器取玩家所在瓦片 `Game1.player.TilePoint`，`LocationName` 取当前地图。
+
+### `PhoneCallPatches.cs`
+
+- **所属事件**：通电话事件（`phone_call`，`category = outgoing / incoming`）
+- **概要**：在 `GameLocation.answerDialogueAction(string, string[])` 执行后识别电话第二级事项选择，在 `DefaultPhoneHandler.TryHandleOutgoingCall(string)` 执行后识别无第二级事项的号码拨通，在 `Phone.HandleIncomingCall(string)` 执行后识别成功接听来电，并触发通电话事件。
+- **对外暴露的事件方法**：`PhoneCallOccurred`（`EventHandler<PhoneCallEventArgs>`），由 `PhoneCallEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏、本地玩家 `Game1.player` 存在时记录；在拨号或事项菜单中选择「挂断」、按 ESC/关闭菜单退出、拨通失败与来电未接听均不记录。
+  - 外拨 Robin（`Carpenter`）、Clint（`Blacksmith`）、Pierre（`SeedShop`）、Marnie（`AnimalShop`）：在第二级事项菜单选择具体事项时记录，`category = outgoing`，`action_id` 为游戏原始选项键（如 `Carpenter_HouseCost`、`SeedShop_CheckSeedStock`），`action_name` 为固定中文名称；被叫 NPC 通过选项键前缀的号码标识映射。
+  - 外拨 Gus（`Saloon`）与 Marlon（`AdventureGuild`）：没有第二级事项菜单，在 `TryHandleOutgoingCall` 返回 `true` 时立即记录，`action_id` 为原始号码键 `Saloon` / `AdventureGuild`，`action_name` 分别为 `询问营业与今日菜品` / `找回矿洞丢失物品`。
+  - 来电：在 `Phone.HandleIncomingCall` 返回 `true`（玩家成功接听响铃电话）时记录，`category = incoming`，`action_id` 为 `Data\IncomingPhoneCalls` 原始键（原版为 `0`~`7`），`action_name` 为固定中文主题；无法识别的键回退为来电显示名或原始键。来电人取 `Data\IncomingPhoneCalls` 的 `FromNpc` / `FromDisplayName`：有 `FromNpc` 时记录 `npc_id` 与显示名，仅有显示名（如 Bear）时 `npc_id` 为 `null`、`npc_name` 为显示名，无身份信息时均为 `null`。
+  - 事件不携带瓦片坐标；`GameEvent.TileX` / `TileY` 由监听器取玩家所在瓦片 `Game1.player.TilePoint`，`LocationName` 取当前地图。

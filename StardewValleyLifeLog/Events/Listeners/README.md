@@ -170,3 +170,8 @@
 
 - **监听事件源**：`HomeDecorationPatches.HomeDecorationPlaced`
 - **概要**：监听单人游戏中本地玩家在室内放置家具、壁纸或地板的事件，记录装修分类与放置的装饰品。
+
+### `PhoneCallEventListener.cs`
+
+- **监听事件源**：`PhoneCallPatches.PhoneCallOccurred`
+- **概要**：监听单人游戏中本地玩家完成电话外拨或接听来电的事件，记录通话方向、电话对象与通话事项。

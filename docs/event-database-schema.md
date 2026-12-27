@@ -47,6 +47,7 @@
 | `player_outfit_changed` | 玩家穿搭 | `hat`、`ring`、`clothes`、`shoes` | `player_outfit_changed_event_details` | 无 |
 | `tv_watched` | 看电视 | `entertainment` | `tv_watched_event_details` | 无 |
 | `home_decoration` | 装修 | `furniture`、`wallpaper`、`flooring` | `home_decoration_event_details` | 无 |
+| `phone_call` | 通电话 | `outgoing`、`incoming` | `phone_call_event_details` | 无 |
 
 除 `npc_heart_event_details` 为 1:N（多 NPC 事件写入多条）外，其余详情表均为 1:1（`game_event_id` 唯一索引）。
 
@@ -823,6 +824,29 @@ game_events (1)
 | `item_id` | TEXT | NOT NULL | 放置的装饰品 `QualifiedItemId`（家具 `(F)`、壁纸 `(WP)`、地板 `(FL)`） |
 | `item_name` | TEXT | NOT NULL | 装饰品显示名称 |
 
+### 4.34 `phone_call` — 通电话
+
+- 关系：`game_events` 1:1 `phone_call_event_details`；无子表。
+- `game_events.category` 取通话方向：`outgoing`（玩家外拨）、`incoming`（NPC 来电）。
+- 仅记录单人游戏中本地玩家完成的外拨与接听的来电；拨号或事项菜单中选择挂断、按 ESC/关闭菜单退出不记录；来电铃响未接听不记录。
+- 外拨：
+  - Robin（`Carpenter`）、Clint（`Blacksmith`）、Pierre（`SeedShop`）、Marnie（`AnimalShop`）：在第二级事项菜单选择具体事项时记录，`action_id` 为游戏原始选项键，`action_name` 为固定中文名称；`npc_id` / `npc_name` 为被叫 NPC 内部名与显示名。
+  - Gus（`Saloon`）、Marlon（`AdventureGuild`）：没有第二级事项菜单，拨通后立即记录，`action_id` 为电话菜单原始号码键 `Saloon` / `AdventureGuild`。
+- 来电：玩家成功接听响铃电话后记录；`action_id` 为 `Data/IncomingPhoneCalls` 原始键（原版为 `0`~`7`），`action_name` 为固定中文主题。
+  - 来电人取 `Data/IncomingPhoneCalls` 的 `FromNpc` / `FromDisplayName`：有 `FromNpc`（如 Vincent、Lewis、Pierre）时记录 `npc_id` 与 `npc_name`；只有显示名（如 Bear）时 `npc_id` 为 `NULL`、`npc_name` 为显示名；无法识别来电人（外语留言、HatMouse、诅咒娃娃、机器人等）时 `npc_id` 与 `npc_name` 均为 `NULL`。
+- `game_events.location_name` 与 `tile_x` / `tile_y` 取事件触发时玩家所在位置。
+
+#### `phone_call_event_details`
+
+| 字段 | 类型 | 约束/可空 | 说明 |
+| --- | --- | --- | --- |
+| `id` | INTEGER | PRIMARY KEY AUTOINCREMENT | 详情唯一 ID |
+| `game_event_id` | INTEGER | NOT NULL | 逻辑关联 `game_events.id` |
+| `npc_id` | TEXT | 可空 | 电话对象 NPC 内部名（外拨被叫 NPC / 来电来电人）；来电无法识别身份时为 `NULL` |
+| `npc_name` | TEXT | 可空 | 电话对象 NPC 显示名；来电无法识别身份时为 `NULL` |
+| `action_id` | TEXT | NOT NULL | 通话事项原始标识：外拨为游戏选项键（如 `Carpenter_HouseCost`）或 `Saloon` / `AdventureGuild`；来电为 `Data/IncomingPhoneCalls` 原始键（原版 `0`~`7`） |
+| `action_name` | TEXT | NOT NULL | 通话事项固定中文名称 |
+
 ## 5. 枚举与取值汇总
 
 ### 5.1 `npc_friendship_changed_event_details.change_reason`
@@ -861,6 +885,9 @@ game_events (1)
 | `game_events.category`（`crop_harvest`） | `crop`、`fruit`、`mushroom` | 农作物收获事件的收获类型：农作物（含巨型作物）/ 果树与茶树 / 蘑菇 |
 | `game_events.category`（`player_outfit_changed`） | `hat`、`ring`、`clothes`、`shoes` | 头饰 / 戒指 / 衣服 / 鞋子 |
 | `game_events.category`（`home_decoration`） | `furniture`、`wallpaper`、`flooring` | 家具 / 壁纸 / 地板 |
+| `game_events.category`（`phone_call`） | `outgoing`、`incoming` | 玩家外拨 / NPC 来电 |
+| `phone_call_event_details.action_id`（外拨） | `Carpenter_ShopStock`、`Carpenter_HouseCost`、`Carpenter_BuildingCost`、`Blacksmith_UpgradeCost`、`SeedShop_CheckSeedStock`、`AnimalShop_CheckAnimalPrices`、`Saloon`、`AdventureGuild` | 查看商店库存 / 查看房屋升级费用 / 查看建筑升级费用 / 查看工具升级费用 / 查看商店库存 / 查看家畜价格 / 询问营业与今日菜品 / 找回矿洞丢失物品（`action_name` 对应） |
+| `phone_call_event_details.action_id`（来电） | `0`、`1`、`2`、`3`、`4`、`5`、`6`、`7` | 询问农场有没有猪（Vincent）/ 关心农场近况（Lewis）/ 感谢光顾并宣传商店（Pierre）/ 听不懂的预录留言（外语留言）/ 感谢酱料（Bear）/ 推销帽子（HatMouse）/ 诡异低语（诅咒娃娃）/ Joja 退款骗局（机器人） |
 | `tv_watched_event_details.program_id` | `weather`、`fortune`、`livin_off_the_land`、`queen_of_sauce`、`fishing`、`cursed_doll`、`green_rain` | 天气预报 / 运势占卜 / 离地生活 / 酱料女皇 / 钓鱼频道 / `???` 诅咒娃娃频道 / 绿雨雪花屏；`program_name` 对应 `天气预报`、`运势占卜`、`离地生活`、`酱料女皇`、`钓鱼频道`、`???`、`绿雨雪花屏` |
 | `quest_event_details.status` | `completed`、`failed` | 任务完成 / 任务失败 |
 | `quest_event_rewards.reward_type` | `money`、`item`、`friendship`、`gems`、`mail`、`reset_event` | 金币 / 物品 / 好感度 / 宝石 / 邮件 / 重置事件 |

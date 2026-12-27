@@ -260,6 +260,13 @@ public class ModEntry : Mod
         );
         homeDecorationEventListener.Register();
 
+        var phoneCallEventListener = new PhoneCallEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        phoneCallEventListener.Register();
+
         Monitor.Log(
             "我的第一个 SMAPI MOD 加载成功！",
             LogLevel.Info
