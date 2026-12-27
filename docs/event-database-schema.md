@@ -4,7 +4,7 @@
 
 ## 0. 基本说明
 
-- 数据库文件：`life_log.db`，由 Mod 在游戏运行期间异步写入；每个事件对应 `game_events` 表中的一条记录，以及对应事件详情表和子表中的记录。
+- 数据库文件：`life_log.db`，由 Mod 在游戏运行期间异步写入；每个事件对应 `game_events` 表中的一条记录，有详情表或子表的事件还会写入对应详情表和子表记录（无详情表的事件如 `calendar_viewed` 仅写入 `game_events`）。
 - 数据库**没有建立 SQLite `FOREIGN KEY` 约束**，所有关联均通过 `game_event_id = game_events.id` 逻辑关联，需要在查询时手动关联。
 - SQLite 中的布尔值用整数 `0` / `1` 表示；品质使用游戏原始品质整数（常见值 `0` 普通、`1` 银、`2` 金、`4` 铱）。
 - `game_events.occurred_at` 为 `DATETIME`，Microsoft.Data.Sqlite 默认按 ISO 8601 文本存储；`game_day`、`game_time` 为游戏内文本。
@@ -48,6 +48,7 @@
 | `tv_watched` | 看电视 | `entertainment` | `tv_watched_event_details` | 无 |
 | `home_decoration` | 装修 | `furniture`、`wallpaper`、`flooring` | `home_decoration_event_details` | 无 |
 | `phone_call` | 通电话 | `outgoing`、`incoming` | `phone_call_event_details` | 无 |
+| `calendar_viewed` | 看日历 | `billboard`、`furniture` | 无 | 无 |
 
 除 `npc_heart_event_details` 为 1:N（多 NPC 事件写入多条）外，其余详情表均为 1:1（`game_event_id` 唯一索引）。
 
@@ -847,6 +848,13 @@ game_events (1)
 | `action_id` | TEXT | NOT NULL | 通话事项原始标识：外拨为游戏选项键（如 `Carpenter_HouseCost`）或 `Saloon` / `AdventureGuild`；来电为 `Data/IncomingPhoneCalls` 原始键（原版 `0`~`7`） |
 | `action_name` | TEXT | NOT NULL | 通话事项固定中文名称 |
 
+### 4.35 `calendar_viewed` — 看日历
+
+- 关系：仅记录 `game_events`，无详情表、无子表。
+- `game_events.category` 取值：`billboard`（镇上公告栏日历）、`furniture`（日历家具 `(F)1402`）。
+- 仅记录单人游戏中本地玩家打开日历菜单：覆盖镇上公告栏日历与点击日历家具两种入口；每次打开记录一条，点击具体日期、关闭日历不额外记录；公告栏的每日任务板（`Billboard 3`）与窗口大小调整重建日历菜单不记录。
+- `game_events.location_name` 与 `tile_x` / `tile_y` 取事件触发时玩家所在位置。
+
 ## 5. 枚举与取值汇总
 
 ### 5.1 `npc_friendship_changed_event_details.change_reason`
@@ -888,6 +896,7 @@ game_events (1)
 | `game_events.category`（`phone_call`） | `outgoing`、`incoming` | 玩家外拨 / NPC 来电 |
 | `phone_call_event_details.action_id`（外拨） | `Carpenter_ShopStock`、`Carpenter_HouseCost`、`Carpenter_BuildingCost`、`Blacksmith_UpgradeCost`、`SeedShop_CheckSeedStock`、`AnimalShop_CheckAnimalPrices`、`Saloon`、`AdventureGuild` | 查看商店库存 / 查看房屋升级费用 / 查看建筑升级费用 / 查看工具升级费用 / 查看商店库存 / 查看家畜价格 / 询问营业与今日菜品 / 找回矿洞丢失物品（`action_name` 对应） |
 | `phone_call_event_details.action_id`（来电） | `0`、`1`、`2`、`3`、`4`、`5`、`6`、`7` | 询问农场有没有猪（Vincent）/ 关心农场近况（Lewis）/ 感谢光顾并宣传商店（Pierre）/ 听不懂的预录留言（外语留言）/ 感谢酱料（Bear）/ 推销帽子（HatMouse）/ 诡异低语（诅咒娃娃）/ Joja 退款骗局（机器人） |
+| `game_events.category`（`calendar_viewed`） | `billboard`、`furniture` | 镇上公告栏日历 / 日历家具 |
 | `tv_watched_event_details.program_id` | `weather`、`fortune`、`livin_off_the_land`、`queen_of_sauce`、`fishing`、`cursed_doll`、`green_rain` | 天气预报 / 运势占卜 / 离地生活 / 酱料女皇 / 钓鱼频道 / `???` 诅咒娃娃频道 / 绿雨雪花屏；`program_name` 对应 `天气预报`、`运势占卜`、`离地生活`、`酱料女皇`、`钓鱼频道`、`???`、`绿雨雪花屏` |
 | `quest_event_details.status` | `completed`、`failed` | 任务完成 / 任务失败 |
 | `quest_event_rewards.reward_type` | `money`、`item`、`friendship`、`gems`、`mail`、`reset_event` | 金币 / 物品 / 好感度 / 宝石 / 邮件 / 重置事件 |

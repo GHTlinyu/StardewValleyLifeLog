@@ -55,3 +55,4 @@
 - `TvWatchedEventArgs.cs`：看电视事件数据 `TvWatchedEventArgs`，保存节目英文标识 `ProgramId`（`weather`、`fortune`、`livin_off_the_land`、`queen_of_sauce`、`fishing`、`cursed_doll`、`green_rain`）与固定中文显示名称 `ProgramName`，由看电视补丁创建并传给 `TvWatchedEventListener`。
 - `HomeDecorationEventArgs.cs`：装修事件数据 `HomeDecorationEventArgs`，保存装修分类 `Category`（`furniture`、`wallpaper`、`flooring`）与装饰品的 `ItemId`（`QualifiedItemId`）、`ItemName`（显示名称），由装修补丁创建并传给 `HomeDecorationEventListener`。
 - `PhoneCallEventArgs.cs`：通电话事件数据 `PhoneCallEventArgs`，保存通话方向 `Category`（`outgoing`、`incoming`）、电话对象 `NpcId` / `NpcName`（来电无法识别身份时为 `null`）与通话事项 `ActionId` / `ActionName`，由通电话补丁创建并传给 `PhoneCallEventListener`。
+- `CalendarViewedEventArgs.cs`：看日历事件数据 `CalendarViewedEventArgs`，保存打开日历的来源分类 `Category`（`billboard`、`furniture`），由看日历补丁创建并传给 `CalendarViewedEventListener`。

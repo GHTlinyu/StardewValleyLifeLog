@@ -1803,4 +1803,20 @@ internal sealed class GameEventService
         };
         return PhoneCallEventDetailRepository.Insert(detail, Monitor) != 0;
     }
+
+    /// <summary>将事件数据加入异步写入队列，由后台写入线程写入数据库。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <returns>入队成功返回 <c>true</c>；队列已满或已关闭导致事件丢弃时返回 <c>false</c>。</returns>
+    public bool SaveCalendarViewedEvent(GameEvent gameEvent)
+    {
+        return EnqueueWrite(gameEvent.EventType, () => WriteCalendarViewedEvent(gameEvent));
+    }
+
+    /// <summary>保存一条看日历事件（仅写入通用事件表，无详情表）。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <returns>通用事件写入成功返回 <c>true</c>；写入失败返回 <c>false</c>。</returns>
+    private bool WriteCalendarViewedEvent(GameEvent gameEvent)
+    {
+        return GameEventRepository.Insert(gameEvent, Monitor) != 0;
+    }
 }

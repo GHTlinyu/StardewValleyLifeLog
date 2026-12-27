@@ -829,3 +829,14 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
   - 外拨 Gus（`Saloon`）与 Marlon（`AdventureGuild`）：没有第二级事项菜单，在 `TryHandleOutgoingCall` 返回 `true` 时立即记录，`action_id` 为原始号码键 `Saloon` / `AdventureGuild`，`action_name` 分别为 `询问营业与今日菜品` / `找回矿洞丢失物品`。
   - 来电：在 `Phone.HandleIncomingCall` 返回 `true`（玩家成功接听响铃电话）时记录，`category = incoming`，`action_id` 为 `Data\IncomingPhoneCalls` 原始键（原版为 `0`~`7`），`action_name` 为固定中文主题；无法识别的键回退为来电显示名或原始键。来电人取 `Data\IncomingPhoneCalls` 的 `FromNpc` / `FromDisplayName`：有 `FromNpc` 时记录 `npc_id` 与显示名，仅有显示名（如 Bear）时 `npc_id` 为 `null`、`npc_name` 为显示名，无身份信息时均为 `null`。
   - 事件不携带瓦片坐标；`GameEvent.TileX` / `TileY` 由监听器取玩家所在瓦片 `Game1.player.TilePoint`，`LocationName` 取当前地图。
+
+### `CalendarViewedPatches.cs`
+
+- **所属事件**：看日历事件（`calendar_viewed`，`category = billboard / furniture`）
+- **概要**：在 `GameLocation.performAction(string[], Farmer, Location)` 与 `Furniture.checkForAction(Farmer, bool)` 执行后检测本地玩家打开日历菜单并触发看日历事件。
+- **对外暴露的事件方法**：`CalendarViewed`（`EventHandler<CalendarViewedEventArgs>`），由 `CalendarViewedEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅处理单人游戏且为本地玩家 `Game1.player`；`performAction` 仅在 `action[0] == "Billboard"`、非每日任务板参数 `"3"` 且返回 `true` 时记录为 `billboard`；每日任务板（`Billboard 3`）不记录。
+  - `Furniture.checkForAction` 仅在点击日历家具 `(F)1402`、`justCheckingForActivity` 为 `false` 且返回 `true` 时记录为 `furniture`；其他家具与仅检查互动不记录。
+  - 每次打开日历菜单记录一条；点击具体日期、关闭日历不触发；窗口大小调整重建 `Billboard` 菜单不经过上述入口，不重复记录。
+  - 事件不携带瓦片坐标；`GameEvent.TileX` / `TileY` 由监听器取玩家所在瓦片 `Game1.player.TilePoint`，`LocationName` 取当前地图。

@@ -175,3 +175,8 @@
 
 - **监听事件源**：`PhoneCallPatches.PhoneCallOccurred`
 - **概要**：监听单人游戏中本地玩家完成电话外拨或接听来电的事件，记录通话方向、电话对象与通话事项。
+
+### `CalendarViewedEventListener.cs`
+
+- **监听事件源**：`CalendarViewedPatches.CalendarViewed`
+- **概要**：监听单人游戏中本地玩家打开日历的事件，记录打开日历的来源（镇上公告栏日历或日历家具）。
