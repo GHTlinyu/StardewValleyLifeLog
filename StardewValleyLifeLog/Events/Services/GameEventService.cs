@@ -1733,4 +1733,38 @@ internal sealed class GameEventService
         };
         return TvWatchedEventDetailRepository.Insert(detail, Monitor) != 0;
     }
+
+    /// <summary>将事件数据加入异步写入队列，由后台写入线程写入数据库。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">事件明细数据。</param>
+    /// <returns>入队成功返回 <c>true</c>；队列已满或已关闭导致事件丢弃时返回 <c>false</c>。</returns>
+    public bool SaveHomeDecorationEvent(GameEvent gameEvent, HomeDecorationEventArgs eventArgs)
+    {
+        return EnqueueWrite(gameEvent.EventType, () => WriteHomeDecorationEvent(gameEvent, eventArgs));
+    }
+
+    /// <summary>保存一条装修事件及其详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">装修事件数据。</param>
+    /// <returns>通用事件与装修详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    private bool WriteHomeDecorationEvent(GameEvent gameEvent, HomeDecorationEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 home_decoration_event_details 写入（EventType={gameEvent.EventType}，Category={gameEvent.Category}，ItemId={eventArgs.ItemId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        HomeDecorationEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            ItemId = eventArgs.ItemId,
+            ItemName = eventArgs.ItemName,
+        };
+        return HomeDecorationEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
 }

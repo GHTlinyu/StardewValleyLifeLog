@@ -46,6 +46,7 @@
 | `npc_heart_event` | NPC 红心事件 | `social` | `npc_heart_event_details` | 无 |
 | `player_outfit_changed` | 玩家穿搭 | `hat`、`ring`、`clothes`、`shoes` | `player_outfit_changed_event_details` | 无 |
 | `tv_watched` | 看电视 | `entertainment` | `tv_watched_event_details` | 无 |
+| `home_decoration` | 装修 | `furniture`、`wallpaper`、`flooring` | `home_decoration_event_details` | 无 |
 
 除 `npc_heart_event_details` 为 1:N（多 NPC 事件写入多条）外，其余详情表均为 1:1（`game_event_id` 唯一索引）。
 
@@ -136,7 +137,7 @@ game_events (1)
 | 类别 | 表名 | 与 `game_events` 关系 |
 | --- | --- | --- |
 | 公共事件表 | `game_events` | 主表 |
-| 1:1 详情表 | 第 4 节每个事件列出的详情表（共 31 张） | `game_event_id` 唯一索引关联 `game_events.id` |
+| 1:1 详情表 | 第 4 节每个事件列出的详情表 | `game_event_id` 唯一索引关联 `game_events.id` |
 | 1:N 详情表 | `npc_heart_event_details`（多 NPC 群组红心事件一条事件对应多条详情） | `game_event_id` 非唯一索引关联 `game_events.id` |
 | 1:N 子表 | `hoe_digging_event_drops`、`fish_caught_event_treasures`、`tree_chopped_event_drops`、`ore_mined_event_drops`、`museum_donation_event_reward`、`quest_event_rewards`、`monster_defeated_event_drops`、`player_fainted_event_lost_items`、`milestone_event_rewards`、`bomb_explosion_event_destroyed_objects`、`bomb_explosion_event_drops`（共 11 张） | `game_event_id` 非唯一索引关联 `game_events.id` |
 
@@ -805,6 +806,23 @@ game_events (1)
 | `program_id` | TEXT | NOT NULL | 节目英文标识（`weather`、`fortune`、`livin_off_the_land`、`queen_of_sauce`、`fishing`、`cursed_doll`、`green_rain`） |
 | `program_name` | TEXT | NOT NULL | 节目固定中文显示名称（`天气预报`、`运势占卜`、`离地生活`、`酱料女皇`、`钓鱼频道`、`???`、`绿雨雪花屏`） |
 
+### 4.33 `home_decoration` — 装修
+
+- 关系：`game_events` 1:1 `home_decoration_event_details`；无子表。
+- `game_events.category` 取值：`furniture`（家具）、`wallpaper`（壁纸）、`flooring`（地板）；可通过 `item_id` 的 `QualifiedItemId` 前缀进一步区分具体类型（`(F)` 家具、`(WP)` 壁纸、`(FL)` 地板）。
+- 仅记录单人游戏中本地玩家在所有室内地点（`Location.IsOutdoors == false`）成功放置家具、壁纸或地板；户外放置、放置失败、拿起或移除不记录；房屋升级时的家具移动与新增不记录。
+- 每次成功放置记录一条事件；挪动已有家具后重新放下也按放置记录；替换已有壁纸或地板同样记录新放置的装饰品，不记录旧值。
+- `game_events.location_name` 为所在室内地点；`game_events.tile_x` / `tile_y` 取玩家所在瓦片坐标（与其他默认事件一致，不记录装饰品目标瓦片）。
+
+#### `home_decoration_event_details`
+
+| 字段 | 类型 | 约束/可空 | 说明 |
+| --- | --- | --- | --- |
+| `id` | INTEGER | PRIMARY KEY AUTOINCREMENT | 详情唯一 ID |
+| `game_event_id` | INTEGER | NOT NULL | 逻辑关联 `game_events.id` |
+| `item_id` | TEXT | NOT NULL | 放置的装饰品 `QualifiedItemId`（家具 `(F)`、壁纸 `(WP)`、地板 `(FL)`） |
+| `item_name` | TEXT | NOT NULL | 装饰品显示名称 |
+
 ## 5. 枚举与取值汇总
 
 ### 5.1 `npc_friendship_changed_event_details.change_reason`
@@ -842,6 +860,7 @@ game_events (1)
 | `item_sold_event_details.channel` | `shop`、`shipping_bin` | 商店出售 / 出货箱出售 |
 | `game_events.category`（`crop_harvest`） | `crop`、`fruit`、`mushroom` | 农作物收获事件的收获类型：农作物（含巨型作物）/ 果树与茶树 / 蘑菇 |
 | `game_events.category`（`player_outfit_changed`） | `hat`、`ring`、`clothes`、`shoes` | 头饰 / 戒指 / 衣服 / 鞋子 |
+| `game_events.category`（`home_decoration`） | `furniture`、`wallpaper`、`flooring` | 家具 / 壁纸 / 地板 |
 | `tv_watched_event_details.program_id` | `weather`、`fortune`、`livin_off_the_land`、`queen_of_sauce`、`fishing`、`cursed_doll`、`green_rain` | 天气预报 / 运势占卜 / 离地生活 / 酱料女皇 / 钓鱼频道 / `???` 诅咒娃娃频道 / 绿雨雪花屏；`program_name` 对应 `天气预报`、`运势占卜`、`离地生活`、`酱料女皇`、`钓鱼频道`、`???`、`绿雨雪花屏` |
 | `quest_event_details.status` | `completed`、`failed` | 任务完成 / 任务失败 |
 | `quest_event_rewards.reward_type` | `money`、`item`、`friendship`、`gems`、`mail`、`reset_event` | 金币 / 物品 / 好感度 / 宝石 / 邮件 / 重置事件 |

@@ -253,6 +253,13 @@ public class ModEntry : Mod
         );
         tvWatchedEventListener.Register();
 
+        var homeDecorationEventListener = new HomeDecorationEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        homeDecorationEventListener.Register();
+
         Monitor.Log(
             "我的第一个 SMAPI MOD 加载成功！",
             LogLevel.Info

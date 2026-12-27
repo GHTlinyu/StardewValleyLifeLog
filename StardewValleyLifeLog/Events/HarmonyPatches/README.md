@@ -806,3 +806,14 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
   - 频道回答映射：`Weather` → `weather`（天气预报）、`Fortune` → `fortune`（运势占卜）、`Livin'` → `livin_off_the_land`（离地生活）、`The` → `queen_of_sauce`（酱料女皇，周日新菜谱与周三重播合并）、`Fishing` → `fishing`（钓鱼频道）、`???` → `cursed_doll`（`???`）。
   - 绿雨天 `Game1.IsGreenRainingHere()` 为 `true` 时，除 `(Leave)` 外选择任意频道选项都按实际播放的绿雨雪花屏记录：`program_id = green_rain`、`program_name = 绿雨雪花屏`；绿雨天选择 `(Leave)` 仍不记录。
   - 同一天重复观看同一频道每次记录一条；不记录节目内容文本，仅通过通用事件 `game_time` 记录观看时间。
+
+### `HomeDecorationPatches.cs`
+
+- **所属事件**：装修事件（`home_decoration`，`category = furniture / wallpaper / flooring`）
+- **概要**：在 `Furniture.placementAction(GameLocation, int, int, Farmer)` 与 `Wallpaper.placementAction(GameLocation, int, int, Farmer)` 执行后检测本地玩家在室内成功放置家具、壁纸或地板并触发事件。
+- **对外暴露的事件方法**：`HomeDecorationPlaced`（`EventHandler<HomeDecorationEventArgs>`），由 `HomeDecorationEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏、本地玩家 `Game1.player`、当前所在地点为室内（`location.IsOutdoors == false`）且 `placementAction` 返回 `true` 时触发；户外放置、放置失败、非本地玩家与其他地点放置不记录。
+  - 家具（`Furniture` 及其子类）分类为 `furniture`；`Wallpaper` 按 `isFloor` 分为 `wallpaper`（壁纸）与 `flooring`（地板）；`item_id` 取物品 `QualifiedItemId`（前缀 `(F)`、`(WP)`、`(FL)`），`item_name` 取显示名称。
+  - 覆盖从背包新放、家具目录购买后放置以及挪动已有家具后重新放下；拿起/移除不记录；房屋升级时的家具移动与新增（`moveObjectsForHouseUpgrade`、`setMapForUpgradeLevel` 等）不经过这两个入口，不记录。
+  - 事件不携带瓦片坐标；`GameEvent.TileX` / `TileY` 由监听器取玩家所在瓦片 `Game1.player.TilePoint`，`LocationName` 取当前地图。

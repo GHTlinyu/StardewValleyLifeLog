@@ -165,3 +165,8 @@
 
 - **监听事件源**：`TvWatchedPatches.TvWatched`
 - **概要**：监听单人游戏中本地玩家选择电视节目的事件，记录观看的电视节目。
+
+### `HomeDecorationEventListener.cs`
+
+- **监听事件源**：`HomeDecorationPatches.HomeDecorationPlaced`
+- **概要**：监听单人游戏中本地玩家在室内放置家具、壁纸或地板的事件，记录装修分类与放置的装饰品。

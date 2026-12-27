@@ -48,6 +48,7 @@
 - `NpcHeartEventDetailRepository.cs`：NPC 红心事件详情表 `npc_heart_event_details` 的仓储。`Insert(NpcHeartEventDetail, IMonitor)` 插入一条红心事件详情并返回新生成的 `npc_heart_event_details.id`，失败返回 `0`；多 NPC 群组事件由服务逐条插入。
 - `PlayerOutfitChangedEventDetailRepository.cs`：玩家穿搭事件详情表 `player_outfit_changed_event_details` 的仓储。`Insert(PlayerOutfitChangedEventDetail, IMonitor)` 插入一条玩家穿搭详情并返回新生成的 `player_outfit_changed_event_details.id`，失败返回 `0`；可空字段为 `null` 时写入 `NULL`。
 - `TvWatchedEventDetailRepository.cs`：看电视事件详情表 `tv_watched_event_details` 的仓储。`Insert(TvWatchedEventDetail, IMonitor)` 插入一条看电视详情并返回新生成的 `tv_watched_event_details.id`，失败返回 `0`。
+- `HomeDecorationEventDetailRepository.cs`：装修事件详情表 `home_decoration_event_details` 的仓储。`Insert(HomeDecorationEventDetail, IMonitor)` 插入一条装修详情并返回新生成的 `home_decoration_event_details.id`，失败返回 `0`。
 
 ## 错误处理
 
