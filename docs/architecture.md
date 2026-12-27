@@ -36,7 +36,7 @@
 | Harmony 补丁 | `StardewValleyLifeLog/Events/HarmonyPatches/` | 仅在 SMAPI 未提供所需 API 时通过 Harmony 补充事件，详见 `StardewValleyLifeLog/Events/HarmonyPatches/README.md` |
 | 事件服务 | `StardewValleyLifeLog/Events/Services/` | 事件异步队列等服务，详见 `StardewValleyLifeLog/Events/Services/README.md` |
 | 事件模型 | `StardewValleyLifeLog/Events/Models/` | 事件数据结构：共用事件模型 `GameEvent`（映射 `game_events` 表）与各事件详细数据模型，详见 `StardewValleyLifeLog/Events/Models/README.md` |
-| 事件工具 | `StardewValleyLifeLog/Events/Utils/` | 事件固定上下文、天气、运势与坐标读取工具，详见 `StardewValleyLifeLog/Events/Utils/README.md` |
+| 事件工具 | `StardewValleyLifeLog/Events/Utils/` | 详见 `StardewValleyLifeLog/Events/Utils/README.md` |
 | 数据 | `StardewValleyLifeLog/Data/` | 数据库访问入口，详见 `StardewValleyLifeLog/Data/README.md` |
 | 数据实体 | `StardewValleyLifeLog/Data/Entity/` | 数据库表对应的持久化实体模型，详见 `StardewValleyLifeLog/Data/Entity/README.md` |
 | 数据仓储 | `StardewValleyLifeLog/Data/Repositories/` | 数据读写，详见 `StardewValleyLifeLog/Data/Repositories/README.md` |
@@ -45,10 +45,12 @@
 ## 事件记录模型
 
 - Mod 程序架构采用事件监听记录模型：监听器捕获游戏事件后，将其记录为结构化事件数据并持久化。
+- 所有事件仅在单人游戏中记录：多人联机（`Context.IsMultiplayer` 为 `true`）时监听器忽略事件，事件服务也不入队写入。
 - 事件数据结构拆分为两部分：
   - **共用事件模型**：记录事件类型、发生时间、发生地点（位置/坐标）等所有事件共用的数据，已定义为 `Events/Models/GameEvent.cs`（对应 `game_events` 表）。
   - **事件详细数据模型**：记录具体事件的详细事由，每种事件各自定义详细数据模型（例如：当前 NPC 对话事件对应 `npc_dialogue_event_details` 表）。
-- 共用事件模型与事件详细数据模型是一一对应关系：一条共用事件记录对应一条该事件的详细数据记录；事件详细数据模型通过 `GameEventId` 与共用事件模型的 `Id`（`game_events.id`）关联。
+- 共用事件模型与事件详细数据模型通常是一一对应关系：一条共用事件记录对应一条该事件的详细数据记录；若事件天然涉及多个对象（如 NPC 红心事件的多 NPC 群组事件），一条共用事件记录可对应多条详细数据记录。事件详细数据模型通过 `GameEventId` 与共用事件模型的 `Id`（`game_events.id`）关联。
+- 没有额外详情的事件（如看日历事件 `calendar_viewed`）不建详情表，仅写入共用事件表 `game_events`。
 - 后续新建事件的结构都按上述“共用事件模型 + 事件详细数据模型”的方式开发。
 
 ## 数据流

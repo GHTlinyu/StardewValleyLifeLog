@@ -50,6 +50,8 @@ internal sealed class ForageCollectedEventListener
 
         ForagePickupPatches.ForageCollected += OnForageCollected;
         WildBushForagePatches.ForageCollected += OnForageCollected;
+        GrassHayHarvestPatches.ForageCollected += OnForageCollected;
+        WeedFiberHarvestPatches.ForageCollected += OnForageCollected;
         _isRegistered = true;
     }
 
@@ -63,12 +65,19 @@ internal sealed class ForageCollectedEventListener
 
         ForagePickupPatches.ForageCollected -= OnForageCollected;
         WildBushForagePatches.ForageCollected -= OnForageCollected;
+        GrassHayHarvestPatches.ForageCollected -= OnForageCollected;
+        WeedFiberHarvestPatches.ForageCollected -= OnForageCollected;
         _isRegistered = false;
     }
 
     /// <summary>采集完成时映射为 <see cref="GameEvent"/>、输出日志并写入数据库。</summary>
     private void OnForageCollected(object? sender, ForageCollectedEventArgs e)
     {
+        if (Context.IsMultiplayer)
+        {
+            return;
+        }
+
         GameEvent gameEvent = CreateGameEvent(e);
 
         Monitor.Log(

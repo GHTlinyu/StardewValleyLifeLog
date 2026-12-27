@@ -8,7 +8,7 @@
   - 字段：
     - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：事件唯一 ID
     - `event_type`（`TEXT NOT NULL`）：事件类型，如 `item_purchased`
-    - `category`（`TEXT NOT NULL`）：行为分类，如 `economy`、`combat`，或锄头挖掘事件的 `tillage`、`artifact_spot`、`wild_digging`、`empty_dig`
+    - `category`（`TEXT NOT NULL`）：行为分类，如 `economy`、`combat`
     - `save_id`（`TEXT NOT NULL`）：所属存档
     - `game_day`（`TEXT NOT NULL`）：所属游戏日期
     - `game_time`（`TEXT NOT NULL`）：游戏内时间
@@ -135,8 +135,7 @@
   - 字段：
     - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
     - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
-    - `harvest_type`（`TEXT NOT NULL`）：收获类型（`crop`、`fruit`、`mushroom`、`hay`、`fiber`）
-    - `item_id`（`TEXT NOT NULL`）：实际获得物品的 `QualifiedItemId`；干草为 `(O)178`，纤维为 `(O)771`
+    - `item_id`（`TEXT NOT NULL`）：实际获得物品的 `QualifiedItemId`
     - `item_name`（`TEXT NOT NULL`）：物品显示名称
     - `quantity`（`INTEGER NOT NULL`）：本次成功操作实际获得数量
     - `quality`（`INTEGER NOT NULL`）：游戏原始品质整数；没有品质时为 0
@@ -167,7 +166,7 @@
   - 字段：
     - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
     - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
-    - `item_id`（`TEXT NOT NULL`）：实际获得物品的 `QualifiedItemId`
+    - `item_id`（`TEXT NOT NULL`）：实际获得物品的 `QualifiedItemId`；干草为 `(O)178`，纤维为 `(O)771`
     - `item_name`（`TEXT NOT NULL`）：物品显示名称
     - `quantity`（`INTEGER NOT NULL`）：本次实际获得数量
     - `quality`（`INTEGER NOT NULL`）：游戏原始品质整数；没有品质时为 0
@@ -410,4 +409,45 @@
     - `friendship_after`（`INTEGER NOT NULL`）：变化后好感度点数
     - `friendship_change`（`INTEGER NOT NULL`）：实际好感度变化值（变化后减变化前，可为负）
     - `change_reason`（`TEXT NOT NULL`）：变化来源（英文）：`talk`（每日首次对话、子女对话）、`gift`（送礼）、`bouquet`（接受花束）、`engagement`（接受求婚）、`proposal_rejected`（求婚被拒）、`kiss`（亲吻配偶）、`quest`（任务奖励）、`special_order`（特别订单好感奖励）、`event`（事件脚本与对话选项）、`festival`（节日活动）、`trash_can`（翻垃圾桶被看到）、`slingshot`（弹弓击中 NPC）、`spouse_jealousy`（配偶嫉妒）、`spouse_monster`（配偶击杀农舍怪物）、`mail`（社区中心公告板感谢信）、`trigger_action`（触发器行动 `AddFriendshipPoints`）、`daily_decay`（每日未对话自动衰减）、`weekly_gift_bonus`（每周送礼次数奖励）、`breakup`（枯萎花束分手）、`divorce`（离婚清零）、`house_upgrade`（潘姆房屋升级奖励）、`other`（其他未归类来源）
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `NpcHeartEventDetailTable.cs`：`npc_heart_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束；多 NPC 群组红心事件一条通用事件可对应多条详情记录
+    - `npc_id`（`TEXT NOT NULL`）：NPC 内部名称
+    - `npc_name`（`TEXT NOT NULL`）：NPC 显示名称
+    - `heart_points`（`INTEGER NOT NULL`）：事件条件要求的好感度点数（`f <NPC> <点数>`）
+    - `heart_level_event`（`INTEGER NOT NULL`）：几心事件（`heart_points / 250` 向下取整，1 心 = 250 好感度点数；如 1000 点为 4 心事件）
+  - 索引：`game_event_id`（非唯一索引）。
+- `PlayerOutfitChangedEventDetailTable.cs`：`player_outfit_changed_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `item_id`（`TEXT`，可空）：新装备物品 `QualifiedItemId`；脱下装备、槽位变空时为 `NULL`
+    - `item_name`（`TEXT`，可空）：新装备物品显示名称；脱下装备时为 `NULL`
+    - `previous_item_id`（`TEXT`，可空）：被替换或脱下的旧物品 `QualifiedItemId`；原槽位为空时为 `NULL`
+    - `previous_item_name`（`TEXT`，可空）：旧物品显示名称；原槽位为空时为 `NULL`
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `TvWatchedEventDetailTable.cs`：`tv_watched_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `program_id`（`TEXT NOT NULL`）：节目英文标识（`weather`、`fortune`、`livin_off_the_land`、`queen_of_sauce`、`fishing`、`cursed_doll`、`green_rain`）
+    - `program_name`（`TEXT NOT NULL`）：节目固定中文显示名称（`天气预报`、`运势占卜`、`离地生活`、`酱料女皇`、`钓鱼频道`、`???`、`绿雨雪花屏`）
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `HomeDecorationEventDetailTable.cs`：`home_decoration_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `item_id`（`TEXT NOT NULL`）：放置的装饰品 `QualifiedItemId`（家具为 `(F)` 开头，壁纸为 `(WP)` 开头，地板为 `(FL)` 开头）
+    - `item_name`（`TEXT NOT NULL`）：装饰品显示名称
+  - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。
+- `PhoneCallEventDetailTable.cs`：`phone_call_event_details` 表的建表 SQL（`CreateTableSql`）与索引 SQL（`CreateIndexSqls`）。
+  - 字段：
+    - `id`（`INTEGER PRIMARY KEY AUTOINCREMENT`）：详情唯一 ID
+    - `game_event_id`（`INTEGER NOT NULL`）：逻辑关联 `game_events.id`，不建 SQLite `FOREIGN KEY` 约束
+    - `npc_id`（`TEXT`，可空）：电话对象 NPC 内部名；来电无法识别身份时为 `NULL`
+    - `npc_name`（`TEXT`，可空）：电话对象 NPC 显示名；来电无法识别身份时为 `NULL`
+    - `action_id`（`TEXT NOT NULL`）：通话事项原始标识（外拨为游戏选项键或 `Saloon`/`AdventureGuild`，来电为 `Data/IncomingPhoneCalls` 原始键）
+    - `action_name`（`TEXT NOT NULL`）：通话事项固定中文名称
   - 索引：`game_event_id`（唯一索引，一一对应 `game_events` 中的一条记录）。

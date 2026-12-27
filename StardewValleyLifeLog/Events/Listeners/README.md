@@ -2,6 +2,8 @@
 
 事件监听器模块：负责订阅 SMAPI / 游戏事件，并将需要记录的事件交给事件服务处理。
 
+- 所有事件仅在单人游戏中记录；多人联机（`Context.IsMultiplayer` 为 `true`）时监听器直接忽略事件。
+
 ## 文件
 
 ### `NpcDialogueEventListener.cs`
@@ -56,8 +58,8 @@
 
 ### `CropHarvestEventListener.cs`
 
-- **监听事件源**：`CropHarvestPatches.CropHarvested`、`GiantCropHarvestPatches.CropHarvested`、`FruitTreeHarvestPatches.CropHarvested`、`TeaBushHarvestPatches.CropHarvested`、`GrassHayHarvestPatches.CropHarvested`、`WeedFiberHarvestPatches.CropHarvested`、`MushroomHarvestPatches.CropHarvested`
-- **概要**：监听农作物收获事件，记录农作物、果树、茶树、蘑菇、干草与纤维的收获产物、数量、品质与收获瓦片坐标。
+- **监听事件源**：`CropHarvestPatches.CropHarvested`、`GiantCropHarvestPatches.CropHarvested`、`FruitTreeHarvestPatches.CropHarvested`、`TeaBushHarvestPatches.CropHarvested`、`MushroomHarvestPatches.CropHarvested`
+- **概要**：监听农作物收获事件，记录农作物、果树、茶树与蘑菇的收获产物、数量、品质与收获瓦片坐标。
 
 ### `FishCaughtEventListener.cs`
 
@@ -66,8 +68,8 @@
 
 ### `ForageCollectedEventListener.cs`
 
-- **监听事件源**：`ForagePickupPatches.ForageCollected`、`WildBushForagePatches.ForageCollected`
-- **概要**：监听采集事件，记录采集获得的物品、数量与品质。
+- **监听事件源**：`ForagePickupPatches.ForageCollected`、`WildBushForagePatches.ForageCollected`、`GrassHayHarvestPatches.ForageCollected`、`WeedFiberHarvestPatches.ForageCollected`
+- **概要**：监听采集事件，记录采集获得的物品、数量与品质（来源含地面采集物、野生灌木野果、干草与纤维）。
 
 ### `TreeChoppedEventListener.cs`
 
@@ -127,7 +129,7 @@
 ### `AnimalProduceCollectedEventListener.cs`
 
 - **监听事件源**：`MilkPailHarvestPatches.AnimalProduceCollected`、`ShearsHarvestPatches.AnimalProduceCollected`、`AnimalProduceGroundPatches.AnimalProduceCollected`、`AutoGrabberHarvestPatches.AnimalProduceCollected`
-- **概要**：监听单人游戏中的家畜产物收集事件，记录本地玩家通过工具收取、拾取地面过夜产物或从自动采集器箱子取出物品所获得的产物。
+- **概要**：监听单人游戏中的家畜产物收集事件，记录本地玩家通过工具收取、拾取地面过夜产物或松露、或从自动采集器箱子取出物品所获得的产物。
 
 ### `SkillLevelUpEventListener.cs`
 
@@ -148,3 +150,33 @@
 
 - **监听事件源**：`NpcFriendshipChangePatches.NpcFriendshipChanged`
 - **概要**：监听单人游戏中的 NPC 好感度变化事件，记录好感度变化前后的点数、实际变化值与变化来源。
+
+### `NpcHeartEventEventListener.cs`
+
+- **监听事件源**：`NpcHeartEventPatches.NpcHeartEventStarted`
+- **概要**：监听单人游戏中本地玩家触发的 NPC 红心事件，记录参与 NPC 及其好感度门槛点数与对应心级。
+
+### `PlayerOutfitChangedEventListener.cs`
+
+- **监听事件源**：`PlayerOutfitChangedPatches.PlayerOutfitChanged`
+- **概要**：监听单人游戏中本地玩家的装备槽变化，记录穿搭部位分类以及新装备物品与被替换或脱下的旧物品。
+
+### `TvWatchedEventListener.cs`
+
+- **监听事件源**：`TvWatchedPatches.TvWatched`
+- **概要**：监听单人游戏中本地玩家选择电视节目的事件，记录观看的电视节目。
+
+### `HomeDecorationEventListener.cs`
+
+- **监听事件源**：`HomeDecorationPatches.HomeDecorationPlaced`
+- **概要**：监听单人游戏中本地玩家在室内放置家具、壁纸或地板的事件，记录装修分类与放置的装饰品。
+
+### `PhoneCallEventListener.cs`
+
+- **监听事件源**：`PhoneCallPatches.PhoneCallOccurred`
+- **概要**：监听单人游戏中本地玩家完成电话外拨或接听来电的事件，记录通话方向、电话对象与通话事项。
+
+### `CalendarViewedEventListener.cs`
+
+- **监听事件源**：`CalendarViewedPatches.CalendarViewed`
+- **概要**：监听单人游戏中本地玩家打开日历的事件，记录打开日历的来源（镇上公告栏日历或日历家具）。

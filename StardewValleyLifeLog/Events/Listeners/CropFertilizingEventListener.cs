@@ -67,6 +67,11 @@ internal sealed class CropFertilizingEventListener
     /// <summary>施肥完成时映射为 <see cref="GameEvent"/>、输出日志并写入数据库。</summary>
     private void OnCropFertilized(object? sender, CropFertilizingEventArgs e)
     {
+        if (Context.IsMultiplayer)
+        {
+            return;
+        }
+
         GameEvent gameEvent = CreateGameEvent(e);
 
         Monitor.Log(

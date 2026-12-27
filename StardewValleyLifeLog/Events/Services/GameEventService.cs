@@ -110,6 +110,11 @@ internal sealed class GameEventService
     /// <summary>将事件写入任务加入队列。</summary>
     private bool EnqueueWrite(string eventType, Action writeAction)
     {
+        if (Context.IsMultiplayer)
+        {
+            return false;
+        }
+
         PendingEventWrite pending = new(eventType, writeAction);
         Interlocked.Increment(ref _pendingWriteCount);
         if (_queue.Enqueue(pending))
@@ -537,7 +542,7 @@ internal sealed class GameEventService
         if (gameEventId == 0)
         {
             Monitor.Log(
-                $"GameEventService：game_events 写入失败，跳过 crop_harvest_event_details 写入（EventType={gameEvent.EventType}，HarvestType={eventArgs.HarvestType}，ItemId={eventArgs.ItemId}）。",
+                $"GameEventService：game_events 写入失败，跳过 crop_harvest_event_details 写入（EventType={gameEvent.EventType}，Category={gameEvent.Category}，ItemId={eventArgs.ItemId}）。",
                 LogLevel.Warn
             );
             return false;
@@ -546,7 +551,6 @@ internal sealed class GameEventService
         CropHarvestEventDetail detail = new()
         {
             GameEventId = gameEventId,
-            HarvestType = eventArgs.HarvestType,
             ItemId = eventArgs.ItemId,
             ItemName = eventArgs.ItemName,
             Quantity = eventArgs.Quantity,
@@ -1607,5 +1611,212 @@ internal sealed class GameEventService
             IsGardenPot = eventArgs.IsGardenPot,
         };
         return CropFertilizingEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
+
+    /// <summary>将事件数据加入异步写入队列，由后台写入线程写入数据库。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">事件明细数据。</param>
+    /// <returns>入队成功返回 <c>true</c>；队列已满或已关闭导致事件丢弃时返回 <c>false</c>。</returns>
+    public bool SaveNpcHeartEvent(GameEvent gameEvent, NpcHeartEventEventArgs eventArgs)
+    {
+        return EnqueueWrite(gameEvent.EventType, () => WriteNpcHeartEvent(gameEvent, eventArgs));
+    }
+
+    /// <summary>保存一条 NPC 红心事件及其所有参与 NPC 的详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">NPC 红心事件数据。</param>
+    /// <returns>通用事件与全部 NPC 详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    private bool WriteNpcHeartEvent(GameEvent gameEvent, NpcHeartEventEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 npc_heart_event_details 写入（EventType={gameEvent.EventType}，EventId={eventArgs.EventId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        bool allNpcsSaved = true;
+        foreach (NpcHeartEventNpcEventArgs npcArgs in eventArgs.Npcs)
+        {
+            NpcHeartEventDetail detail = new()
+            {
+                GameEventId = gameEventId,
+                NpcId = npcArgs.NpcId,
+                NpcName = npcArgs.NpcName,
+                HeartPoints = npcArgs.HeartPoints,
+                HeartLevelEvent = npcArgs.HeartLevelEvent,
+            };
+            if (NpcHeartEventDetailRepository.Insert(detail, Monitor) == 0)
+            {
+                allNpcsSaved = false;
+            }
+        }
+
+        return allNpcsSaved;
+    }
+
+    /// <summary>将事件数据加入异步写入队列，由后台写入线程写入数据库。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">事件明细数据。</param>
+    /// <returns>入队成功返回 <c>true</c>；队列已满或已关闭导致事件丢弃时返回 <c>false</c>。</returns>
+    public bool SavePlayerOutfitChangedEvent(
+        GameEvent gameEvent,
+        PlayerOutfitChangedEventArgs eventArgs
+    )
+    {
+        return EnqueueWrite(gameEvent.EventType, () => WritePlayerOutfitChangedEvent(gameEvent, eventArgs));
+    }
+
+    /// <summary>保存一条玩家穿搭事件及其详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">玩家穿搭事件数据。</param>
+    /// <returns>通用事件与穿搭详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    private bool WritePlayerOutfitChangedEvent(
+        GameEvent gameEvent,
+        PlayerOutfitChangedEventArgs eventArgs
+    )
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 player_outfit_changed_event_details 写入（EventType={gameEvent.EventType}，Category={gameEvent.Category}，ItemId={eventArgs.ItemId ?? "(null)"}，PreviousItemId={eventArgs.PreviousItemId ?? "(null)"}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        PlayerOutfitChangedEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            ItemId = eventArgs.ItemId,
+            ItemName = eventArgs.ItemName,
+            PreviousItemId = eventArgs.PreviousItemId,
+            PreviousItemName = eventArgs.PreviousItemName,
+        };
+        return PlayerOutfitChangedEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
+
+    /// <summary>将事件数据加入异步写入队列，由后台写入线程写入数据库。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">事件明细数据。</param>
+    /// <returns>入队成功返回 <c>true</c>；队列已满或已关闭导致事件丢弃时返回 <c>false</c>。</returns>
+    public bool SaveTvWatchedEvent(GameEvent gameEvent, TvWatchedEventArgs eventArgs)
+    {
+        return EnqueueWrite(gameEvent.EventType, () => WriteTvWatchedEvent(gameEvent, eventArgs));
+    }
+
+    /// <summary>保存一条看电视事件及其详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">看电视事件数据。</param>
+    /// <returns>通用事件与看电视详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    private bool WriteTvWatchedEvent(GameEvent gameEvent, TvWatchedEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 tv_watched_event_details 写入（EventType={gameEvent.EventType}，ProgramId={eventArgs.ProgramId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        TvWatchedEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            ProgramId = eventArgs.ProgramId,
+            ProgramName = eventArgs.ProgramName,
+        };
+        return TvWatchedEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
+
+    /// <summary>将事件数据加入异步写入队列，由后台写入线程写入数据库。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">事件明细数据。</param>
+    /// <returns>入队成功返回 <c>true</c>；队列已满或已关闭导致事件丢弃时返回 <c>false</c>。</returns>
+    public bool SaveHomeDecorationEvent(GameEvent gameEvent, HomeDecorationEventArgs eventArgs)
+    {
+        return EnqueueWrite(gameEvent.EventType, () => WriteHomeDecorationEvent(gameEvent, eventArgs));
+    }
+
+    /// <summary>保存一条装修事件及其详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">装修事件数据。</param>
+    /// <returns>通用事件与装修详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    private bool WriteHomeDecorationEvent(GameEvent gameEvent, HomeDecorationEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 home_decoration_event_details 写入（EventType={gameEvent.EventType}，Category={gameEvent.Category}，ItemId={eventArgs.ItemId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        HomeDecorationEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            ItemId = eventArgs.ItemId,
+            ItemName = eventArgs.ItemName,
+        };
+        return HomeDecorationEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
+
+    /// <summary>将事件数据加入异步写入队列，由后台写入线程写入数据库。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">事件明细数据。</param>
+    /// <returns>入队成功返回 <c>true</c>；队列已满或已关闭导致事件丢弃时返回 <c>false</c>。</returns>
+    public bool SavePhoneCallEvent(GameEvent gameEvent, PhoneCallEventArgs eventArgs)
+    {
+        return EnqueueWrite(gameEvent.EventType, () => WritePhoneCallEvent(gameEvent, eventArgs));
+    }
+
+    /// <summary>保存一条通电话事件及其详情。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <param name="eventArgs">通电话事件数据。</param>
+    /// <returns>通用事件与通电话详情均写入成功返回 <c>true</c>；任一写入失败返回 <c>false</c>。</returns>
+    private bool WritePhoneCallEvent(GameEvent gameEvent, PhoneCallEventArgs eventArgs)
+    {
+        int gameEventId = GameEventRepository.Insert(gameEvent, Monitor);
+        if (gameEventId == 0)
+        {
+            Monitor.Log(
+                $"GameEventService：game_events 写入失败，跳过 phone_call_event_details 写入（EventType={gameEvent.EventType}，Category={gameEvent.Category}，ActionId={eventArgs.ActionId}）。",
+                LogLevel.Warn
+            );
+            return false;
+        }
+
+        PhoneCallEventDetail detail = new()
+        {
+            GameEventId = gameEventId,
+            NpcId = eventArgs.NpcId,
+            NpcName = eventArgs.NpcName,
+            ActionId = eventArgs.ActionId,
+            ActionName = eventArgs.ActionName,
+        };
+        return PhoneCallEventDetailRepository.Insert(detail, Monitor) != 0;
+    }
+
+    /// <summary>将事件数据加入异步写入队列，由后台写入线程写入数据库。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <returns>入队成功返回 <c>true</c>；队列已满或已关闭导致事件丢弃时返回 <c>false</c>。</returns>
+    public bool SaveCalendarViewedEvent(GameEvent gameEvent)
+    {
+        return EnqueueWrite(gameEvent.EventType, () => WriteCalendarViewedEvent(gameEvent));
+    }
+
+    /// <summary>保存一条看日历事件（仅写入通用事件表，无详情表）。</summary>
+    /// <param name="gameEvent">通用事件数据。</param>
+    /// <returns>通用事件写入成功返回 <c>true</c>；写入失败返回 <c>false</c>。</returns>
+    private bool WriteCalendarViewedEvent(GameEvent gameEvent)
+    {
+        return GameEventRepository.Insert(gameEvent, Monitor) != 0;
     }
 }

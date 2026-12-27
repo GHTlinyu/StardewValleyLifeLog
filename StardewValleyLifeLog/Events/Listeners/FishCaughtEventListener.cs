@@ -72,6 +72,11 @@ internal sealed class FishCaughtEventListener
     /// <summary>钓鱼结果确定时映射为 <see cref="GameEvent"/>、输出日志并写入数据库。</summary>
     private void OnFishCaught(object? sender, FishCaughtEventArgs e)
     {
+        if (Context.IsMultiplayer)
+        {
+            return;
+        }
+
         GameEvent gameEvent = CreateGameEvent(e);
 
         Monitor.Log(

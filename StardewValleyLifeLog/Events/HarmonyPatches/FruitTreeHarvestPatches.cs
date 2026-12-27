@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework;
 using StardewValley;
 using StardewValley.TerrainFeatures;
 using StardewValleyLifeLog.Events.Models;
+using StardewValleyLifeLog.Events.Utils;
 
 namespace StardewValleyLifeLog.Events.HarmonyPatches;
 
@@ -12,6 +13,8 @@ namespace StardewValleyLifeLog.Events.HarmonyPatches;
 [HarmonyPatch(typeof(FruitTree), nameof(FruitTree.shake))]
 internal static class FruitTreeHarvestPatches
 {
+    private const string CategoryFruit = "fruit";
+
     /// <summary>本地玩家收获果树果实时触发。</summary>
     public static event EventHandler<CropHarvestEventArgs>? CropHarvested;
 
@@ -93,7 +96,7 @@ internal static class FruitTreeHarvestPatches
             return;
         }
 
-        Dictionary<(string ItemId, int Quality), CropHarvestPatches.HarvestProduct> products =
+        Dictionary<(string ItemId, int Quality), ItemProductCollector.HarvestProduct> products =
             new();
         if (__state.StruckByLightning)
         {
@@ -101,7 +104,7 @@ internal static class FruitTreeHarvestPatches
             string itemName = string.IsNullOrEmpty(item.DisplayName)
                 ? item.QualifiedItemId
                 : item.DisplayName;
-            CropHarvestPatches.AddProduct(
+            ItemProductCollector.AddProduct(
                 products,
                 item.QualifiedItemId,
                 itemName,
@@ -113,7 +116,7 @@ internal static class FruitTreeHarvestPatches
         {
             foreach (FruitSnapshot fruit in __state.Fruits)
             {
-                CropHarvestPatches.AddProduct(
+                ItemProductCollector.AddProduct(
                     products,
                     fruit.ItemId,
                     fruit.ItemName,
@@ -123,16 +126,20 @@ internal static class FruitTreeHarvestPatches
             }
         }
 
-        foreach (
-            CropHarvestEventArgs eventArgs in CropHarvestPatches.CreateEventArgs(
-                products,
-                CropHarvestPatches.HarvestTypeFruit,
-                __state.TileX,
-                __state.TileY
-            )
-        )
+        foreach (ItemProductCollector.HarvestProduct product in products.Values)
         {
-            CropHarvested?.Invoke(null, eventArgs);
+            CropHarvested?.Invoke(
+                null,
+                new CropHarvestEventArgs(
+                    CategoryFruit,
+                    product.ItemId,
+                    product.ItemName,
+                    product.Quantity,
+                    product.Quality,
+                    __state.TileX,
+                    __state.TileY
+                )
+            );
         }
     }
 

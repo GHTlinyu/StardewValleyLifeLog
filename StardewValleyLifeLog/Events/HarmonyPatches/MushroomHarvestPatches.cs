@@ -2,6 +2,7 @@ using HarmonyLib;
 using Microsoft.Xna.Framework;
 using StardewValley;
 using StardewValleyLifeLog.Events.Models;
+using StardewValleyLifeLog.Events.Utils;
 using SObject = StardewValley.Object;
 
 namespace StardewValleyLifeLog.Events.HarmonyPatches;
@@ -12,6 +13,8 @@ namespace StardewValleyLifeLog.Events.HarmonyPatches;
 [HarmonyPatch(typeof(SObject), nameof(SObject.checkForAction))]
 internal static class MushroomHarvestPatches
 {
+    private const string CategoryMushroom = "mushroom";
+
     /// <summary>本地玩家收获蘑菇类机器产出后触发。</summary>
     public static event EventHandler<CropHarvestEventArgs>? CropHarvested;
 
@@ -35,14 +38,14 @@ internal static class MushroomHarvestPatches
         }
 
         SObject? heldObject = __instance.heldObject.Value;
-        if (heldObject is null || !CropHarvestPatches.IsMushroom(heldObject))
+        if (heldObject is null || !IsMushroom(heldObject))
         {
             return;
         }
 
         Vector2 tile = __instance.TileLocation;
         __state = new MushroomHarvestState(
-            CropHarvestPatches.SnapshotInventory(),
+            ItemProductCollector.SnapshotInventory(),
             (int)tile.X,
             (int)tile.Y
         );
@@ -57,9 +60,9 @@ internal static class MushroomHarvestPatches
             return;
         }
 
-        Dictionary<(string ItemId, int Quality), CropHarvestPatches.HarvestProduct> products =
+        Dictionary<(string ItemId, int Quality), ItemProductCollector.HarvestProduct> products =
             new();
-        CropHarvestPatches.AddInventoryGains(__state.InventoryBefore, products);
+        ItemProductCollector.AddInventoryGains(__state.InventoryBefore, products);
         if (products.Count == 0)
         {
             return;
@@ -67,17 +70,20 @@ internal static class MushroomHarvestPatches
 
         List<CropHarvestEventArgs> eventArgsList = new();
         foreach (
-            KeyValuePair<(string ItemId, int Quality), CropHarvestPatches.HarvestProduct> pair in products
+            KeyValuePair<
+                (string ItemId, int Quality),
+                ItemProductCollector.HarvestProduct
+            > pair in products
         )
         {
-            if (!CropHarvestPatches.IsMushroomId(pair.Key.ItemId))
+            if (!IsMushroomId(pair.Key.ItemId))
             {
                 continue;
             }
 
             eventArgsList.Add(
                 new CropHarvestEventArgs(
-                    CropHarvestPatches.HarvestTypeMushroom,
+                    CategoryMushroom,
                     pair.Value.ItemId,
                     pair.Value.ItemName,
                     pair.Value.Quantity,
@@ -94,13 +100,41 @@ internal static class MushroomHarvestPatches
         }
     }
 
+    /// <summary>判断物品是否为蘑菇类物品。</summary>
+    private static bool IsMushroom(Item item)
+    {
+        return IsMushroomId(item.QualifiedItemId);
+    }
+
+    /// <summary>判断物品 ID 是否为蘑菇类物品。</summary>
+    private static bool IsMushroomId(string itemId)
+    {
+        if (string.IsNullOrEmpty(itemId))
+        {
+            return false;
+        }
+
+        if (ItemContextTagManager.HasBaseTag(itemId, "mushroom_item"))
+        {
+            return true;
+        }
+
+        return itemId
+            is "(O)257"
+                or "(O)281"
+                or "(O)404"
+                or "(O)420"
+                or "(O)422"
+                or "(O)851";
+    }
+
     /// <summary>一次机器蘑菇收集执行前的快照数据。</summary>
     private sealed class MushroomHarvestState
     {
         public MushroomHarvestState(
             Dictionary<
                 (string ItemId, int Quality),
-                CropHarvestPatches.InventoryEntry
+                ItemProductCollector.InventoryEntry
             > inventoryBefore,
             int tileX,
             int tileY
@@ -113,7 +147,7 @@ internal static class MushroomHarvestPatches
 
         public Dictionary<
             (string ItemId, int Quality),
-            CropHarvestPatches.InventoryEntry
+            ItemProductCollector.InventoryEntry
         > InventoryBefore { get; }
 
         public int TileX { get; }

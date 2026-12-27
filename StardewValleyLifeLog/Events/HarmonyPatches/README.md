@@ -163,7 +163,7 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
 
 ### `CropHarvestPatches.cs`
 
-- **所属事件**：农作物收获事件（`crop_harvest`，`harvest_type = crop`，农作物）
+- **所属事件**：农作物收获事件（`crop_harvest`，`category = crop`，农作物）
 - **概要**：在 `Crop.harvest(int, int, HoeDirt, JunimoHarvester, bool)` 执行前后对比掉落物与背包变化，收集本次作物收获实际获得的产物。
 - **对外暴露的事件方法**：`CropHarvested`（`EventHandler<CropHarvestEventArgs>`），由 `CropHarvestEventListener` 订阅。
 - **需要注意的事项**：
@@ -174,64 +174,64 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
 
 ### `GiantCropHarvestPatches.cs`
 
-- **所属事件**：农作物收获事件（`crop_harvest`，`harvest_type = crop`，巨型作物）
+- **所属事件**：农作物收获事件（`crop_harvest`，`category = crop`，巨型作物）
 - **概要**：在 `GiantCrop.performToolAction(Tool, int, Vector2)` 执行前后收集巨型作物被破坏后掉落的物品。
 - **对外暴露的事件方法**：`CropHarvested`（`EventHandler<CropHarvestEventArgs>`），由 `CropHarvestEventListener` 订阅。
 - **需要注意的事项**：
   - 仅处理本地玩家用斧头成功破坏巨型作物（`performToolAction` 返回 `true`）的情况；未破坏、非本地玩家不触发。
   - Prefix 记录地图现有掉落数量与目标瓦片；Postfix 收集新增物品掉落，按物品 ID 与品质合并数量；同一物品多件合并为一条，不同物品或品质分别触发多次事件。
-  - 瓦片坐标取 `performToolAction` 的 `tileLocation`，`harvest_type` 为 `crop`。
+  - 瓦片坐标取 `performToolAction` 的 `tileLocation`，`category` 为 `crop`。
 
 ### `FruitTreeHarvestPatches.cs`
 
-- **所属事件**：农作物收获事件（`crop_harvest`，`harvest_type = fruit`，果树）
+- **所属事件**：农作物收获事件（`crop_harvest`，`category = fruit`，果树）
 - **概要**：在 `FruitTree.shake(Vector2, bool)` 执行前后记录树上果实并在摇晃成功后收集实际掉落的果实。
 - **对外暴露的事件方法**：`CropHarvested`（`EventHandler<CropHarvestEventArgs>`），由 `CropHarvestEventListener` 订阅。
 - **需要注意的事项**：
   - 仅处理本地玩家触发的成熟果树（`growthStage >= 4`、非树桩）果实掉落；未掉落或果实未被清空时不触发。
   - Prefix 记录 `fruit` 列表中的果实；Postfix 在 `fruit` 已清空时触发，按物品 ID 与品质分组，同一物品多颗合并数量，不同物品或品质分别触发事件。
   - 被闪电击中的果树按游戏实际掉落的 `(O)382` 记录，品质为 0；其余果实品质取果实物品实际品质。
-  - 瓦片坐标取 `shake` 的 `tileLocation`，`harvest_type` 为 `fruit`。
+  - 瓦片坐标取 `shake` 的 `tileLocation`，`category` 为 `fruit`。
 
 ### `TeaBushHarvestPatches.cs`
 
-- **所属事件**：农作物收获事件（`crop_harvest`，`harvest_type = fruit`，茶树）
+- **所属事件**：农作物收获事件（`crop_harvest`，`category = fruit`，茶树）
 - **概要**：在 `Bush.shake(Vector2, bool)` 执行前后获取茶树茶叶的收获结果。
 - **对外暴露的事件方法**：`CropHarvested`（`EventHandler<CropHarvestEventArgs>`），由 `CropHarvestEventListener` 订阅。
 - **需要注意的事项**：
   - 仅处理 `Bush.size` 为绿色茶树（`Bush.greenTeaBush`）、非城镇灌木、可收获且处于产叶期的情况；野生浆果丛与其他灌木不触发。
-  - Prefix 记录 `GetShakeOffItem()` 对应物品与瓦片坐标；Postfix 仅在收获后不再可收获时触发，`item_id` 为 `(O)815`，数量为 1，品质为 0，`harvest_type` 为 `fruit`。
+  - Prefix 记录 `GetShakeOffItem()` 对应物品与瓦片坐标；Postfix 仅在收获后不再可收获时触发，`item_id` 为 `(O)815`，数量为 1，品质为 0，`category` 为 `fruit`。
   - 覆盖手动使用与工具摇晃茶树触发 `Bush.shake` 的本地收获路径。
 
 ### `GrassHayHarvestPatches.cs`
 
-- **所属事件**：农作物收获事件（`crop_harvest`，`harvest_type = hay`，干草）
-- **概要**：在 `Grass.TryDropItemsOnCut(Tool, bool)` 执行前后对比农场筒仓干草数量，获取实际获得的干草。
-- **对外暴露的事件方法**：`CropHarvested`（`EventHandler<CropHarvestEventArgs>`），由 `CropHarvestEventListener` 订阅。
+- **所属事件**：采集事件（`forage_collected`，干草）
+- **概要**：在 `Grass.TryDropItemsOnCut(Tool, bool)` 执行前后对比农场筒仓干草数量，获取本地玩家用镰刀割草实际获得的干草。
+- **对外暴露的事件方法**：`ForageCollected`（`EventHandler<ForageCollectedEventArgs>`），由 `ForageCollectedEventListener` 订阅。
 - **需要注意的事项**：
   - 仅处理本地玩家使用镰刀割 `grassType` 为 1（普通草）或 7（蓝草）且草已割完（`numberOfWeeds <= 0`）的情况；其他工具或草类型不触发。
   - Prefix 记录农场 `piecesOfHay` 数量；Postfix 仅在数值增加时触发，`quantity` 为实际增加数量；无筒仓、筒仓已满或未实际获得干草时不触发。
-  - 固定记录 `item_id = (O)178`、`item_name` 取干草显示名称、`quality = 0`，瓦片坐标取被割草所在瓦片，`harvest_type` 为 `hay`。
+  - 固定记录 `item_id = (O)178`、`item_name` 取干草显示名称、`quality = 0`；事件不携带瓦片坐标，`GameEvent.TileX` / `TileY` 由监听器取玩家所在瓦片。
 
 ### `WeedFiberHarvestPatches.cs`
 
-- **所属事件**：农作物收获事件（`crop_harvest`，`harvest_type = fiber`，纤维）
+- **所属事件**：采集事件（`forage_collected`，纤维）
 - **概要**：在 `Object.performToolAction(Tool)` 执行前后收集本地玩家用镰刀割杂草时实际掉落的纤维。
-- **对外暴露的事件方法**：`CropHarvested`（`EventHandler<CropHarvestEventArgs>`），由 `CropHarvestEventListener` 订阅。
+- **对外暴露的事件方法**：`ForageCollected`（`EventHandler<ForageCollectedEventArgs>`），由 `ForageCollectedEventListener` 订阅。
 - **需要注意的事项**：
   - 仅处理本地玩家 `Game1.player` 用镰刀（`t.isScythe()`）割除杂草（`IsWeeds()`）且 `performToolAction` 返回 `true` 的情况；非本地玩家、其他工具（包括除草以外的攻击方式）与未割除成功时不触发。
-  - Prefix 记录杂草瓦片坐标与割草前掉落数量；Postfix 收集新增掉落并仅筛选实际的纤维 `(O)771`，按实际数量与品质记录；未掉落纤维时不触发。
-  - 固定 `item_id = (O)771`、`item_name` 取纤维显示名称、`quality = 0`，瓦片坐标取杂草所在瓦片，`harvest_type` 为 `fiber`。
+  - Prefix 记录割草前掉落数量；Postfix 收集新增掉落并仅筛选实际的纤维 `(O)771`，按实际数量与品质记录；未掉落纤维时不触发。
+  - 固定 `item_id = (O)771`、`item_name` 取纤维显示名称、`quality = 0`；事件不携带瓦片坐标，`GameEvent.TileX` / `TileY` 由监听器取玩家所在瓦片。
 
 ### `MushroomHarvestPatches.cs`
 
-- **所属事件**：农作物收获事件（`crop_harvest`，`harvest_type = mushroom`，蘑菇）
+- **所属事件**：农作物收获事件（`crop_harvest`，`category = mushroom`，蘑菇）
 - **概要**：在 `Object.checkForAction(Farmer, bool)` 执行前后获取蘑菇原木、农场洞穴蘑菇箱与蘑菇树 Tapper 等机器的蘑菇收获结果。
 - **对外暴露的事件方法**：`CropHarvested`（`EventHandler<CropHarvestEventArgs>`），由 `CropHarvestEventListener` 订阅。
 - **需要注意的事项**：
   - 仅处理本地玩家实际收集且 `checkForAction` 返回 `true` 的机器产出；探测调用、失败（如背包已满）与非蘑菇物品不触发。
   - 蘑菇判断优先使用 `mushroom_item` 上下文标签，并兼容原版蘑菇物品 ID `(O)257`、`(O)281`、`(O)404`、`(O)420`、`(O)422`、`(O)851`。
-  - Prefix 检查 `readyForHarvest` 时的 `heldObject` 是否为蘑菇并记录玩家背包快照与机器瓦片；Postfix 根据实际获得的物品记录数量与品质，`harvest_type` 为 `mushroom`。
+  - Prefix 检查 `readyForHarvest` 时的 `heldObject` 是否为蘑菇并记录玩家背包快照与机器瓦片；Postfix 根据实际获得的物品记录数量与品质，`category` 为 `mushroom`。
   - 不区分蘑菇具体来源。
 
 ### `FishingRodTickPatches.cs`
@@ -287,8 +287,8 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
 - **对外暴露的事件方法**：`ForageCollected`（`EventHandler<ForageCollectedEventArgs>`），由 `ForageCollectedEventListener` 订阅。
 - **需要注意的事项**：
   - 仅处理本地玩家 `Game1.player` 成功拾取的情况；背包已满、无法拾取、交互失败（`checkAction` 返回 `false` 或目标物体未被移除）不触发。
-  - 目标必须为 `IsSpawnedObject` 的物体，不按 `isForage()` 过滤，覆盖普通野外采集物、海滩珊瑚/海草/贝壳、农场洞穴地面生成物与猪拱松露 `(O)430` 等；排除任务物品（`questItem` 或带 `questId`）、已进入过背包的物品（`HasBeenInInventory`，用于排除玩家丢出/放置的物品）与无效物品。
-  - 单人游戏中会排除家畜过夜产出（`FarmAnimalHarvestType.DropOvernight` 的产物，如鸡蛋、鸭蛋、兔毛等），这些物品改由 `AnimalProduceGroundPatches` 记录到 `animal_produce_collected`；猪的松露属于 `DigUp` 不排除，仍记录在 `forage_collected`；多人联机保持原有记录行为。
+  - 目标必须为 `IsSpawnedObject` 的物体，不按 `isForage()` 过滤，覆盖普通野外采集物、海滩珊瑚/海草/贝壳、农场洞穴地面生成物等；排除任务物品（`questItem` 或带 `questId`）、已进入过背包的物品（`HasBeenInInventory`，用于排除玩家丢出/放置的物品）与无效物品。
+  - 猪的松露 `(O)430` 始终排除，由 `AnimalProduceGroundPatches` 在单人游戏中记录到 `animal_produce_collected`；单人游戏中还会排除家畜过夜产出（`FarmAnimalHarvestType.DropOvernight` 的产物，如鸡蛋、鸭蛋、兔毛等），这些物品同样由 `AnimalProduceGroundPatches` 记录到 `animal_produce_collected`。
   - 不处理机器产出、蟹笼、鱼塘等直接通过其他交互路径获得的物品。
   - Prefix 记录目标瓦片、目标物体引用与玩家背包快照；Postfix 在目标物体已从 `objects` 移除后，按背包物品实际增量收集目标物品的产物（按物品 ID 与品质分组），包含采集职业额外获得的物品。
   - 事件不携带瓦片坐标；`GameEvent.TileX` / `TileY` 由监听器取玩家所在瓦片 `Game1.player.TilePoint`，`LocationName` 取当前地图。
@@ -683,7 +683,6 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
   - 仅在单人游戏、本地玩家 `Game1.player` 使用挤奶桶且存在可收取产物`currentProduce` 时记录；背包已满导致 `addItemToInventoryBool` 失败时不记录。
   - Prefix 记录 `MilkPail.animal` 与交互前背包快照；Postfix 按背包实际增量取产物的 `QualifiedItemId`、显示名称、数量与品质（黄金动物饼干双倍数量按实际获得记录）。
   - 来源动物信息取 `type.Value`、`displayType`、`Name` 与 `myID.Value` 文本；不记录工具、来源方式与好感度变化。
-  - 内部共享动物信息与背包增量事件构建方法供 `ShearsHarvestPatches` 复用。
 
 ### `ShearsHarvestPatches.cs`
 
@@ -692,17 +691,17 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
 - **对外暴露的事件方法**：`AnimalProduceCollected`（`EventHandler<AnimalProduceCollectedEventArgs>`），由 `AnimalProduceCollectedEventListener` 订阅。
 - **需要注意的事项**：
   - 仅在单人游戏、本地玩家使用剪刀且存在可收取产物时记录；背包已满等收取失败不记录。
-  - 复用 `MilkPailHarvestPatches` 的 `ToolHarvestState` 与 `CreateInventoryGainEvents`，按交互前后背包实际增量与来源动物信息创建事件数据。
+  - 按交互前后背包实际增量与来源动物信息创建事件数据；来源动物信息取 `type.Value`、`displayType`、`Name` 与 `myID.Value` 文本。
 
 ### `AnimalProduceGroundPatches.cs`
 
-- **所属事件**：家畜产物收集事件（`animal_produce_collected`，`category = farm_animal`，地面过夜产物）
-- **概要**：在 `GameLocation.checkAction(...)` 执行前后对比目标瓦片物体与玩家背包变化，获取本地玩家实际拾取的地面过夜家畜产物。
+- **所属事件**：家畜产物收集事件（`animal_produce_collected`，`category = farm_animal`，地面过夜产物与松露）
+- **概要**：在 `GameLocation.checkAction(...)` 执行前后对比目标瓦片物体与玩家背包变化，获取本地玩家实际拾取的地面过夜家畜产物与松露。
 - **对外暴露的事件方法**：`AnimalProduceCollected`（`EventHandler<AnimalProduceCollectedEventArgs>`），由 `AnimalProduceCollectedEventListener` 订阅。
 - **需要注意的事项**：
-  - 仅在单人游戏、本地玩家成功拾取 `IsSpawnedObject` 且属于 `FarmAnimalHarvestType.DropOvernight` 产物列表（`ProduceItemIds` / `DeluxeProduceItemIds`）的物品时记录；排除任务物品、`HasBeenInInventory` 物品与无效物品。
-  - 猪的松露属于 `DigUp`，不在此事件列表中；地面/自动采集器无法关联具体动物，`animal_type_id`、`animal_type_name`、`animal_name`、`animal_unique_id` 均写入 `NULL`。
-  - 与 `ForagePickupPatches` 配合：单人游戏中过夜产物不再写入 `forage_collected`，由本补丁记录到 `animal_produce_collected`；内部共享 `IsDropOvernightProduct(string)` 供采集补丁使用。
+  - 仅在单人游戏、本地玩家成功拾取 `IsSpawnedObject` 且属于 `FarmAnimalHarvestType.DropOvernight` 产物列表（`ProduceItemIds` / `DeluxeProduceItemIds`）的物品或松露 `(O)430` 时记录；排除任务物品、`HasBeenInInventory` 物品与无效物品。
+  - 地面/自动采集器无法关联具体动物，`animal_type_id`、`animal_type_name`、`animal_name`、`animal_unique_id` 均写入 `NULL`。
+  - 与 `ForagePickupPatches` 配合：单人游戏中过夜产物与松露不再写入 `forage_collected`，由本补丁记录到 `animal_produce_collected`。
 
 ### `AutoGrabberHarvestPatches.cs`
 
@@ -772,3 +771,72 @@ Harmony 补丁模块：当 SMAPI 没有提供所需 API/事件、无法从 SMAPI
   - 每日自动结算全部记录：`Farmer.resetFriendshipsForNewDay` 内的未对话衰减记为 `daily_decay`，其中调用的 `Farmer.updateFriendshipGifts` 每周送礼奖励记为 `weekly_gift_bonus`；离婚与枯萎花束分手通过对比交互前后 `Points` 记录 `divorce`、`breakup`，不经过 `changeFriendship`。
   - 与现有事件同时记录：送礼同时产生 `npc_gift` 与该事件；特别订单完成同时产生 `quest_event` 的好感奖励与该事件；接受花束/吊坠同时产生 `npc_gift`（`special`）与该事件（+25/+1）。
   - 测试环境使用控制台调试命令（如 `friendall`、`marry`、`engaged`）触发的好感度变化也会被记录为 `other`；`friend` 调试命令直接赋值 `Points` 不经过 `changeFriendship` 或上述直接修改补丁，不记录。
+
+### `NpcHeartEventPatches.cs`
+
+- **所属事件**：NPC 红心事件（`npc_heart_event`，`category = social`）
+- **概要**：在 `GameLocation.startEvent(Event)` 执行后确认事件已开始，解析事件来源 `Data\Events` 键中的 `f <NPC> <好感度点数>` 前置条件，获取参与 NPC、好感度门槛点数与对应心级并触发事件。
+- **对外暴露的事件方法**：`NpcHeartEventStarted`（`EventHandler<NpcHeartEventEventArgs>`），由 `NpcHeartEventEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏、本地玩家存在、`Game1.eventUp` / `Game1.eventOver` 原本为 `false`（`startEvent` 未提前返回）且事件实际成为 `currentEvent` 时记录；节日、婚礼、回忆事件忽略。
+  - 仅处理 `Event.fromAssetName` 为 `Data\Events\...` 的事件，并按 `Event.id` 匹配事件数据键第一段（`Event.SplitPreconditions`）；只收集非取反的 `f <NPC> <点数>` 条件，没有任何 `f` 条件的事件不记录（如无好感条件的事件、多阶段事件链后续仅 `e` 前置的事件等）；无 `f` 条件的在场 `p <NPC>` 不写入。
+  - 支持多个 `f` 条件的事件（含 10 心群组事件与不同门槛的多 NPC 事件），每个 NPC 生成一条详情；`heart_level_event` 按 `heart_points / 250` 向下取整（如 Linus 50 → 0、Shane 1700 → 6）。
+  - NPC 显示名称通过 `NPC.GetDisplayName` 获取，无法获取时回退为内部名。
+  - 事件开始播放即触发（跳过或中途退出也算触发过）。
+
+### `PlayerOutfitChangedPatches.cs`
+
+- **所属事件**：玩家穿搭事件（`player_outfit_changed`，`category = hat / ring / clothes / shoes`）
+- **概要**：在会修改玩家装备槽的界面与操作入口执行前后对比本地玩家 6 个装备槽（帽子、左右戒指、上衣、裤子、鞋子）的物品引用，检测实际变化并触发事件。
+- **对外暴露的事件方法**：`PlayerOutfitChanged`（`EventHandler<PlayerOutfitChangedEventArgs>`），由 `PlayerOutfitChangedEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏、本地玩家 `Game1.player` 存在时记录；通过操作前后 `Item` 引用对比识别变化，引用未变化不触发。
+  - 覆盖入口：`InventoryPage.receiveLeftClick`、`TailoringMenu.receiveLeftClick`、`ForgeMenu.receiveLeftClick`、`DesertFestival.ReceiveMakeOver(int)`、`Farmer.dayupdate`（被诅咒假人夜间互换）、`Farmer.changeHat(int)`、`Mannequin.updateWhenCurrentLocation`（与普通人体模型互换，仅在 `changeMutex.IsLockHeld()` 时记录）与 `DebugCommands.DefaultHandlers.SkullGear`；读档/新游戏时旧服装字段迁移与角色创建初始化不经过上述入口，不记录。
+  - `category` 按槽位映射：帽子为 `hat`；左/右戒指为 `ring`；上衣/裤子为 `clothes`；鞋子为 `shoes`；不记录具体槽位，`item_id` 的 `QualifiedItemId` 前缀（`(H)`、`(R)`、`(S)`、`(P)`、`(B)`）可区分具体物品类别。
+  - 一个入口同时改变多个槽位时为每个变化槽位各触发一条事件（如沙漠节化妆、与人体模型互换）；穿戴、替换、脱下均记录，脱下时 `item_id` / `item_name` 为 `null`，原槽位为空时 `previous_item_id` / `previous_item_name` 为 `null`。
+  - 不记录染色/颜色变化、物品品质与合成戒指组件。
+
+### `TvWatchedPatches.cs`
+
+- **所属事件**：看电视事件（`tv_watched`，`category = entertainment`）
+- **概要**：在 `TV.selectChannel(Farmer, string)` 执行前后根据玩家选择的频道回答与绿雨状态解析实际播放的电视节目并触发事件。
+- **对外暴露的事件方法**：`TvWatched`（`EventHandler<TvWatchedEventArgs>`），由 `TvWatchedEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏、本地玩家 `Game1.player` 选择频道时记录；`(Leave)` 离开电视不记录；无法识别的频道回答不记录。
+  - 频道回答映射：`Weather` → `weather`（天气预报）、`Fortune` → `fortune`（运势占卜）、`Livin'` → `livin_off_the_land`（离地生活）、`The` → `queen_of_sauce`（酱料女皇，周日新菜谱与周三重播合并）、`Fishing` → `fishing`（钓鱼频道）、`???` → `cursed_doll`（`???`）。
+  - 绿雨天 `Game1.IsGreenRainingHere()` 为 `true` 时，除 `(Leave)` 外选择任意频道选项都按实际播放的绿雨雪花屏记录：`program_id = green_rain`、`program_name = 绿雨雪花屏`；绿雨天选择 `(Leave)` 仍不记录。
+  - 同一天重复观看同一频道每次记录一条；不记录节目内容文本，仅通过通用事件 `game_time` 记录观看时间。
+
+### `HomeDecorationPatches.cs`
+
+- **所属事件**：装修事件（`home_decoration`，`category = furniture / wallpaper / flooring`）
+- **概要**：在 `Furniture.placementAction(GameLocation, int, int, Farmer)` 与 `Wallpaper.placementAction(GameLocation, int, int, Farmer)` 执行后检测本地玩家在室内成功放置家具、壁纸或地板并触发事件。
+- **对外暴露的事件方法**：`HomeDecorationPlaced`（`EventHandler<HomeDecorationEventArgs>`），由 `HomeDecorationEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏、本地玩家 `Game1.player`、当前所在地点为室内（`location.IsOutdoors == false`）且 `placementAction` 返回 `true` 时触发；户外放置、放置失败、非本地玩家与其他地点放置不记录。
+  - 家具（`Furniture` 及其子类）分类为 `furniture`；`Wallpaper` 按 `isFloor` 分为 `wallpaper`（壁纸）与 `flooring`（地板）；`item_id` 取物品 `QualifiedItemId`（前缀 `(F)`、`(WP)`、`(FL)`），`item_name` 取显示名称。
+  - 覆盖从背包新放、家具目录购买后放置以及挪动已有家具后重新放下；拿起/移除不记录；房屋升级时的家具移动与新增（`moveObjectsForHouseUpgrade`、`setMapForUpgradeLevel` 等）不经过这两个入口，不记录。
+  - 事件不携带瓦片坐标；`GameEvent.TileX` / `TileY` 由监听器取玩家所在瓦片 `Game1.player.TilePoint`，`LocationName` 取当前地图。
+
+### `PhoneCallPatches.cs`
+
+- **所属事件**：通电话事件（`phone_call`，`category = outgoing / incoming`）
+- **概要**：在 `GameLocation.answerDialogueAction(string, string[])` 执行后识别电话第二级事项选择，在 `DefaultPhoneHandler.TryHandleOutgoingCall(string)` 执行后识别无第二级事项的号码拨通，在 `Phone.HandleIncomingCall(string)` 执行后识别成功接听来电，并触发通电话事件。
+- **对外暴露的事件方法**：`PhoneCallOccurred`（`EventHandler<PhoneCallEventArgs>`），由 `PhoneCallEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅在单人游戏、本地玩家 `Game1.player` 存在时记录；在拨号或事项菜单中选择「挂断」、按 ESC/关闭菜单退出、拨通失败与来电未接听均不记录。
+  - 外拨 Robin（`Carpenter`）、Clint（`Blacksmith`）、Pierre（`SeedShop`）、Marnie（`AnimalShop`）：在第二级事项菜单选择具体事项时记录，`category = outgoing`，`action_id` 为游戏原始选项键（如 `Carpenter_HouseCost`、`SeedShop_CheckSeedStock`），`action_name` 为固定中文名称；被叫 NPC 通过选项键前缀的号码标识映射。
+  - 外拨 Gus（`Saloon`）与 Marlon（`AdventureGuild`）：没有第二级事项菜单，在 `TryHandleOutgoingCall` 返回 `true` 时立即记录，`action_id` 为原始号码键 `Saloon` / `AdventureGuild`，`action_name` 分别为 `询问营业与今日菜品` / `找回矿洞丢失物品`。
+  - 来电：在 `Phone.HandleIncomingCall` 返回 `true`（玩家成功接听响铃电话）时记录，`category = incoming`，`action_id` 为 `Data\IncomingPhoneCalls` 原始键（原版为 `0`~`7`），`action_name` 为固定中文主题；无法识别的键回退为来电显示名或原始键。来电人取 `Data\IncomingPhoneCalls` 的 `FromNpc` / `FromDisplayName`：有 `FromNpc` 时记录 `npc_id` 与显示名，仅有显示名（如 Bear）时 `npc_id` 为 `null`、`npc_name` 为显示名，无身份信息时均为 `null`。
+  - 事件不携带瓦片坐标；`GameEvent.TileX` / `TileY` 由监听器取玩家所在瓦片 `Game1.player.TilePoint`，`LocationName` 取当前地图。
+
+### `CalendarViewedPatches.cs`
+
+- **所属事件**：看日历事件（`calendar_viewed`，`category = billboard / furniture`）
+- **概要**：在 `GameLocation.performAction(string[], Farmer, Location)` 与 `Furniture.checkForAction(Farmer, bool)` 执行后检测本地玩家打开日历菜单并触发看日历事件。
+- **对外暴露的事件方法**：`CalendarViewed`（`EventHandler<CalendarViewedEventArgs>`），由 `CalendarViewedEventListener` 订阅。
+- **需要注意的事项**：
+  - 仅处理单人游戏且为本地玩家 `Game1.player`；`performAction` 仅在 `action[0] == "Billboard"`、非每日任务板参数 `"3"` 且返回 `true` 时记录为 `billboard`；每日任务板（`Billboard 3`）不记录。
+  - `Furniture.checkForAction` 仅在点击日历家具 `(F)1402`、`justCheckingForActivity` 为 `false` 且返回 `true` 时记录为 `furniture`；其他家具与仅检查互动不记录。
+  - 每次打开日历菜单记录一条；点击具体日期、关闭日历不触发；窗口大小调整重建 `Billboard` 菜单不经过上述入口，不重复记录。
+  - 事件不携带瓦片坐标；`GameEvent.TileX` / `TileY` 由监听器取玩家所在瓦片 `Game1.player.TilePoint`，`LocationName` 取当前地图。

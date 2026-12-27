@@ -232,6 +232,48 @@ public class ModEntry : Mod
         );
         npcFriendshipChangedEventListener.Register();
 
+        var npcHeartEventEventListener = new NpcHeartEventEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        npcHeartEventEventListener.Register();
+
+        var playerOutfitChangedEventListener = new PlayerOutfitChangedEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        playerOutfitChangedEventListener.Register();
+
+        var tvWatchedEventListener = new TvWatchedEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        tvWatchedEventListener.Register();
+
+        var homeDecorationEventListener = new HomeDecorationEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        homeDecorationEventListener.Register();
+
+        var phoneCallEventListener = new PhoneCallEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        phoneCallEventListener.Register();
+
+        var calendarViewedEventListener = new CalendarViewedEventListener(
+            helper,
+            this.Monitor,
+            gameEventService
+        );
+        calendarViewedEventListener.Register();
+
         Monitor.Log(
             "我的第一个 SMAPI MOD 加载成功！",
             LogLevel.Info

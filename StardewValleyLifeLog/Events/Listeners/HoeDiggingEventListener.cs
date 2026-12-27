@@ -66,6 +66,11 @@ internal sealed class HoeDiggingEventListener
     /// <summary>锄头挖掘完成时映射为 <see cref="GameEvent"/>、输出日志并写入数据库。</summary>
     private void OnHoeDiggingCompleted(object? sender, HoeDiggingEventArgs e)
     {
+        if (Context.IsMultiplayer)
+        {
+            return;
+        }
+
         GameEvent gameEvent = CreateGameEvent(e.Category);
 
         string dropsSummary =

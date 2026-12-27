@@ -1,12 +1,12 @@
 namespace StardewValleyLifeLog.Events.Models;
 
 /// <summary>
-/// 农作物收获事件数据：保存收获类型、主要收获物、数量、品质与收获瓦片坐标。
+/// 农作物收获事件数据：保存收获类型（映射到 <see cref="GameEvent.Category"/>）、主要收获物、数量、品质与收获瓦片坐标。
 /// </summary>
 internal sealed class CropHarvestEventArgs : EventArgs
 {
     /// <summary>创建农作物收获事件数据。</summary>
-    /// <param name="harvestType">收获类型：crop、fruit、mushroom、hay、fiber。</param>
+    /// <param name="category">收获类型（映射到 <see cref="GameEvent.Category"/>）：crop、fruit、mushroom。</param>
     /// <param name="itemId">实际获得物品的 QualifiedItemId。</param>
     /// <param name="itemName">物品显示名称。</param>
     /// <param name="quantity">本次操作实际获得数量。</param>
@@ -14,7 +14,7 @@ internal sealed class CropHarvestEventArgs : EventArgs
     /// <param name="tileX">收获来源瓦片 X 坐标。</param>
     /// <param name="tileY">收获来源瓦片 Y 坐标。</param>
     public CropHarvestEventArgs(
-        string harvestType,
+        string category,
         string itemId,
         string itemName,
         int quantity,
@@ -23,7 +23,7 @@ internal sealed class CropHarvestEventArgs : EventArgs
         int tileY
     )
     {
-        HarvestType = harvestType;
+        Category = category;
         ItemId = itemId;
         ItemName = itemName;
         Quantity = quantity;
@@ -32,8 +32,8 @@ internal sealed class CropHarvestEventArgs : EventArgs
         TileY = tileY;
     }
 
-    /// <summary>收获类型：crop、fruit、mushroom、hay、fiber。</summary>
-    public string HarvestType { get; }
+    /// <summary>收获类型（映射到 <see cref="GameEvent.Category"/>）：crop、fruit、mushroom。</summary>
+    public string Category { get; }
 
     /// <summary>实际获得物品的 QualifiedItemId。</summary>
     public string ItemId { get; }

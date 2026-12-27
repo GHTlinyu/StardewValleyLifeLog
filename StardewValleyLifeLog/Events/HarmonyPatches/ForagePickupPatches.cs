@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework;
 using StardewModdingAPI;
 using StardewValley;
 using StardewValleyLifeLog.Events.Models;
+using StardewValleyLifeLog.Events.Utils;
 using SObject = StardewValley.Object;
 
 namespace StardewValleyLifeLog.Events.HarmonyPatches;
@@ -52,8 +53,11 @@ internal static class ForagePickupPatches
         }
 
         if (
-            !Context.IsMultiplayer
-            && AnimalProduceGroundPatches.IsDropOvernightProduct(itemId)
+            FarmAnimalProduceHelper.IsTruffle(itemId)
+            || (
+                !Context.IsMultiplayer
+                && FarmAnimalProduceHelper.IsDropOvernightProduct(itemId)
+            )
         )
         {
             return;
@@ -64,7 +68,7 @@ internal static class ForagePickupPatches
             tile,
             obj,
             itemId,
-            CropHarvestPatches.SnapshotInventory()
+            ItemProductCollector.SnapshotInventory()
         );
     }
 
@@ -85,11 +89,14 @@ internal static class ForagePickupPatches
             return;
         }
 
-        Dictionary<(string ItemId, int Quality), CropHarvestPatches.HarvestProduct> products =
+        Dictionary<(string ItemId, int Quality), ItemProductCollector.HarvestProduct> products =
             new();
-        CropHarvestPatches.AddInventoryGains(__state.InventoryBefore, products);
+        ItemProductCollector.AddInventoryGains(__state.InventoryBefore, products);
         foreach (
-            KeyValuePair<(string ItemId, int Quality), CropHarvestPatches.HarvestProduct> pair in products
+            KeyValuePair<
+                (string ItemId, int Quality),
+                ItemProductCollector.HarvestProduct
+            > pair in products
         )
         {
             if (!string.Equals(pair.Key.ItemId, __state.ItemId, StringComparison.Ordinal))
@@ -131,7 +138,7 @@ internal static class ForagePickupPatches
             string itemId,
             Dictionary<
                 (string ItemId, int Quality),
-                CropHarvestPatches.InventoryEntry
+                ItemProductCollector.InventoryEntry
             > inventoryBefore
         )
         {
@@ -152,7 +159,7 @@ internal static class ForagePickupPatches
 
         public Dictionary<
             (string ItemId, int Quality),
-            CropHarvestPatches.InventoryEntry
+            ItemProductCollector.InventoryEntry
         > InventoryBefore { get; }
     }
 }

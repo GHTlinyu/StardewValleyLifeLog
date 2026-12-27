@@ -45,6 +45,11 @@
 - `BombExplosionEventDropRepository.cs`：炸弹爆炸掉落表 `bomb_explosion_event_drops` 的仓储。`Insert(BombExplosionEventDrop, IMonitor)` 插入一条掉落记录并返回新生成的 `bomb_explosion_event_drops.id`，失败返回 `0`。
 - `NpcGiftEventDetailRepository.cs`：NPC 送礼事件详情表 `npc_gift_event_details` 的仓储。`Insert(NpcGiftEventDetail, IMonitor)` 插入一条送礼详情并返回新生成的 `npc_gift_event_details.id`，失败返回 `0`；`ResponseText` 为 `null` 时写入 `NULL`。
 - `NpcFriendshipChangedEventDetailRepository.cs`：NPC 好感度变化事件详情表 `npc_friendship_changed_event_details` 的仓储。`Insert(NpcFriendshipChangedEventDetail, IMonitor)` 插入一条好感度变化详情并返回新生成的 `npc_friendship_changed_event_details.id`，失败返回 `0`。
+- `NpcHeartEventDetailRepository.cs`：NPC 红心事件详情表 `npc_heart_event_details` 的仓储。`Insert(NpcHeartEventDetail, IMonitor)` 插入一条红心事件详情并返回新生成的 `npc_heart_event_details.id`，失败返回 `0`；多 NPC 群组事件由服务逐条插入。
+- `PlayerOutfitChangedEventDetailRepository.cs`：玩家穿搭事件详情表 `player_outfit_changed_event_details` 的仓储。`Insert(PlayerOutfitChangedEventDetail, IMonitor)` 插入一条玩家穿搭详情并返回新生成的 `player_outfit_changed_event_details.id`，失败返回 `0`；可空字段为 `null` 时写入 `NULL`。
+- `TvWatchedEventDetailRepository.cs`：看电视事件详情表 `tv_watched_event_details` 的仓储。`Insert(TvWatchedEventDetail, IMonitor)` 插入一条看电视详情并返回新生成的 `tv_watched_event_details.id`，失败返回 `0`。
+- `HomeDecorationEventDetailRepository.cs`：装修事件详情表 `home_decoration_event_details` 的仓储。`Insert(HomeDecorationEventDetail, IMonitor)` 插入一条装修详情并返回新生成的 `home_decoration_event_details.id`，失败返回 `0`。
+- `PhoneCallEventDetailRepository.cs`：通电话事件详情表 `phone_call_event_details` 的仓储。`Insert(PhoneCallEventDetail, IMonitor)` 插入一条通电话详情并返回新生成的 `phone_call_event_details.id`，失败返回 `0`；可空字段为 `null` 时写入 `NULL`。
 
 ## 错误处理
 

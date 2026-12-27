@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework;
 using StardewValley;
 using StardewValley.TerrainFeatures;
 using StardewValleyLifeLog.Events.Models;
+using StardewValleyLifeLog.Events.Utils;
 
 namespace StardewValleyLifeLog.Events.HarmonyPatches;
 
@@ -12,6 +13,8 @@ namespace StardewValleyLifeLog.Events.HarmonyPatches;
 [HarmonyPatch(typeof(Bush), nameof(Bush.shake))]
 internal static class TeaBushHarvestPatches
 {
+    private const string CategoryFruit = "fruit";
+
     /// <summary>本地玩家收获茶树茶叶后触发。</summary>
     public static event EventHandler<CropHarvestEventArgs>? CropHarvested;
 
@@ -67,26 +70,18 @@ internal static class TeaBushHarvestPatches
             return;
         }
 
-        Dictionary<(string ItemId, int Quality), CropHarvestPatches.HarvestProduct> products =
-            new();
-        CropHarvestPatches.AddProduct(
-            products,
-            __state.ItemId,
-            __state.ItemName,
-            1,
-            0
-        );
-        foreach (
-            CropHarvestEventArgs eventArgs in CropHarvestPatches.CreateEventArgs(
-                products,
-                CropHarvestPatches.HarvestTypeFruit,
+        CropHarvested?.Invoke(
+            null,
+            new CropHarvestEventArgs(
+                CategoryFruit,
+                __state.ItemId,
+                __state.ItemName,
+                1,
+                0,
                 __state.TileX,
                 __state.TileY
             )
-        )
-        {
-            CropHarvested?.Invoke(null, eventArgs);
-        }
+        );
     }
 
     /// <summary>一次茶树摇晃执行前的快照数据。</summary>
