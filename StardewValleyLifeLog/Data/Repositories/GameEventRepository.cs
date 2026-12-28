@@ -22,10 +22,10 @@ internal static class GameEventRepository
                 using SqliteCommand command = connection.CreateCommand();
                 command.CommandText = @"INSERT INTO game_events (
                     event_type, category, save_id, game_day, game_time,
-                    occurred_at, which_farm, location_name, tile_x, tile_y
+                    occurred_at, which_farm, location_name, tile_x, tile_y, weather, daily_luck
                 ) VALUES (
                     $eventType, $category, $saveId, $gameDay, $gameTime,
-                    $occurredAt, $whichFarm, $locationName, $tileX, $tileY
+                    $occurredAt, $whichFarm, $locationName, $tileX, $tileY, $weather, $dailyLuck
                 );";
                 command.Parameters.AddWithValue("$eventType", gameEvent.EventType);
                 command.Parameters.AddWithValue("$category", gameEvent.Category);
@@ -37,6 +37,8 @@ internal static class GameEventRepository
                 command.Parameters.AddWithValue("$locationName", (object?)gameEvent.LocationName ?? DBNull.Value);
                 command.Parameters.AddWithValue("$tileX", (object?)gameEvent.TileX ?? DBNull.Value);
                 command.Parameters.AddWithValue("$tileY", (object?)gameEvent.TileY ?? DBNull.Value);
+                command.Parameters.AddWithValue("$weather", (object?)gameEvent.Weather ?? DBNull.Value);
+                command.Parameters.AddWithValue("$dailyLuck", (object?)gameEvent.DailyLuck ?? DBNull.Value);
                 if (command.ExecuteNonQuery() == 0)
                 {
                     return 0;

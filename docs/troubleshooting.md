@@ -20,3 +20,9 @@
 - 原因：原生库虽然已被 ModBuildConfig 部署到 Mod 目录的 `runtimes/<rid>/native/` 下，但 SMAPI 加载的 Mod 程序集不会按 `deps.json` 自动探测该目录，`DllImport("e_sqlite3")` 找不到原生库。
 - 解决：`Data/Database.cs` 的 `Initialize` 在创建 `SqliteConnection` 前，根据当前操作系统和 CPU 架构找到 `runtimes/<rid>/native/` 下的 `e_sqlite3`（Windows 为 `e_sqlite3.dll`，macOS 为 `libe_sqlite3.dylib`，Linux 为 `libe_sqlite3.so`，Linux 同时兼容 `linux-musl-*`），并通过 `NativeLibrary.SetDllImportResolver` 为 `SQLitePCLRaw.provider.e_sqlite3` 程序集注册解析器。
 
+## `game_events.weather` 与 `daily_luck` 始终为 NULL
+
+- 现象：数据库中所有事件的 `weather` 与 `daily_luck` 字段均为 `NULL`。
+- 原因：`GameEventTable` 已包含两列，各监听器也已为 `GameEvent.Weather` / `DailyLuck` 赋值，但 `GameEventRepository.Insert` 的 `INSERT` 语句遗漏了 `weather` 与 `daily_luck` 两列及对应参数，导致写入时未保存这两个字段。
+- 解决：在 `GameEventRepository.Insert` 的 `INSERT` 语句和参数中加入 `weather`（`$weather`）与 `daily_luck`（`$dailyLuck`），值为 `null` 时写入 `NULL`；修复前已写入的历史记录无法回填，保持 `NULL`。
+
