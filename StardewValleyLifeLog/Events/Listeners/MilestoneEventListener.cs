@@ -132,15 +132,7 @@ internal sealed class MilestoneEventListener
         GameEvent gameEvent = CreateGameEvent(eventArgs.Category);
 
         Monitor.Log(
-            "MilestoneEventListener：里程碑事件触发。"
-                + $"EventType={gameEvent.EventType}，Category={gameEvent.Category}，SaveId={gameEvent.SaveId}，"
-                + $"GameDay={gameEvent.GameDay}，GameTime={gameEvent.GameTime}，OccurredAt={gameEvent.OccurredAt:O}，"
-                + $"WhichFarm={gameEvent.WhichFarm}，LocationName={gameEvent.LocationName ?? "(null)"}，"
-                + $"TileX={gameEvent.TileX?.ToString() ?? "(null)"}，TileY={gameEvent.TileY?.ToString() ?? "(null)"}；"
-                + $"BundleId={eventArgs.BundleId?.ToString() ?? "(null)"}，BundleName={eventArgs.BundleName ?? "(null)"}，"
-                + $"AreaId={eventArgs.AreaId?.ToString() ?? "(null)"}，AreaName={eventArgs.AreaName ?? "(null)"}，"
-                + $"ProjectId={eventArgs.ProjectId ?? "(null)"}，ProjectName={eventArgs.ProjectName ?? "(null)"}，"
-                + $"RewardCount={eventArgs.Rewards.Count}",
+            $"{nameof(MilestoneEventListener)}：已记录事件 {gameEvent.EventType}（GameDay={gameEvent.GameDay}，GameTime={gameEvent.GameTime}，SaveId={gameEvent.SaveId}）。",
             LogLevel.Info
         );
 

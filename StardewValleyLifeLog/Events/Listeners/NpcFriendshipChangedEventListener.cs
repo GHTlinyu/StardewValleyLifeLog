@@ -75,14 +75,7 @@ internal sealed class NpcFriendshipChangedEventListener
         GameEvent gameEvent = CreateGameEvent();
 
         Monitor.Log(
-            "NpcFriendshipChangedEventListener：NPC 好感度变化事件触发。"
-                + $"EventType={gameEvent.EventType}，Category={gameEvent.Category}，SaveId={gameEvent.SaveId}，"
-                + $"GameDay={gameEvent.GameDay}，GameTime={gameEvent.GameTime}，OccurredAt={gameEvent.OccurredAt:O}，"
-                + $"WhichFarm={gameEvent.WhichFarm}，LocationName={gameEvent.LocationName ?? "(null)"}，"
-                + $"TileX={gameEvent.TileX?.ToString() ?? "(null)"}，TileY={gameEvent.TileY?.ToString() ?? "(null)"}；"
-                + $"NpcId={e.NpcId}，NpcName={e.NpcName}，FriendshipBefore={e.FriendshipBefore}，"
-                + $"FriendshipAfter={e.FriendshipAfter}，FriendshipChange={e.FriendshipChange}，"
-                + $"ChangeReason={e.ChangeReason}",
+            $"{nameof(NpcFriendshipChangedEventListener)}：已记录事件 {gameEvent.EventType}（GameDay={gameEvent.GameDay}，GameTime={gameEvent.GameTime}，SaveId={gameEvent.SaveId}）。",
             LogLevel.Info
         );
 

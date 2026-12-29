@@ -77,13 +77,7 @@ internal sealed class NpcGiftEventListener
         GameEvent gameEvent = CreateGameEvent();
 
         Monitor.Log(
-            "NpcGiftEventListener：NPC 送礼事件触发。"
-                + $"EventType={gameEvent.EventType}，Category={gameEvent.Category}，SaveId={gameEvent.SaveId}，"
-                + $"GameDay={gameEvent.GameDay}，GameTime={gameEvent.GameTime}，OccurredAt={gameEvent.OccurredAt:O}，"
-                + $"WhichFarm={gameEvent.WhichFarm}，LocationName={gameEvent.LocationName ?? "(null)"}，"
-                + $"TileX={gameEvent.TileX?.ToString() ?? "(null)"}，TileY={gameEvent.TileY?.ToString() ?? "(null)"}；"
-                + $"NpcId={e.NpcId}，NpcName={e.NpcName}，ItemId={e.ItemId}，ItemName={e.ItemName}，"
-                + $"Quality={e.Quality}，Reaction={e.Reaction}，ResponseText={(e.ResponseText is null ? "(null)" : $"长度={e.ResponseText.Length}")}",
+            $"{nameof(NpcGiftEventListener)}：已记录事件 {gameEvent.EventType}（GameDay={gameEvent.GameDay}，GameTime={gameEvent.GameTime}，SaveId={gameEvent.SaveId}）。",
             LogLevel.Info
         );
 

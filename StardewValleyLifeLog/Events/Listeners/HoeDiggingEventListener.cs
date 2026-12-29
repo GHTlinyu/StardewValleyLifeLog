@@ -83,12 +83,7 @@ internal sealed class HoeDiggingEventListener
                     )
                 );
         Monitor.Log(
-            "HoeDiggingEventListener：锄头挖掘事件触发。"
-                + $"EventType={gameEvent.EventType}，Category={gameEvent.Category}，SaveId={gameEvent.SaveId}，"
-                + $"GameDay={gameEvent.GameDay}，GameTime={gameEvent.GameTime}，OccurredAt={gameEvent.OccurredAt:O}，"
-                + $"WhichFarm={gameEvent.WhichFarm}，LocationName={gameEvent.LocationName ?? "(null)"}，"
-                + $"TileX={gameEvent.TileX?.ToString() ?? "(null)"}，TileY={gameEvent.TileY?.ToString() ?? "(null)"}；"
-                + $"锄头等级={e.HoeLevel}，消耗体力={e.StaminaCost}，是否蓄力={e.IsCharged}，掉落={dropsSummary}",
+            $"{nameof(HoeDiggingEventListener)}：已记录事件 {gameEvent.EventType}（GameDay={gameEvent.GameDay}，GameTime={gameEvent.GameTime}，SaveId={gameEvent.SaveId}）。",
             LogLevel.Info
         );
 

@@ -80,15 +80,7 @@ internal sealed class FishCaughtEventListener
         GameEvent gameEvent = CreateGameEvent(e);
 
         Monitor.Log(
-            "FishCaughtEventListener：钓鱼事件触发。"
-                + $"EventType={gameEvent.EventType}，Category={gameEvent.Category}，SaveId={gameEvent.SaveId}，"
-                + $"GameDay={gameEvent.GameDay}，GameTime={gameEvent.GameTime}，OccurredAt={gameEvent.OccurredAt:O}，"
-                + $"WhichFarm={gameEvent.WhichFarm}，LocationName={gameEvent.LocationName ?? "(null)"}，"
-                + $"TileX={gameEvent.TileX?.ToString() ?? "(null)"}，TileY={gameEvent.TileY?.ToString() ?? "(null)"}；"
-                + $"ItemId={e.ItemId ?? "(null)"}，ItemName={e.ItemName ?? "(null)"}，"
-                + $"Quantity={e.Quantity}，Quality={e.Quality}，FishSize={e.FishSize?.ToString() ?? "(null)"}，"
-                + $"IsPerfect={e.IsPerfect}，HasTreasure={e.HasTreasure}，"
-                + $"DurationSeconds={e.DurationSeconds?.ToString() ?? "(null)"}，TreasureCount={e.Treasures.Count}",
+            $"{nameof(FishCaughtEventListener)}：已记录事件 {gameEvent.EventType}（GameDay={gameEvent.GameDay}，GameTime={gameEvent.GameTime}，SaveId={gameEvent.SaveId}）。",
             LogLevel.Info
         );
 

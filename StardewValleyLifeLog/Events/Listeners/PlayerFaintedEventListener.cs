@@ -215,14 +215,7 @@ internal sealed class PlayerFaintedEventListener
         GameEvent gameEvent = pending.GameEvent;
 
         Monitor.Log(
-            "PlayerFaintedEventListener：玩家晕倒/击倒事件触发。"
-                + $"EventType={gameEvent.EventType}，Category={gameEvent.Category}，SaveId={gameEvent.SaveId}，"
-                + $"GameDay={gameEvent.GameDay}，GameTime={gameEvent.GameTime}，OccurredAt={gameEvent.OccurredAt:O}，"
-                + $"WhichFarm={gameEvent.WhichFarm}，LocationName={gameEvent.LocationName ?? "(null)"}，"
-                + $"TileX={gameEvent.TileX?.ToString() ?? "(null)"}，TileY={gameEvent.TileY?.ToString() ?? "(null)"}；"
-                + $"FloorLevel={eventArgs.FloorLevel?.ToString() ?? "(null)"}，"
-                + $"MonsterId={eventArgs.MonsterId ?? "(null)"}，MonsterName={eventArgs.MonsterName ?? "(null)"}，"
-                + $"Stamina={eventArgs.Stamina}，Health={eventArgs.Health}，LostItemCount={eventArgs.LostItems.Count}",
+            $"{nameof(PlayerFaintedEventListener)}：已记录事件 {gameEvent.EventType}（GameDay={gameEvent.GameDay}，GameTime={gameEvent.GameTime}，SaveId={gameEvent.SaveId}）。",
             LogLevel.Info
         );
 

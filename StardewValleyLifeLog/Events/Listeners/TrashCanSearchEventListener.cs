@@ -75,16 +75,7 @@ internal sealed class TrashCanSearchEventListener
         GameEvent gameEvent = CreateGameEvent(e);
 
         Monitor.Log(
-            "TrashCanSearchEventListener：翻垃圾桶事件触发。"
-                + $"EventType={gameEvent.EventType}，Category={gameEvent.Category}，SaveId={gameEvent.SaveId}，"
-                + $"GameDay={gameEvent.GameDay}，GameTime={gameEvent.GameTime}，OccurredAt={gameEvent.OccurredAt:O}，"
-                + $"WhichFarm={gameEvent.WhichFarm}，LocationName={gameEvent.LocationName ?? "(null)"}，"
-                + $"TileX={gameEvent.TileX?.ToString() ?? "(null)"}，TileY={gameEvent.TileY?.ToString() ?? "(null)"}；"
-                + $"TrashCanId={e.TrashCanId}，ItemId={e.ItemId ?? "(null)"}，ItemName={e.ItemName ?? "(null)"}，"
-                + $"Quantity={e.Quantity}，Quality={e.Quality}，IsMegaSuccess={e.IsMegaSuccess}，"
-                + $"IsDoubleMegaSuccess={e.IsDoubleMegaSuccess}，WitnessNpcId={e.WitnessNpcId ?? "(null)"}，"
-                + $"WitnessNpcName={e.WitnessNpcName ?? "(null)"}，"
-                + $"FriendshipChange={e.FriendshipChange?.ToString() ?? "(null)"}",
+            $"{nameof(TrashCanSearchEventListener)}：已记录事件 {gameEvent.EventType}（GameDay={gameEvent.GameDay}，GameTime={gameEvent.GameTime}，SaveId={gameEvent.SaveId}）。",
             LogLevel.Info
         );
 

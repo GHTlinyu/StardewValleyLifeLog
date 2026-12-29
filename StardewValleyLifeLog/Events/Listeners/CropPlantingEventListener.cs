@@ -75,12 +75,7 @@ internal sealed class CropPlantingEventListener
         GameEvent gameEvent = CreateGameEvent(e);
 
         Monitor.Log(
-            "CropPlantingEventListener：种植事件触发。"
-                + $"EventType={gameEvent.EventType}，Category={gameEvent.Category}，SaveId={gameEvent.SaveId}，"
-                + $"GameDay={gameEvent.GameDay}，GameTime={gameEvent.GameTime}，OccurredAt={gameEvent.OccurredAt:O}，"
-                + $"WhichFarm={gameEvent.WhichFarm}，LocationName={gameEvent.LocationName ?? "(null)"}，"
-                + $"TileX={gameEvent.TileX?.ToString() ?? "(null)"}，TileY={gameEvent.TileY?.ToString() ?? "(null)"}；"
-                + $"SeedId={e.SeedId}，SeedName={e.SeedName}，IsGardenPot={e.IsGardenPot}",
+            $"{nameof(CropPlantingEventListener)}：已记录事件 {gameEvent.EventType}（GameDay={gameEvent.GameDay}，GameTime={gameEvent.GameTime}，SaveId={gameEvent.SaveId}）。",
             LogLevel.Info
         );
 
