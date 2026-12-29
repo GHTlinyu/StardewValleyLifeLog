@@ -1,8 +1,8 @@
 ﻿{
   "Name": "Stardew Valley Life Log",
   "Author": "494887135@qq.com",
-  "Version": "1.0.0",
-  "Description": "记录《星露谷物语》中的游戏事件数据到 SQLite 数据库。",
+  "Version": "1.1.0",
+  "Description": "Records your Stardew Valley adventures and turns them into daily and seasonal memories.",
   "UniqueID": "GHTlinyu.StardewValleyLifeLog",
   "EntryDll": "StardewValleyLifeLog.dll",
   "MinimumApiVersion": "4.0.0"
