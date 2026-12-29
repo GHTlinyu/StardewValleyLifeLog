@@ -14,12 +14,24 @@
 │   │   ├── Entity/
 │   │   ├── Repositories/
 │   │   └── Tables/
-│   └── Events/
-│       ├── HarmonyPatches/
-│       ├── Listeners/
-│       ├── Models/
-│       ├── Services/
-│       └── Utils/
+│   ├── Events/
+│   │   ├── HarmonyPatches/
+│   │   ├── Listeners/
+│   │   ├── Models/
+│   │   ├── Services/
+│   │   └── Utils/
+│   ├── Memory/
+│   │   ├── Copy/
+│   │   ├── Models/
+│   │   ├── Pages/
+│   │   ├── Repositories/
+│   │   ├── Rules/
+│   │   └── Utils/
+│   ├── UI/
+│   ├── assets/
+│   │   ├── fonts/
+│   │   └── images/
+│   └── i18n/
 ├── docs/
 ├── AGENTS.md
 ├── CLAUDE.md
@@ -41,6 +53,16 @@
 | 数据实体 | `StardewValleyLifeLog/Data/Entity/` | 数据库表对应的持久化实体模型，详见 `StardewValleyLifeLog/Data/Entity/README.md` |
 | 数据仓储 | `StardewValleyLifeLog/Data/Repositories/` | 数据读写，详见 `StardewValleyLifeLog/Data/Repositories/README.md` |
 | 数据表定义 | `StardewValleyLifeLog/Data/Tables/` | 数据库表结构 SQL 定义，详见 `StardewValleyLifeLog/Data/Tables/README.md` |
+| 界面模块 | `StardewValleyLifeLog/UI/` | 加载页面存档日志入口、日志查看菜单框架、通用界面绘制、图标渲染与素材 / 多语言运行时，详见 `StardewValleyLifeLog/UI/README.md` |
+| 记忆模块 | `StardewValleyLifeLog/Memory/` | 每日记忆与季节回忆的数据查询、规则引擎、文案渲染与页面，详见 `StardewValleyLifeLog/Memory/README.md` |
+| 记忆数据查询 | `StardewValleyLifeLog/Memory/Repositories/` | 按存档只读查询 `life_log.db` 事件与详情数据，详见 `StardewValleyLifeLog/Memory/Repositories/README.md` |
+| 记忆规则引擎 | `StardewValleyLifeLog/Memory/Rules/` | 活动 / 领域统计、时间轴聚合、亮点识别与报告构建，详见 `StardewValleyLifeLog/Memory/Rules/README.md` |
+| 记忆文案模板 | `StardewValleyLifeLog/Memory/Copy/` | 把结构化报告转换为当前语言界面文本，详见 `StardewValleyLifeLog/Memory/Copy/README.md` |
+| 记忆页面 | `StardewValleyLifeLog/Memory/Pages/` | 每日记忆与季节回忆页签的界面绘制与交互，详见 `StardewValleyLifeLog/Memory/Pages/README.md` |
+| 记忆模型 | `StardewValleyLifeLog/Memory/Models/` | 每日 / 季节回忆报告、事件与公共条目模型，详见 `StardewValleyLifeLog/Memory/Models/README.md` |
+| 记忆工具 | `StardewValleyLifeLog/Memory/Utils/` | 日历日期解析与读取异常类型，详见 `StardewValleyLifeLog/Memory/Utils/README.md` |
+| 资产素材 | `StardewValleyLifeLog/assets/` | 界面图片素材（NPC 头像、可选美化素材）与图标字体（Font Awesome Free Solid） |
+| 多语言资源 | `StardewValleyLifeLog/i18n/` | SMAPI i18n 文案（`default.json` 英文、`zh.json` 中文） |
 
 ## 事件记录模型
 
@@ -61,6 +83,7 @@
 - 队列关闭：在 `AppDomain.CurrentDomain.ProcessExit` 中调用 `GameEventService.Shutdown`，关闭队列并最多等待 5 秒让后台线程写完剩余事件；超时后取消剩余写入并记录未写入数量。强制结束进程或崩溃时队列中的事件可能丢失。
 - 队列跨存档持续存在，不因切换存档或回到标题清空，仅在退出游戏时关闭；`player_fainted` 等延迟结算事件在监听器完成业务逻辑后同样入队。
 - 具体事件流程与模块细节见各模块文档，例如 NPC 对话事件流程见 [Events/Listeners/README.md](../StardewValleyLifeLog/Events/Listeners/README.md)，其数据来源补丁见 [Events/HarmonyPatches/README.md](../StardewValleyLifeLog/Events/HarmonyPatches/README.md)。
+- 日志查看链路：加载页面每个存档槽位由 `UI/LoadGameLogEntryPatches.cs` 检查 `game_events` 中是否存在对应 `save_id` 的记录，存在时显示日志按钮；点击打开 `UI/LogViewerMenu.cs`，在「每日记忆」页签中由 `Memory/Repositories/DailyMemoryRepository.cs` 按 `save_id` 与所选 `game_day` 只读查询数据库，经 `Memory/Rules/DailyMemoryReportBuilder.cs` 规则引擎生成结构化报告，再由 `Memory/Copy/DailyMemoryCopy.cs` 与 `Memory/Pages/DailyMemoryPage.cs` 渲染为界面内容；「季节回忆」页签由 `Memory/Repositories/SeasonMemoryRepository.cs` 按存档与所选季节只读查询事件及全存档首次事件，经 `Memory/Rules/SeasonMemoryReportBuilder.cs` 生成报告，再由 `Memory/Copy/SeasonMemoryCopy.cs` 与 `Memory/Pages/SeasonMemoryPage.cs` 渲染。
 ## 数据库
 
 - 数据库采用 SQLite，数据文件位置固定为 `Path.Combine(helper.DirectoryPath, "life_log.db")`，详见 [Data/README.md](../StardewValleyLifeLog/Data/README.md)。
@@ -70,12 +93,13 @@
 
 ## 配置与本地化
 
-待补充。当前没有配置项、控制台命令、快捷键或本地化资源。
+待补充。当前没有配置项、控制台命令或快捷键。界面文案通过 SMAPI i18n 多语言资源提供，文件位于 `StardewValleyLifeLog/i18n/`：`default.json` 为英文回退，`zh.json` 为中文，跟随游戏语言显示。界面图片素材位于 `StardewValleyLifeLog/assets/images/`（`npc/` 与 `animals/` 为头像 / 动物素材，`ui/` 为可选美化素材）；界面图标使用 `FontStashSharp.MonoGame` 渲染 `StardewValleyLifeLog/assets/fonts/fa-solid-900.ttf`（Font Awesome Free 6.2.0 Solid，许可证见同目录 `FontAwesome-LICENSE.txt`）。
 
 ## 构建、部署与发布
 
 - `Pathoschild.Stardew.ModBuildConfig` 4.4.0 负责引用游戏与 SMAPI 程序集；默认构建会部署到游戏 `Mods/StardewValleyLifeLog` 并生成 `bin/Debug/net6.0/StardewValleyLifeLog 1.0.0.zip`。
-- 项目设置了 `<BundleExtraAssemblies>System,ThirdParty</BundleExtraAssemblies>`，用于把 `Microsoft.Data.Sqlite`、`SQLitePCLRaw.*` 及 `runtimes/` 下的 SQLite 原生库一并部署到 Mod 目录并打入发布 zip，否则 SMAPI 加载 Mod 时会因找不到 `Microsoft.Data.Sqlite` 而跳过该 Mod。
+- 项目设置了 `<BundleExtraAssemblies>System,ThirdParty</BundleExtraAssemblies>`，用于把 `Microsoft.Data.Sqlite`、`SQLitePCLRaw.*` 及 `runtimes/` 下的 SQLite 原生库、`FontStashSharp.MonoGame` 及其依赖程序集一并部署到 Mod 目录并打入发布 zip，否则 SMAPI 加载 Mod 时会因找不到依赖程序集而跳过该 Mod。
 - 设置 `EnableModDeploy=false`、`EnableModZip=false` 可以只编译不部署、不打包。只编译不会更新游戏 `Mods` 目录，游戏内测试必须使用默认构建（会部署）或手动确认部署目录已更新。
-- 项目设置了 `<EnableHarmony>true</EnableHarmony>`，引用 SMAPI 自带的 `0Harmony.dll`，供 `Events/HarmonyPatches/` 中的补丁使用。
+- 项目设置了 `<EnableHarmony>true</EnableHarmony>`，引用 SMAPI 自带的 `0Harmony.dll`，供 `Events/HarmonyPatches/` 与 `UI/` 中的补丁使用。
+- `StardewValleyLifeLog.csproj` 通过 `Content` 将 `assets/**` 与 `i18n/**` 复制到构建输出，随 Mod 部署到游戏 `Mods/StardewValleyLifeLog` 并打入发布 zip。
 

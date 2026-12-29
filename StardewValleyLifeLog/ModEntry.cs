@@ -4,6 +4,7 @@ using StardewModdingAPI;
 using StardewValleyLifeLog.Data;
 using StardewValleyLifeLog.Events.Listeners;
 using StardewValleyLifeLog.Events.Services;
+using StardewValleyLifeLog.UI;
 
 namespace StardewValleyLifeLog;
 
@@ -13,6 +14,7 @@ public class ModEntry : Mod
 
     public override void Entry(IModHelper helper)
     {
+        UiRuntime.Initialize(helper, Monitor);
         var harmony = new Harmony(ModManifest.UniqueID);
         harmony.PatchAll(typeof(ModEntry).Assembly);
 
