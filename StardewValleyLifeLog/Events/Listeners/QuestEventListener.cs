@@ -84,13 +84,7 @@ internal sealed class QuestEventListener
         GameEvent gameEvent = CreateGameEvent(e);
 
         Monitor.Log(
-            "QuestEventListener：任务事件触发。"
-                + $"EventType={gameEvent.EventType}，Category={gameEvent.Category}，SaveId={gameEvent.SaveId}，"
-                + $"GameDay={gameEvent.GameDay}，GameTime={gameEvent.GameTime}，OccurredAt={gameEvent.OccurredAt:O}，"
-                + $"WhichFarm={gameEvent.WhichFarm}，LocationName={gameEvent.LocationName ?? "(null)"}，"
-                + $"TileX={gameEvent.TileX?.ToString() ?? "(null)"}，TileY={gameEvent.TileY?.ToString() ?? "(null)"}；"
-                + $"QuestId={e.QuestId}，Status={e.Status}，QuestName={e.QuestName}，"
-                + $"NpcId={e.NpcId ?? "(null)"}，NpcName={e.NpcName ?? "(null)"}，RewardCount={e.Rewards.Count}",
+            $"{nameof(QuestEventListener)}：已记录事件 {gameEvent.EventType}（GameDay={gameEvent.GameDay}，GameTime={gameEvent.GameTime}，SaveId={gameEvent.SaveId}）。",
             LogLevel.Info
         );
 

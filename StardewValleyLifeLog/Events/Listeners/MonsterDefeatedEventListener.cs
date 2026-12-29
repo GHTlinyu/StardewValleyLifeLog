@@ -74,14 +74,7 @@ internal sealed class MonsterDefeatedEventListener
         GameEvent gameEvent = CreateGameEvent(e);
 
         Monitor.Log(
-            "MonsterDefeatedEventListener：怪物击败事件触发。"
-                + $"EventType={gameEvent.EventType}，Category={gameEvent.Category}，SaveId={gameEvent.SaveId}，"
-                + $"GameDay={gameEvent.GameDay}，GameTime={gameEvent.GameTime}，OccurredAt={gameEvent.OccurredAt:O}，"
-                + $"WhichFarm={gameEvent.WhichFarm}，LocationName={gameEvent.LocationName ?? "(null)"}，"
-                + $"TileX={gameEvent.TileX?.ToString() ?? "(null)"}，TileY={gameEvent.TileY?.ToString() ?? "(null)"}；"
-                + $"MonsterId={e.MonsterId}，MonsterName={e.MonsterName}，FloorLevel={e.FloorLevel?.ToString() ?? "(null)"}，"
-                + $"Weapon={e.Weapon ?? "(null)"}，WeaponId={e.WeaponId ?? "(null)"}，WeaponLevel={e.WeaponLevel}，"
-                + $"DropCount={e.Drops.Count}",
+            $"{nameof(MonsterDefeatedEventListener)}：已记录事件 {gameEvent.EventType}（GameDay={gameEvent.GameDay}，GameTime={gameEvent.GameTime}，SaveId={gameEvent.SaveId}）。",
             LogLevel.Info
         );
 

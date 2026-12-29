@@ -75,12 +75,7 @@ internal sealed class NpcDialogueEventListener
         GameEvent gameEvent = CreateGameEvent();
 
         Monitor.Log(
-            "NpcDialogueEventListener：NPC 对话事件触发。"
-                + $"EventType={gameEvent.EventType}，Category={gameEvent.Category}，SaveId={gameEvent.SaveId}，"
-                + $"GameDay={gameEvent.GameDay}，GameTime={gameEvent.GameTime}，OccurredAt={gameEvent.OccurredAt:O}，"
-                + $"WhichFarm={gameEvent.WhichFarm}，LocationName={gameEvent.LocationName ?? "(null)"}，"
-                + $"TileX={gameEvent.TileX?.ToString() ?? "(null)"}，TileY={gameEvent.TileY?.ToString() ?? "(null)"}；"
-                + $"未映射信息：对话对象={e.NpcDisplayName}（{e.NpcName}），对话内容={e.DialogueText}",
+            $"{nameof(NpcDialogueEventListener)}：已记录事件 {gameEvent.EventType}（GameDay={gameEvent.GameDay}，GameTime={gameEvent.GameTime}，SaveId={gameEvent.SaveId}）。",
             LogLevel.Info
         );
 

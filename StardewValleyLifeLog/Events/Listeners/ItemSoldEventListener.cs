@@ -77,14 +77,7 @@ internal sealed class ItemSoldEventListener
         GameEvent gameEvent = CreateGameEvent();
 
         Monitor.Log(
-            "ItemSoldEventListener：物品出售事件触发。"
-                + $"EventType={gameEvent.EventType}，Category={gameEvent.Category}，SaveId={gameEvent.SaveId}，"
-                + $"GameDay={gameEvent.GameDay}，GameTime={gameEvent.GameTime}，OccurredAt={gameEvent.OccurredAt:O}，"
-                + $"WhichFarm={gameEvent.WhichFarm}，LocationName={gameEvent.LocationName ?? "(null)"}，"
-                + $"TileX={gameEvent.TileX?.ToString() ?? "(null)"}，TileY={gameEvent.TileY?.ToString() ?? "(null)"}；"
-                + $"ItemId={e.ItemId}，ItemName={e.ItemName}，Quantity={e.Quantity}，Quality={e.Quality}，"
-                + $"UnitPrice={e.UnitPrice}，TotalPrice={e.TotalPrice}，Channel={e.Channel}，"
-                + $"ShopId={e.ShopId ?? "(null)"}，ShopName={e.ShopName ?? "(null)"}",
+            $"{nameof(ItemSoldEventListener)}：已记录事件 {gameEvent.EventType}（GameDay={gameEvent.GameDay}，GameTime={gameEvent.GameTime}，SaveId={gameEvent.SaveId}）。",
             LogLevel.Info
         );
 

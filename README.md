@@ -20,6 +20,9 @@
 
 - [架构说明](docs/architecture.md)
 - [事件数据库结构与表关系（Flutter 解析用）](docs/event-database-schema.md)
+- [每日记忆模块](docs/daily-memory.md)
+- [季节回忆模块](docs/season-memory.md)
+- [开发异常记录](docs/troubleshooting.md)
 - [Agent 开发指南](AGENTS.md)
 
 ## 许可

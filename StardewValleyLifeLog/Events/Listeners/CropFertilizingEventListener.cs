@@ -75,13 +75,7 @@ internal sealed class CropFertilizingEventListener
         GameEvent gameEvent = CreateGameEvent(e);
 
         Monitor.Log(
-            "CropFertilizingEventListener：农作物施肥事件触发。"
-                + $"EventType={gameEvent.EventType}，Category={gameEvent.Category}，SaveId={gameEvent.SaveId}，"
-                + $"GameDay={gameEvent.GameDay}，GameTime={gameEvent.GameTime}，OccurredAt={gameEvent.OccurredAt:O}，"
-                + $"WhichFarm={gameEvent.WhichFarm}，LocationName={gameEvent.LocationName ?? "(null)"}，"
-                + $"TileX={gameEvent.TileX?.ToString() ?? "(null)"}，TileY={gameEvent.TileY?.ToString() ?? "(null)"}；"
-                + $"FertilizerId={e.FertilizerId}，FertilizerName={e.FertilizerName}，"
-                + $"CropItemId={e.CropItemId ?? "(null)"}，CropItemName={e.CropItemName ?? "(null)"}，IsGardenPot={e.IsGardenPot}",
+            $"{nameof(CropFertilizingEventListener)}：已记录事件 {gameEvent.EventType}（GameDay={gameEvent.GameDay}，GameTime={gameEvent.GameTime}，SaveId={gameEvent.SaveId}）。",
             LogLevel.Info
         );
 

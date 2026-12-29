@@ -74,13 +74,7 @@ internal sealed class SkillLevelUpEventListener
         GameEvent gameEvent = CreateGameEvent(e.Category);
 
         Monitor.Log(
-            "SkillLevelUpEventListener：玩家技能升级事件触发。"
-                + $"EventType={gameEvent.EventType}，Category={gameEvent.Category}，SaveId={gameEvent.SaveId}，"
-                + $"GameDay={gameEvent.GameDay}，GameTime={gameEvent.GameTime}，OccurredAt={gameEvent.OccurredAt:O}，"
-                + $"WhichFarm={gameEvent.WhichFarm}，LocationName={gameEvent.LocationName ?? "(null)"}，"
-                + $"TileX={gameEvent.TileX?.ToString() ?? "(null)"}，TileY={gameEvent.TileY?.ToString() ?? "(null)"}；"
-                + $"SkillId={e.SkillId}，SkillName={e.SkillName}，LevelBefore={e.LevelBefore}，LevelAfter={e.LevelAfter}，"
-                + $"ProfessionId={e.ProfessionId?.ToString() ?? "(null)"}，ProfessionName={e.ProfessionName ?? "(null)"}",
+            $"{nameof(SkillLevelUpEventListener)}：已记录事件 {gameEvent.EventType}（GameDay={gameEvent.GameDay}，GameTime={gameEvent.GameTime}，SaveId={gameEvent.SaveId}）。",
             LogLevel.Info
         );
 
